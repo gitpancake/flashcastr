@@ -15,11 +15,11 @@ interface BadgeProps {
 }
 
 const TIER_STYLES: Record<BadgeType["tier"], string> = {
-  bronze: "bg-amber-600 text-amber-100",
-  silver: "bg-gray-500 text-gray-100",
-  gold: "bg-yellow-500 text-yellow-100",
-  platinum: "bg-purple-500 text-purple-100",
-  diamond: "bg-blue-500 text-blue-100",
+  bronze: "bg-amber-700 text-white",
+  silver: "bg-gray-600 text-white",
+  gold: "bg-yellow-400 text-black",
+  platinum: "bg-purple-700 text-white",
+  diamond: "bg-blue-700 text-white",
 };
 
 export function Badge({

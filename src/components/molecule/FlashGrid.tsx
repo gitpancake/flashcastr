@@ -85,6 +85,7 @@ function DefaultFlashCard({
     >
       <Link
         href={item.imageHref}
+        prefetch={false}
         className="block w-full aspect-square overflow-hidden relative active:opacity-75 transition-opacity"
         aria-label={"View flash #" + item.flashId}
       >
@@ -99,6 +100,7 @@ function DefaultFlashCard({
       {item.playerHref ? (
         <Link
           href={item.playerHref}
+          prefetch={false}
           className="block w-full text-left p-2 sm:p-3 space-y-1 active:opacity-75 transition-opacity"
           aria-label={"View profile of " + item.player}
         >

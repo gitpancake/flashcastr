@@ -44,7 +44,6 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
       <button
         type="button"
         aria-label="Account menu"
-        aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:opacity-80 transition-opacity"

@@ -124,7 +124,8 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
               key={user.username}
               href={`/?search=${encodeURIComponent(user.username)}`}
               onClick={(event) => {
-                if (!onSelectPlayer) return;
+                const isModifiedClick = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+                if (!onSelectPlayer || isModifiedClick) return;
                 event.preventDefault();
                 onSelectPlayer(user.username);
               }}

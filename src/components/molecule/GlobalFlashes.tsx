@@ -59,6 +59,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
     timestampSeconds: flash.timestamp as number,
     text: flash.text || undefined,
     imageHref: `/flash/${flash.flash_id}`,
+    playerHref: `/?search=${encodeURIComponent(flash.player)}`,
   }));
 
   return (
