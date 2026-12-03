@@ -11,7 +11,7 @@ function safeDecode(segment: string): string {
   }
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const match = ID_ROUTE.exec(request.nextUrl.pathname);
   if (!match || parsePositiveId(safeDecode(match[2])) !== null) return NextResponse.next();
 
