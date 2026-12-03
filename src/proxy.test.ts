@@ -1,12 +1,12 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { middleware } from "./middleware";
+import { proxy } from "./proxy";
 
 function run(path: string) {
-  return middleware(new NextRequest(`https://flashcastr.test${path}`));
+  return proxy(new NextRequest(`https://flashcastr.test${path}`));
 }
 
-describe("middleware", () => {
+describe("proxy", () => {
   it.each(["/flash/abc", "/flash/1e3", "/flash/0x10", "/profile/abc", "/profile/-1"])(
     "answers %s with a 404",
     (path) => {

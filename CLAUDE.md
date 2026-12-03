@@ -4,7 +4,7 @@ Flashcastr is the frontend web app for the Flash Invaders broadcasting system. U
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 (App Router) + React 18 + TypeScript
+- **Framework**: Next.js 16 (App Router) + React 19 + TypeScript
 - **Styling**: Tailwind CSS 3.4 with retro terminal/pixel aesthetic (Space Invaders font)
 - **Data Fetching**: @tanstack/react-query 5 (infinite queries for pagination)
 - **API**: GraphQL via axios POST to `NEXT_PUBLIC_FLASHCASTR_API_URL`
