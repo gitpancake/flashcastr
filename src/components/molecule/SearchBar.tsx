@@ -1,5 +1,6 @@
 "use client";
 
+import { activateOnKey } from "~/lib/help/activateOnKey";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
@@ -123,7 +124,10 @@ export default function SearchBar({
             <div
               key={suggestion.username}
               className="px-3 py-2 text-green-400 hover:bg-gray-800 cursor-pointer text-sm font-mono transition-colors duration-200"
+              role="button"
+              tabIndex={0}
               onClick={() => handleSuggestionClick(suggestion.username)}
+              onKeyDown={activateOnKey(() => handleSuggestionClick(suggestion.username))}
             >
               <div className="flex items-center justify-between">
                 <span>@ {suggestion.username}</span>

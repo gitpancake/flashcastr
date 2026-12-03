@@ -265,7 +265,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
             )}
             {signupProgress === "username_search_loading" && (
               <div className="text-center py-4">
-                <div className="text-green-400 text-xs animate-pulse">SEARCHING...</div>
+                <div data-live className="text-green-400 text-xs animate-pulse">SEARCHING...</div>
                 <div className="text-gray-500 text-[10px] mt-1">{`>> "${searchedUsername}" <<`}</div>
               </div>
             )}
@@ -337,7 +337,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
 
         {(signupProgress === "initiating_signup" || isInitiatingSignup) && (
           <div className="text-center py-8">
-            <div className="text-green-400 text-xs animate-pulse mb-2">CONNECTING...</div>
+            <div data-live className="text-green-400 text-xs animate-pulse mb-2">CONNECTING...</div>
             <div className="text-gray-500 text-[10px]">{`>> Preparing "${searchedUsername}" <<`}</div>
           </div>
         )}

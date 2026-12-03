@@ -157,7 +157,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
 
       {(phase === "initiating" || isPending) && (
         <div className="text-center py-6">
-          <div className="text-cyan-400 text-xs animate-pulse mb-1">CONNECTING...</div>
+          <div data-live className="text-cyan-400 text-xs animate-pulse mb-1">CONNECTING...</div>
           <div className="text-gray-500 text-[10px]">{`>> Preparing "${username.trim()}" <<`}</div>
         </div>
       )}

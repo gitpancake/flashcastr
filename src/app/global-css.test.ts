@@ -68,6 +68,15 @@ describe("source", () => {
     },
   );
 
+  it("every clickable non-button element is a keyboard-focusable button role", () => {
+    const offenders = sourceFiles.filter((file) => {
+      const content = readFileSync(file, "utf8");
+      const clickableDivs = content.match(/<div\b[^>]*?\bonClick=[\s\S]*?>/g) ?? [];
+      return clickableDivs.some((tag) => !/role="button"/.test(tag));
+    });
+    expect(offenders.map((file) => path.relative(srcRoot, file))).toEqual([]);
+  });
+
   it("Progress has no nested scroller", () => {
     const progress = readFileSync(path.join(srcRoot, "components/molecule/Progress.tsx"), "utf8");
     expect(progress).not.toMatch(/overflow-y-auto/);
