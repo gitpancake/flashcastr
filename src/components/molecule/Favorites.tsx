@@ -153,7 +153,7 @@ export function Favorites() {
             onClick={() => window.location.reload()}
             className="px-4 py-2 border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 text-sm"
           >
-            [R] RETRY
+            RETRY
           </button>
         </div>
       </div>

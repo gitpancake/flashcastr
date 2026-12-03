@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { getImageUrl } from "~/lib/help/getImageUrl";
 import { FadeInImage } from "~/components/atom/FadeInImage";
-import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
 
 interface FlashIdentificationInfo {
@@ -93,11 +92,6 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
       setSavingId(null);
     }
   };
-
-  // Keyboard shortcuts
-  useKeyboardShortcuts({
-    onBack: handleBack,
-  });
 
   // Determine display name: use identification if confidence >= 80%, otherwise flash_id
   const hasHighConfidenceId = currentIdentification?.confidence && currentIdentification.confidence >= 0.8;

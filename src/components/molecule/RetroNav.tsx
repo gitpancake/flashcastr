@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyHint } from "~/components/atom/KeyHint";
 
 export type NavTab = 'feed' | 'global' | 'leaderboard' | 'achievements' | 'progress';
 
@@ -72,10 +73,8 @@ export function RetroNav({ activeTab, onTabChange, hasUserContext = true, classN
             >
               <div className="flex flex-col items-center gap-0.5 min-w-[60px] sm:min-w-[80px]">
                 <div className="text-base sm:text-lg">{tab.icon}</div>
-                <div className="font-bold hidden sm:block whitespace-nowrap">
-                  [{tab.key}] {tab.label}
-                </div>
-                <div className="font-bold sm:hidden text-[10px] whitespace-nowrap">
+                <div className="font-bold whitespace-nowrap text-[10px] sm:text-sm">
+                  <span className="hidden sm:inline"><KeyHint keyName={tab.key} /></span>
                   {tab.label}
                 </div>
               </div>
@@ -91,7 +90,7 @@ export function RetroNav({ activeTab, onTabChange, hasUserContext = true, classN
 
       {/* Command Line Hint - Hide on mobile */}
       <div className="hidden sm:block text-center pb-2 text-xs text-gray-500 font-mono">
-        USE KEYBOARD SHORTCUTS OR CLICK TO NAVIGATE • ESC TO RETURN
+        CLICK OR USE THE LETTER KEYS TO NAVIGATE • ? FOR HELP
       </div>
     </div>
   );

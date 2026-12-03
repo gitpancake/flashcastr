@@ -30,13 +30,13 @@ interface SortModeConfig {
 
 const SORT_MODES: Record<SortMode, SortModeConfig> = {
   flashes: {
-    label: '[F] FLASHES',
+    label: 'FLASHES',
     headerLabel: 'FLASHES',
     comparator: (a, b) => b.flashCount - a.flashCount,
     statFor: (user) => user.flashCount,
   },
   cities: {
-    label: '[C] CITIES',
+    label: 'CITIES',
     headerLabel: 'CITIES',
     comparator: (a, b) => b.citiesCount - a.citiesCount,
     statFor: (user) => user.citiesCount,

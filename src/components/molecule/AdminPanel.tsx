@@ -189,7 +189,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
             disabled={searchLoading || searchQuery.trim().length < 2}
             className="px-4 py-2 text-xs border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {searchLoading ? 'SEARCHING...' : '[S] SEARCH'}
+            {searchLoading ? 'SEARCHING...' : 'SEARCH'}
           </button>
         </div>
 

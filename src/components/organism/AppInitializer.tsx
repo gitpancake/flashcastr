@@ -9,6 +9,7 @@ import { GlobalFlashes } from "~/components/molecule/GlobalFlashes";
 import { Leaderboard } from "~/components/molecule/Leaderboard";
 import { Achievements } from "~/components/molecule/Achievements";
 import { Progress } from "~/components/molecule/Progress";
+import { KeyboardHelp } from "~/components/molecule/KeyboardHelp";
 import SearchBar from "~/components/molecule/SearchBar";
 import { useFrame } from "~/components/providers/FrameProvider";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
@@ -42,6 +43,7 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
   const [activeTab, setActiveTab] = useState<NavTab>('feed');
   const [showSetupFlow, setShowSetupFlow] = useState<boolean>(false);
   const [showSearch, setShowSearch] = useState<boolean>(false);
+  const [showHelp, setShowHelp] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   // Get real user stats for the current user with safe defaults
@@ -98,14 +100,19 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
     if (activeSearch) setActiveTab('feed');
   }, [activeSearch]);
 
-  const keyboardShortcuts = useMemo(() => ({
-    onHome: () => setActiveTab('feed'),
-    onGlobal: () => setActiveTab('global'),
-    onLeaderboard: () => setActiveTab('leaderboard'),
-    onSearch: () => setShowSearch(true),
-  }), []);
+  const tabKeys = Object.fromEntries(
+    TAB_DEFINITIONS.map((tab) => [tab.key.toLowerCase(), () => handleTabChange(tab.id)])
+  );
 
-  useKeyboardShortcuts(keyboardShortcuts);
+  useKeyboardShortcuts({
+    keys: showSetupFlow ? undefined : tabKeys,
+    onSearch: showSetupFlow ? undefined : () => setShowSearch(true),
+    onHelp: showSetupFlow ? undefined : () => setShowHelp(true),
+    onEscape: () => {
+      if (showHelp) setShowHelp(false);
+      else if (showSearch) setShowSearch(false);
+    },
+  });
 
   const handleSetupComplete = useCallback((_user: User) => {
     refetchAppUser();
@@ -184,11 +191,12 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
               autoFocus={true}
             />
             <div className="mt-2 text-center text-xs text-gray-500 font-mono">
-              TYPE TO SEARCH • ENTER TO GO • ESC TO CLOSE
+              TYPE TO SEARCH • ENTER TO GO<span className="[@media(hover:none)]:hidden"> • ESC TO CLOSE</span>
             </div>
           </div>
         </div>
       )}
+      {showHelp && <KeyboardHelp hasUserContext={hasUserContext} onClose={() => setShowHelp(false)} />}
     </div>
   );
 }

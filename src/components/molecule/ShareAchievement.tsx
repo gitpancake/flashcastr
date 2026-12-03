@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { KeyHint } from "~/components/atom/KeyHint";
+import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import sdk from "@farcaster/frame-sdk";
 import { Badge as BadgeType, Achievement } from "~/lib/badges";
 
@@ -12,6 +14,7 @@ interface ShareAchievementProps {
 }
 
 export function ShareAchievement({ badge, achievement, username, onClose }: ShareAchievementProps) {
+  useKeyboardShortcuts({ onEscape: onClose });
   const [isSharing, setIsSharing] = useState(false);
   
   const item = badge || achievement;
@@ -100,14 +103,14 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
               }
             `}
           >
-            {isSharing ? 'CASTING...' : '[S] CAST ACHIEVEMENT'}
+            {isSharing ? 'CASTING...' : 'CAST ACHIEVEMENT'}
           </button>
 
           <button
             onClick={onClose}
             className="w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
           >
-            [ESC] CANCEL
+            <KeyHint keyName="ESC" />CANCEL
           </button>
         </div>
 

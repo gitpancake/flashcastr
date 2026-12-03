@@ -44,7 +44,7 @@ export const SignerStatus = ({ fid }: { fid: number }) => {
               : "border-cyan-400 text-cyan-400 hover:text-white"
           }`}
         >
-          {loading ? "TESTING..." : "[T] TEST SIGNER"}
+          {loading ? "TESTING..." : "TEST SIGNER"}
         </button>
       </div>
       {result && (
