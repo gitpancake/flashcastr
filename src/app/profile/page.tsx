@@ -42,7 +42,7 @@ export default function ProfilePage() {
         <div className="text-center max-w-md">
           <h1 className="text-green-400 text-2xl mb-4">PROFILE ACCESS</h1>
           <p className="text-gray-300 mb-4">Sign in with Farcaster to view your profile and link your Flash Invaders account.</p>
-          <div className="text-gray-500 text-sm">
+          <div className="text-gray-400 text-sm">
             <p>Please sign in through your Farcaster client (like Warpcast)</p>
           </div>
         </div>
@@ -67,10 +67,10 @@ export default function ProfilePage() {
         <div className="text-center max-w-md">
           <h1 className="text-green-400 text-2xl mb-4">LINK FLASH INVADERS</h1>
           <p className="text-gray-300 mb-6">Connect your Flash Invaders account to see your full profile with stats and enable auto-casting.</p>
-          <button onClick={() => setShowSetupFlow(true)} className="bg-green-400 text-black px-6 py-3 font-bold hover:bg-green-300 transition-colors mb-4">
+          <button onClick={() => setShowSetupFlow(true)} className="min-h-[44px] bg-green-400 text-black px-6 py-3 font-bold hover:bg-green-300 transition-colors mb-4">
             LINK ACCOUNT
           </button>
-          <div className="text-gray-500 text-sm">
+          <div className="text-gray-400 text-sm">
             <p>Or view basic profile without linking</p>
           </div>
         </div>

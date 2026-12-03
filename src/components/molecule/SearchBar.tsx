@@ -99,7 +99,7 @@ export default function SearchBar({
           ref={inputRef}
           type="text"
           placeholder="SEARCH USERNAME... (CTRL+K)"
-          className="w-full bg-gray-900 border border-green-400 text-green-400 px-3 py-2 font-mono text-base tracking-wide outline-none placeholder-gray-500 focus:border-green-300 focus:bg-black transition-colors duration-200"
+          className="w-full bg-gray-900 border border-green-400 text-green-400 px-3 py-2 font-mono text-base tracking-wide outline-none placeholder-gray-400 focus:border-green-300 focus:bg-black transition-colors duration-200"
           value={value}
           onChange={onChange}
           onFocus={handleFocus}
@@ -134,7 +134,7 @@ export default function SearchBar({
           ))}
           
           {/* Search hint */}
-          <div className="px-3 py-2 text-gray-500 text-xs border-t border-gray-700">
+          <div className="px-3 py-2 text-gray-400 text-xs border-t border-gray-700">
             PRESS ENTER TO SEARCH • ESC TO CLOSE
           </div>
         </div>

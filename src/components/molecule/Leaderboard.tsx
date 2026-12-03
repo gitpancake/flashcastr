@@ -90,8 +90,10 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
           {Object.entries(SORT_MODES).map(([mode, config]) => (
             <button
               key={mode}
+              type="button"
+              aria-pressed={sortBy === mode}
               onClick={() => setSortBy(mode as SortMode)}
-              className={`px-4 py-2 text-sm transition-all duration-200 ${
+              className={`min-h-[44px] px-4 py-2 text-sm transition-all duration-200 ${
                 sortBy === mode
                   ? 'bg-green-400 text-black'
                   : 'text-green-400 hover:bg-gray-800'
@@ -162,7 +164,7 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
                     />
                   )}
                 </div>
-                <div className="truncate font-mono text-[10px] sm:text-sm">
+                <div className="truncate font-mono text-[11px] sm:text-sm">
                   {user.username}
                 </div>
               </div>
@@ -177,7 +179,7 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
       </div>
 
       {/* Footer Stats */}
-      <div className="mt-8 text-center text-xs text-gray-500 font-mono">
+      <div className="mt-8 text-center text-xs text-gray-400 font-mono">
         <div>TOTAL INVADERS: {users.length}</div>
         <div>TOTAL FLASHES: {users.reduce((sum, u) => sum + u.flashCount, 0).toLocaleString()}</div>
       </div>

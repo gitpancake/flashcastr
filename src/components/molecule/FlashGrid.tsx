@@ -47,8 +47,8 @@ export interface FlashGridProps {
 function FlashCardContent({ item }: { item: FlashCardData }) {
   return (
     <>
-      <div className="text-green-400 text-[10px] sm:text-xs font-bold">#{item.flashId.toLocaleString()}</div>
-      <div className="text-gray-400 text-[10px] sm:text-xs flex items-center gap-1">
+      <div className="text-green-400 text-[11px] sm:text-xs font-bold">#{item.flashId.toLocaleString()}</div>
+      <div className="text-gray-400 text-[11px] sm:text-xs flex items-center gap-1">
         {item.avatarUrl ? (
           <Image
             src={item.avatarUrl}
@@ -62,9 +62,9 @@ function FlashCardContent({ item }: { item: FlashCardData }) {
       </div>
       <div className="text-white text-xs sm:text-sm">{">"} {item.city}</div>
       {item.text ? (
-        <div className="text-gray-300 text-[10px] sm:text-xs line-clamp-2">{item.text}</div>
+        <div className="text-gray-300 text-[11px] sm:text-xs line-clamp-2">{item.text}</div>
       ) : null}
-      <div className="text-gray-500 text-[10px] sm:text-xs">
+      <div className="text-gray-400 text-[11px] sm:text-xs">
         {formatTimeAgo(fromUnixTime(item.timestampSeconds))}
       </div>
     </>
@@ -191,10 +191,10 @@ export function FlashGrid({
       {isError && (
         <div className="text-center py-12">
           <div className="text-red-400 text-lg">SIGNAL LOST</div>
-          <div className="text-gray-500 text-sm mt-2">Could not reach the flash database</div>
+          <div className="text-gray-400 text-sm mt-2">Could not reach the flash database</div>
           <button
             onClick={() => retry?.()}
-            className="mt-4 px-4 py-2 border border-green-400 text-green-400 text-xs hover:bg-green-400 hover:text-black transition-colors"
+            className="min-h-[44px] mt-4 px-4 py-2 border border-green-400 text-green-400 text-xs hover:bg-green-400 hover:text-black transition-colors"
           >
             RETRY
           </button>
@@ -204,13 +204,13 @@ export function FlashGrid({
       {isEmpty && (
         <div className="text-center py-12">
           <div className="text-gray-400 text-lg">{emptyTitle ?? "NO FLASHES FOUND"}</div>
-          <div className="text-gray-500 text-sm mt-2">{emptyMessage ?? "No flashes available"}</div>
+          <div className="text-gray-400 text-sm mt-2">{emptyMessage ?? "No flashes available"}</div>
         </div>
       )}
 
       {!isLoading &&
         (footer ?? (
-          <div className="mt-8 text-center text-xs text-gray-500">
+          <div className="mt-8 text-center text-xs text-gray-400">
             <div>SHOWING {items.length} FLASHES</div>
             {footerNote && <div className="mt-2">{footerNote}</div>}
           </div>

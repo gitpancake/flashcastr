@@ -169,7 +169,7 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
                 role="tab"
                 aria-selected={activeView === 'feed'}
                 onClick={() => setActiveView('feed')}
-                className={`
+                className={`min-h-[44px] 
                   px-4 py-2 text-xs sm:text-sm border-r border-gray-700 transition-all duration-200
                   ${activeView === 'feed' 
                     ? 'bg-green-400 text-black' 
@@ -187,7 +187,7 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
                 role="tab"
                 aria-selected={activeView === 'achievements'}
                 onClick={() => setActiveView('achievements')}
-                className={`
+                className={`min-h-[44px] 
                   px-4 py-2 text-xs sm:text-sm transition-all duration-200
                   ${activeView === 'achievements' 
                     ? 'bg-green-400 text-black' 
@@ -216,7 +216,7 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
               <div className="w-full max-w-4xl mx-auto p-2 sm:p-6">
                 <div className="text-center py-12">
                   <div className="text-gray-400 text-lg">NO FLASHES FOUND</div>
-                  <div className="text-gray-500 text-sm mt-2">
+                  <div className="text-gray-400 text-sm mt-2">
                     {!user ? "Link your Flash Invaders account to see your flashes and enable auto-casting." : "No flashes available for this user."}
                   </div>
                 </div>

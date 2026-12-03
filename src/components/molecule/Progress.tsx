@@ -49,8 +49,10 @@ export function Progress({ userProgress }: ProgressProps) {
           {[7, 14, 30].map((days) => (
             <button
               key={days}
+              type="button"
+              aria-pressed={timeRange === days}
               onClick={() => setTimeRange(days as TimeRange)}
-              className={`px-4 py-2 text-xs font-bold transition-all ${
+              className={`min-h-[44px] px-4 py-2 text-xs font-bold transition-all ${
                 timeRange === days
                   ? 'bg-green-400 text-black'
                   : 'text-green-400 hover:bg-gray-800'
@@ -115,7 +117,7 @@ function ListItem({ day }: { day: DailyProgress }) {
             <span className="px-2 py-0.5 bg-green-400 text-black text-xs">TODAY</span>
           )}
         </div>
-        <span className="text-xs text-gray-500">{formattedDate}</span>
+        <span className="text-xs text-gray-400">{formattedDate}</span>
       </div>
 
       <div className="text-2xl font-bold text-green-400">
@@ -157,7 +159,7 @@ function StatItem({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="flex flex-col items-center text-center">
       <div className="text-2xl font-bold text-green-400 mb-1">{value}</div>
-      <div className="text-xs text-gray-500">{label}</div>
+      <div className="text-xs text-gray-400">{label}</div>
     </div>
   );
 }
@@ -198,7 +200,7 @@ function ErrorState({ onRetry, isRetrying }: { onRetry: () => void; isRetrying: 
         <button
           onClick={onRetry}
           disabled={isRetrying}
-          className="mt-4 px-4 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-black transition-colors disabled:opacity-40"
+          className="min-h-[44px] mt-4 px-4 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-black transition-colors disabled:opacity-40"
         >
           {isRetrying ? "[RETRYING...]" : "[RETRY]"}
         </button>
@@ -220,7 +222,7 @@ function EmptyState() {
 ╚═══════════════════════════╝
 `}
         </pre>
-        <p className="text-sm text-gray-500">No progress data found for this period.</p>
+        <p className="text-sm text-gray-400">No progress data found for this period.</p>
       </div>
     </div>
   );

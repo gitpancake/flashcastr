@@ -187,7 +187,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
           <button
             onClick={() => searchUsers(searchQuery)}
             disabled={searchLoading || searchQuery.trim().length < 2}
-            className="px-4 py-2 text-xs border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-[44px] px-4 py-2 text-xs border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {searchLoading ? 'SEARCHING...' : 'SEARCH'}
           </button>
@@ -212,14 +212,14 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
                 <div className="flex-1">
                   <div className="text-white font-bold text-sm">@{user.username}</div>
                   <div className="text-gray-400 text-xs">{user.displayName}</div>
-                  <div className="text-gray-500 text-xs">
+                  <div className="text-gray-400 text-xs">
                     FID: {user.fid} • {user.followerCount} followers
                   </div>
                 </div>
                 <button
                   onClick={() => addExperimentalUser(user.fid)}
                   disabled={experimentalUsers.includes(user.fid)}
-                  className="px-3 py-1 text-xs border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-h-[44px] px-3 py-1 text-xs border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {experimentalUsers.includes(user.fid) ? '[✓] ADDED' : '[+] ADD'}
                 </button>
@@ -229,7 +229,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
         )}
 
         {searchQuery.trim().length >= 2 && searchResults.length === 0 && !searchLoading && (
-          <div className="text-gray-500 text-xs mt-2">
+          <div className="text-gray-400 text-xs mt-2">
             No users found for &quot;{searchQuery}&quot;
           </div>
         )}
@@ -242,7 +242,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
         </div>
         
         {experimentalUsers.length === 0 ? (
-          <div className="text-gray-500 text-xs">
+          <div className="text-gray-400 text-xs">
             No experimental users added yet. Search and add users above.
           </div>
         ) : (
@@ -258,7 +258,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
                 </div>
                 <button
                   onClick={() => removeExperimentalUser(userFid)}
-                  className="px-3 py-1 text-xs border border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200"
+                  className="min-h-[44px] px-3 py-1 text-xs border border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200"
                 >
                   [X] REMOVE
                 </button>
@@ -269,7 +269,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
       </div>
 
       {/* Footer */}
-      <div className="mt-6 text-center text-xs text-gray-500">
+      <div className="mt-6 text-center text-xs text-gray-400">
         <div>EXPERIMENTAL USERS GET ACCESS TO MAP AND OTHER BETA FEATURES</div>
         <div className="mt-1">ADMIN FID: {adminFid}</div>
       </div>

@@ -28,13 +28,13 @@ export function Achievements({ userProgress }: AchievementsProps) {
           <span className="text-purple-400 font-bold text-sm sm:text-lg block">
             {formatFlashCount(userProgress.totalFlashes)}
           </span>
-          <div className="text-[10px] sm:text-sm">TOTAL FLASHES</div>
+          <div className="text-[11px] sm:text-sm">TOTAL FLASHES</div>
         </div>
         <div className="text-center">
           <span className="text-blue-400 font-bold text-sm sm:text-lg block">
             {userProgress.citiesVisited?.length || 0}
           </span>
-          <div className="text-[10px] sm:text-sm">CITIES VISITED</div>
+          <div className="text-[11px] sm:text-sm">CITIES VISITED</div>
         </div>
         <div className="text-center">
           <span className="text-green-400 font-bold text-sm sm:text-lg block">
@@ -43,7 +43,7 @@ export function Achievements({ userProgress }: AchievementsProps) {
               (CITY_COUNT_BADGES.includes(badge) && (userProgress.citiesVisited?.length || 0) >= badge.threshold)
             ).length}
           </span>
-          <div className="text-[10px] sm:text-sm">BADGES</div>
+          <div className="text-[11px] sm:text-sm">BADGES</div>
         </div>
       </div>
 

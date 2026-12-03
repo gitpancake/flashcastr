@@ -36,7 +36,7 @@ export function RetroNav({ activeTab, onTabChange, hasUserContext = true, classN
     <div className={`w-full bg-black border-b-2 border-green-400 ${className}`}>
       {/* ASCII Logo Header - Clean Style */}
       <div className="text-center py-4 border-b border-gray-700">
-        <pre className="text-green-400 text-xs leading-none mb-2">
+        <pre aria-hidden="true" className="text-green-400 text-xs leading-none mb-2">
 {`
 ███████╗██╗      █████╗ ███████╗██╗  ██╗
 ██╔════╝██║     ██╔══██╗██╔════╝██║  ██║
@@ -92,7 +92,7 @@ export function RetroNav({ activeTab, onTabChange, hasUserContext = true, classN
       </div>
 
       {/* Command Line Hint - Hide on mobile */}
-      <div className="hidden sm:block text-center pb-2 text-xs text-gray-500 font-mono">
+      <div className="hidden sm:block text-center pb-2 text-xs text-gray-400 font-mono">
         CLICK OR USE THE LETTER KEYS TO NAVIGATE • ? FOR HELP
       </div>
     </div>

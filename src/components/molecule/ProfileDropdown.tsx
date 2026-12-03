@@ -42,14 +42,18 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
   return (
     <div className={`relative ${className}`} ref={dropdownRef}>
       <button
+        type="button"
+        aria-label="Account menu"
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="block hover:opacity-80 transition-opacity"
+        className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:opacity-80 transition-opacity"
       >
         <Image 
           src={context.user.pfpUrl ?? `/splash.png`} 
           width={32} 
           height={32} 
-          alt="Profile" 
+          alt="" 
           className="rounded"
         />
       </button>
@@ -60,7 +64,7 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
             <button
               key={item.id}
               onClick={() => handleNavigation(item.path)}
-              className="block w-full text-left px-3 py-2 text-green-400 hover:bg-gray-800 text-xs transition-colors duration-200 border-b border-gray-700 last:border-b-0"
+              className="min-h-[44px] block w-full text-left px-3 py-2 text-green-400 hover:bg-gray-800 text-xs transition-colors duration-200 border-b border-gray-700 last:border-b-0"
             >
               [{item.key}] {item.label}
             </button>

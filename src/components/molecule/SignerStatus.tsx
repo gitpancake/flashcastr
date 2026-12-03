@@ -38,7 +38,7 @@ export const SignerStatus = ({ fid }: { fid: number }) => {
         <button
           onClick={handleTest}
           disabled={loading}
-          className={`grow text-xs border px-2 py-1 ${
+          className={`min-h-[44px] grow text-xs border px-2 py-1 ${
             loading
               ? "border-gray-600 text-gray-600 cursor-not-allowed"
               : "border-cyan-400 text-cyan-400 hover:text-white"
@@ -57,7 +57,7 @@ export const SignerStatus = ({ fid }: { fid: number }) => {
             <div className="text-gray-400">{`>> fid: ${result.fid}`}</div>
           )}
           {result.message && (
-            <div className="text-gray-500 break-words">{`>> ${result.message}`}</div>
+            <div className="text-gray-400 break-words">{`>> ${result.message}`}</div>
           )}
         </div>
       )}
