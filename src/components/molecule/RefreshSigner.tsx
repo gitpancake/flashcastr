@@ -80,11 +80,8 @@ export const RefreshSigner = ({ user }: { user: User }) => {
       queryClient.invalidateQueries({ queryKey: ["user"] });
       close();
     },
-    onError: (message: string) => {
-      const lower = message.toLowerCase();
-      if (lower.includes("timeout")) setPhase("timeout");
-      else if (lower.includes("revoked")) setPhase("revoked");
-      else setPhase("error");
+    onError: ({ reason, message }) => {
+      setPhase(reason);
       setErrorMessage(message);
     },
   });
