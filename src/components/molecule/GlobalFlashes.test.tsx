@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -8,9 +8,11 @@ vi.mock("~/hooks/useUrlParam", async () => {
   const { useState } = await import("react");
   return { useUrlParam: <T,>(_key: string, defaultValue: T) => useState<T>(defaultValue) };
 });
+const refetchFeed = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock("@tanstack/react-query", () => ({
-  useInfiniteQuery: () => ({ data: { pages: [] }, isLoading: false, isError: false, refetch: vi.fn() }),
+  useInfiniteQuery: () => ({ data: { pages: [] }, isLoading: false, isError: false, refetch: refetchFeed }),
 }));
+vi.mock("~/hooks/useNewFlashes", () => ({ useNewFlashes: vi.fn(() => ({ newCount: 0 })) }));
 vi.mock("~/components/molecule/FlashGrid", () => ({ FlashGrid: () => <div>GRID</div> }));
 vi.mock("~/hooks/api.flashcastr.app/useGetTrendingCities", () => ({ useGetTrendingCities: vi.fn() }));
 vi.mock("~/hooks/api.flashcastr.app/useGetGlobalCities", () => ({ useGetGlobalCities: vi.fn() }));
@@ -18,6 +20,7 @@ vi.mock("~/hooks/api.flashcastr.app/useGetGlobalCities", () => ({ useGetGlobalCi
 import { GlobalFlashes } from "./GlobalFlashes";
 import { useGetTrendingCities } from "~/hooks/api.flashcastr.app/useGetTrendingCities";
 import { useGetGlobalCities } from "~/hooks/api.flashcastr.app/useGetGlobalCities";
+import { useNewFlashes } from "~/hooks/useNewFlashes";
 
 const mockedTrending = vi.mocked(useGetTrendingCities);
 const mockedCities = vi.mocked(useGetGlobalCities);
@@ -75,5 +78,34 @@ describe("GlobalFlashes city filters", () => {
     render(<GlobalFlashes />);
 
     expect(screen.getByText("COULD NOT LOAD TRENDING")).not.toBeNull();
+  });
+});
+
+
+describe("GlobalFlashes new flashes pill", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("shows no pill when nothing new has landed", () => {
+    mockCityQueries({});
+    vi.mocked(useNewFlashes).mockReturnValue({ newCount: 0 });
+    render(<GlobalFlashes />);
+
+    expect(screen.queryByText(/NEW \]/)).toBeNull();
+  });
+
+  it("loads the new flashes and scrolls to the top when the pill is tapped", async () => {
+    mockCityQueries({});
+    vi.mocked(useNewFlashes).mockReturnValue({ newCount: 3 });
+    const scrollTo = vi.fn();
+    window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+    render(<GlobalFlashes />);
+
+    fireEvent.click(screen.getByRole("button", { name: "[ 3 NEW ]" }));
+
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" }));
+    expect(refetchFeed).toHaveBeenCalledTimes(1);
   });
 });
