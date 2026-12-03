@@ -1,5 +1,6 @@
 "use client";
 
+import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import { TAB_DEFINITIONS } from "~/lib/tabs";
 
 interface KeyboardHelpProps {
@@ -11,14 +12,9 @@ export function KeyboardHelp({ hasUserContext, onClose }: KeyboardHelpProps) {
   const tabs = TAB_DEFINITIONS.filter((tab) => !tab.requiresUser || hasUserContext);
 
   return (
-    <div
-      role="dialog"
-      aria-label="Keyboard shortcuts"
-      className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 font-mono"
-      onClick={onClose}
-    >
-      <div className="bg-gray-900 border-2 border-green-400 p-6 max-w-md mx-4 text-green-400 text-xs">
-        <div className="mb-3 font-bold">[&gt;] KEYBOARD SHORTCUTS</div>
+    <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <DialogContent aria-describedby={undefined} className="text-xs">
+        <DialogTitle className="text-sm">[&gt;] KEYBOARD SHORTCUTS</DialogTitle>
         <ul className="space-y-1">
           {tabs.map((tab) => (
             <li key={tab.id}>
@@ -29,7 +25,7 @@ export function KeyboardHelp({ hasUserContext, onClose }: KeyboardHelpProps) {
           <li>? &nbsp;→&nbsp; THIS HELP</li>
           <li>ESC &nbsp;→&nbsp; CLOSE</li>
         </ul>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

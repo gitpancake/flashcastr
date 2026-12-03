@@ -1,21 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
-import { FiTrash } from "react-icons/fi";
+import { Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import { useDeleteAppUser } from "~/hooks/api.flashcastr.app/useDeleteAppUser";
 
 export const DeleteProfile = () => {
   const router = useRouter();
   const [isConfirming, setIsConfirming] = useState(false);
-  const cancelRef = useRef<HTMLButtonElement>(null);
 
   const { mutateAsync: deleteAppUser } = useDeleteAppUser();
-
-  useEffect(() => {
-    if (isConfirming) cancelRef.current?.focus();
-  }, [isConfirming]);
 
   const deleteAccount = async () => {
     setIsConfirming(false);
@@ -47,48 +43,34 @@ export const DeleteProfile = () => {
           className="grow flex items-center justify-center min-w-[44px] min-h-[44px] text-red-400 hover:text-red-300"
           onClick={() => setIsConfirming(true)}
         >
-          <FiTrash aria-hidden="true" />
+          <Trash2 aria-hidden="true" size={16} />
         </button>
       </div>
 
-      {isConfirming && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="delete-account-title"
-            aria-describedby="delete-account-description"
-            className="w-full max-w-sm bg-gray-900 border-2 border-red-400 p-4 font-mono"
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setIsConfirming(false);
-            }}
-          >
-            <h2 id="delete-account-title" className="text-red-400 font-bold mb-2">
-              DELETE ACCOUNT?
-            </h2>
-            <p id="delete-account-description" className="text-sm text-gray-200 mb-4">
-              This deletes your account and all associated data. This action cannot be undone.
-            </p>
-            <div className="flex gap-2 justify-end">
-              <button
-                type="button"
-                ref={cancelRef}
-                className="min-h-[44px] px-4 border border-gray-400 text-gray-200 hover:bg-gray-800"
-                onClick={() => setIsConfirming(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="min-h-[44px] px-4 border border-red-400 text-red-400 hover:bg-red-400 hover:text-black"
-                onClick={deleteAccount}
-              >
-                Delete forever
-              </button>
-            </div>
+      <Dialog open={isConfirming} onOpenChange={setIsConfirming}>
+        <DialogContent role="alertdialog" className="max-w-sm border-danger">
+          <DialogTitle className="text-danger">DELETE ACCOUNT?</DialogTitle>
+          <DialogDescription className="text-foreground mb-4">
+            This deletes your account and all associated data. This action cannot be undone.
+          </DialogDescription>
+          <div className="flex gap-2 justify-end">
+            <button
+              type="button"
+              className="min-h-[44px] px-4 border border-border-strong text-foreground hover:bg-surface-raised"
+              onClick={() => setIsConfirming(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="min-h-[44px] px-4 border border-danger text-danger hover:bg-danger hover:text-background"
+              onClick={deleteAccount}
+            >
+              Delete forever
+            </button>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
