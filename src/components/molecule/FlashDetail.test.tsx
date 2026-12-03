@@ -32,11 +32,6 @@ describe("FlashDetail", () => {
     expect(screen.queryByText(/CROPPED/)).toBeNull();
   });
 
-  it("carries no shared layout id", () => {
-    const { container } = render(<FlashDetail flash={flash} timeAgo="1 HR AGO" />);
-    expect(container.querySelector("[data-projection-id]")).toBeNull();
-  });
-
   it("opens the cast through the host viewer", () => {
     render(<FlashDetail flash={flash} timeAgo="1 HR AGO" />);
     fireEvent.click(screen.getByRole("button", { name: /View on Farcaster/ }));

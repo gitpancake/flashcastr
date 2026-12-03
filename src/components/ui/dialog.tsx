@@ -22,7 +22,7 @@ interface DialogContentProps extends ComponentPropsWithoutRef<typeof DialogPrimi
 }
 
 const FADE_TRANSITION =
-  "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 duration-150";
+  "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 duration-fast";
 
 export function DialogContent({ className, placement = "center", hasFadeTransition = false, children, ...props }: DialogContentProps) {
   return (
