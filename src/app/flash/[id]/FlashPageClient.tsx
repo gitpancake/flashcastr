@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { AvatarImage } from "~/components/atom/AvatarImage";
 import Link from "next/link";
 import { FadeInImage } from "~/components/atom/FadeInImage";
 
@@ -106,7 +106,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
             className="flex items-center gap-2 min-h-[44px] hover:bg-gray-800 p-2 -mx-2 rounded transition-colors duration-200"
           >
             {flash.farcaster_pfp && (
-              <Image
+              <AvatarImage
                 src={flash.farcaster_pfp}
                 alt={flash.farcaster_username || flash.player}
                 width={20}

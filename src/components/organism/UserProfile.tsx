@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { AvatarImage } from "~/components/atom/AvatarImage";
 import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
 import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
 import { useGetNeynarUser } from "~/hooks/useGetNeynarUser";
@@ -40,7 +40,7 @@ export default function UserProfile({ user }: { user?: User }) {
             <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
               {/* Avatar */}
               <div className="relative">
-                <Image
+                <AvatarImage
                   src={neynarUser!.pfp_url ?? `/splash.png`}
                   width={64}
                   height={64}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
+import { AvatarImage } from "~/components/atom/AvatarImage";
 import { useRouter } from "next/navigation";
 import { useViewer } from "~/hooks/useViewer";
 import { useFarcasterSignIn } from "~/hooks/useFarcasterSignIn";
@@ -62,7 +62,7 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
         onClick={() => setIsOpen(!isOpen)}
         className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:opacity-80 transition-opacity"
       >
-        <Image 
+        <AvatarImage 
           src={viewer.avatarUrl ?? `/splash.png`} 
           width={32} 
           height={32} 

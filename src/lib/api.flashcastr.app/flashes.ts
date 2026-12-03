@@ -30,6 +30,7 @@ export interface FlashStats {
 }
 
 export interface LeaderboardEntry {
+  fid: number;
   username: string;
   pfp_url: string | null;
   flash_count: number;
@@ -161,6 +162,7 @@ export class FlashesApi extends BaseApi {
       `
         query GetLeaderboard($limit: Int) {
           getLeaderboard(limit: $limit) {
+            fid
             username
             pfp_url
             flash_count

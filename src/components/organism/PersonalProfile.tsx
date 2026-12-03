@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { AvatarImage } from "~/components/atom/AvatarImage";
 import { FiSettings } from "react-icons/fi";
 import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
 import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
@@ -79,7 +79,7 @@ export default function PersonalProfile({ user, viewer }: PersonalProfileProps) 
           <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
             {/* Avatar */}
             <div className="relative">
-              <Image 
+              <AvatarImage 
                 src={pfpUrl} 
                 width={64} 
                 height={64} 

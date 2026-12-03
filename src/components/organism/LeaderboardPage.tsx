@@ -11,7 +11,7 @@ export default function LeaderboardPage() {
   return (
     <Leaderboard
       users={users}
-      currentUsername={viewer.username}
+      currentFid={viewer.fid}
       isLoading={isLoading}
       isError={isError}
       onRetry={() => refetch()}
