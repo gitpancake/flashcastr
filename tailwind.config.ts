@@ -17,6 +17,11 @@ export default {
         "surface-raised": "hsl(var(--surface-raised) / <alpha-value>)",
         border: "hsl(var(--border) / <alpha-value>)",
         "border-strong": "hsl(var(--border-strong) / <alpha-value>)",
+        "heat-0": "hsl(var(--heat-0) / <alpha-value>)",
+        "heat-1": "hsl(var(--heat-1) / <alpha-value>)",
+        "heat-2": "hsl(var(--heat-2) / <alpha-value>)",
+        "heat-3": "hsl(var(--heat-3) / <alpha-value>)",
+        "heat-4": "hsl(var(--heat-4) / <alpha-value>)",
       },
       fontSize: {
         "2xs": ["11px", { lineHeight: "16px" }],
