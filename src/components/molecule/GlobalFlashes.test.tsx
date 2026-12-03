@@ -4,6 +4,10 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("~/hooks/useUrlParam", async () => {
+  const { useState } = await import("react");
+  return { useUrlParam: <T,>(_key: string, defaultValue: T) => useState<T>(defaultValue) };
+});
 vi.mock("@tanstack/react-query", () => ({
   useInfiniteQuery: () => ({ data: { pages: [] }, isLoading: false, isError: false, refetch: vi.fn() }),
 }));

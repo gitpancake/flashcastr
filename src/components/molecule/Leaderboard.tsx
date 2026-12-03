@@ -1,8 +1,9 @@
 "use client";
 
 import { activateOnKey } from "~/lib/help/activateOnKey";
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useUrlParam } from "~/hooks/useUrlParam";
 import Image from "next/image";
 import { formatFlashCount } from "~/lib/badges";
 import { ErrorPanel } from "~/components/atom/ErrorPanel";
@@ -49,7 +50,8 @@ const SORT_MODES: Record<SortMode, SortModeConfig> = {
 };
 
 export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading, isError, onRetry }: LeaderboardProps) {
-  const [sortBy, setSortBy] = useState<SortMode>('flashes');
+  const [sortParam, setSortBy] = useUrlParam<string>('sort', 'flashes');
+  const sortBy: SortMode = sortParam in SORT_MODES ? (sortParam as SortMode) : 'flashes';
   const router = useRouter();
   const goToPlayerSearch = (username: string) => router.push(`/?search=${encodeURIComponent(username)}`);
 

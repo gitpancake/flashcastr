@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useUrlParam } from "~/hooks/useUrlParam";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { FlashGrid, type FlashCardData } from "~/components/molecule/FlashGrid";
 import { globalFlashesApi, type GlobalFlash } from "~/lib/api.flashcastr.app/globalFlashes";
@@ -16,7 +17,7 @@ interface GlobalFlashesProps {
 
 export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
   const router = useRouter();
-  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [selectedCity, setSelectedCity] = useUrlParam<string | null>('city', null);
   const [showAllCities, setShowAllCities] = useState(false);
 
   const { data: trendingCities = [], isError: isTrendingError, refetch: refetchTrending } = useGetTrendingCities();

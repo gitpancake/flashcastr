@@ -27,7 +27,7 @@ src/
   components/
     atom/                 # Header, Footer, ErrorBoundary
     molecule/             # GlobalFlashes, Feed, Leaderboard, Progress, etc.
-    organism/             # AppInitializer (main view router), Setup, UserProfile
+    organism/             # (tabs) layout + TabsShell, Setup, UserProfile
     providers/            # Context providers (Frame)
   hooks/
     api.flashcastr.app/  # React Query hooks for API data fetching
@@ -49,7 +49,9 @@ src/
 | `src/components/molecule/Feed.tsx` | Personal flash feed (authed user) |
 | `src/components/molecule/Leaderboard.tsx` | Player leaderboard (sortable by flashes/cities) |
 | `src/components/molecule/Progress.tsx` | User progress by time range (7/14/30 days) |
-| `src/components/organism/AppInitializer.tsx` | Main view router (Feed/Global/Leaderboard) |
+| `src/app/(tabs)/layout.tsx` + `src/components/organism/TabsShell.tsx` | Shared nav, banners, search, shortcuts; each tab is a route under `(tabs)` |
+| `src/lib/tabs.ts` | Tab table (id, href, key, requiresUser) |
+| `src/hooks/useUrlParam.ts` | URL-backed state for `?city=`, `?sort=`, `?range=` |
 | `src/lib/help/formatTimeAgo.ts` | Time display: "JUST NOW", "5M AGO", "3 HR AGO", "YESTERDAY", "7 DAYS AGO" |
 | `src/lib/constants.ts` | FETCH.LIMIT=20, ADMIN_FID |
 

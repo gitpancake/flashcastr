@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
+import { useUrlParam } from "~/hooks/useUrlParam";
 import { useGetProgress } from "~/hooks/api.flashcastr.app/useGetProgress";
 import { DailyProgress } from "~/lib/api.flashcastr.app/flashes";
 import {
@@ -20,9 +21,11 @@ interface ProgressProps {
 }
 
 type TimeRange = 7 | 14 | 30;
+const TIME_RANGES: TimeRange[] = [7, 14, 30];
 
 export function Progress({ userProgress }: ProgressProps) {
-  const [timeRange, setTimeRange] = useState<TimeRange>(30);
+  const [rangeParam, setTimeRange] = useUrlParam<number>('range', 30);
+  const timeRange: TimeRange = TIME_RANGES.includes(rangeParam as TimeRange) ? (rangeParam as TimeRange) : 30;
 
   const { data: progressData, isLoading, error, refetch, isFetching } = useGetProgress(
     userProgress?.fid,
@@ -46,7 +49,7 @@ export function Progress({ userProgress }: ProgressProps) {
       {/* Time Range Selector */}
       <div className="flex justify-center items-center gap-2 mb-4">
         <div className="flex gap-2 bg-gray-900 border border-green-400 p-1">
-          {[7, 14, 30].map((days) => (
+          {TIME_RANGES.map((days) => (
             <button
               key={days}
               onClick={() => setTimeRange(days as TimeRange)}
