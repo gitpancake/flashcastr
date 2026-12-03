@@ -52,7 +52,7 @@ export default function ProfilePage() {
 
   if (userError) {
     return (
-      <div className="flex flex-col justify-center items-center w-full min-h-screen bg-black">
+      <div className="flex flex-col justify-center items-center w-full min-h-dvh bg-black">
         <ErrorPanel message="Could not check your account" onRetry={() => refetchAppUser()} />
       </div>
     );
