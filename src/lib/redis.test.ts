@@ -21,7 +21,6 @@ process.env.REDIS_URL = "redis://localhost:6379";
 import {
   addExperimentalUserRedis,
   getExperimentalUsersRedis,
-  isExperimentalUserRedis,
   removeExperimentalUserRedis,
 } from "./redis";
 
@@ -86,25 +85,6 @@ describe("experimental users (Set-backed)", () => {
     it("returns false on error", async () => {
       mockClient.sRem.mockRejectedValue(new Error("boom"));
       expect(await removeExperimentalUserRedis(42)).toBe(false);
-    });
-  });
-
-  describe("isExperimentalUserRedis", () => {
-    it("returns true when sIsMember reports 1", async () => {
-      mockClient.sIsMember.mockResolvedValue(1);
-      const result = await isExperimentalUserRedis(42);
-      expect(mockClient.sIsMember).toHaveBeenCalledWith("experimental_users", "42");
-      expect(result).toBe(true);
-    });
-
-    it("returns false when sIsMember reports 0", async () => {
-      mockClient.sIsMember.mockResolvedValue(0);
-      expect(await isExperimentalUserRedis(42)).toBe(false);
-    });
-
-    it("returns false on error", async () => {
-      mockClient.sIsMember.mockRejectedValue(new Error("boom"));
-      expect(await isExperimentalUserRedis(42)).toBe(false);
     });
   });
 });

@@ -61,18 +61,3 @@ export async function removeExperimentalUserRedis(fid: number): Promise<boolean>
     return result === 1;
   }, false, 'Error removing experimental user:');
 }
-
-export async function isExperimentalUserRedis(fid: number): Promise<boolean> {
-  return withExperimentalUserFallback(async () => {
-    const redis = await getRedisClient();
-    const result = await redis.sIsMember(EXPERIMENTAL_USERS_KEY, fid.toString());
-    return result === 1;
-  }, false, 'Error checking experimental user:');
-}
-
-export async function closeRedisConnection() {
-  if (client) {
-    await client.disconnect();
-    client = null;
-  }
-}
