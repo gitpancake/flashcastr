@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -23,13 +25,18 @@ import TabsShell from "./TabsShell";
 
 afterEach(cleanup);
 
+function renderWithClient(ui: React.ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
+
 function SuspendingChild(): never {
   throw new Promise(() => undefined);
 }
 
 describe("TabsShell", () => {
   it("keeps the nav visible while a tab suspends on search params", () => {
-    render(
+    renderWithClient(
       <TabsShell>
         <SuspendingChild />
       </TabsShell>
@@ -38,12 +45,12 @@ describe("TabsShell", () => {
   });
 
   it("renders the active tab's content", () => {
-    render(<TabsShell>TAB_BODY</TabsShell>);
+    renderWithClient(<TabsShell>TAB_BODY</TabsShell>);
     expect(screen.getByText("TAB_BODY")).not.toBeNull();
   });
 
   it("opens the command palette from the search shortcut and from the nav search button", () => {
-    render(<TabsShell>BODY</TabsShell>);
+    renderWithClient(<TabsShell>BODY</TabsShell>);
     expect(screen.queryByRole("dialog")).toBeNull();
 
     const { onSearch } = vi.mocked(useKeyboardShortcuts).mock.calls.at(-1)![0]!;
@@ -58,7 +65,7 @@ describe("TabsShell", () => {
   });
 
   it("returns focus to the search button that opened the palette", async () => {
-    render(<TabsShell>BODY</TabsShell>);
+    renderWithClient(<TabsShell>BODY</TabsShell>);
     const button = screen.getAllByRole("button", { name: "Search", hidden: true })[0];
 
     fireEvent.click(button);

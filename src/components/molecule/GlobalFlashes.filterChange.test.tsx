@@ -13,7 +13,7 @@ vi.mock("~/hooks/useUrlParam", async () => {
   const { useState } = await import("react");
   return { useUrlParam: <T,>(_key: string, defaultValue: T) => useState<T>(defaultValue) };
 });
-vi.mock("@tanstack/react-query", () => ({ useInfiniteQuery: infiniteQuery }));
+vi.mock("~/hooks/api.flashcastr.app/useGlobalFlashes", () => ({ useGlobalFlashes: infiniteQuery }));
 vi.mock("~/hooks/useNewFlashes", () => ({ useNewFlashes: () => ({ newCount: 0 }) }));
 vi.mock("~/components/molecule/FlashGrid", () => ({
   FlashGrid: (props: object) => {
@@ -36,15 +36,6 @@ afterEach(() => {
 });
 
 describe("GlobalFlashes when the city filter changes", () => {
-  it("keeps the previous results while the new ones load", () => {
-    infiniteQuery.mockReturnValue({ data: { pages: [] }, isLoading: false, isError: false, refetch: vi.fn() });
-    render(<GlobalFlashes />);
-
-    const { placeholderData } = infiniteQuery.mock.calls[0][0];
-    const previous = { pages: [{ items: ["old"] }] };
-    expect(placeholderData(previous)).toBe(previous);
-  });
-
   it("marks the grid stale while showing previous results", () => {
     infiniteQuery.mockReturnValue({
       data: { pages: [] },

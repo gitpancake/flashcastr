@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState, type RefObject } from "react";
+import { useMemo, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import { useGetGlobalCities } from "~/hooks/api.flashcastr.app/useGetGlobalCities";
+import { useQuery } from "@tanstack/react-query";
 import useDebounce from "~/hooks/useDebounce";
-import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
+import { searchPlayersOptions } from "~/lib/queries/flashes";
 import { rankByQuery } from "~/lib/fuzzy";
 import { TAB_DEFINITIONS } from "~/lib/tabs";
 
@@ -37,28 +38,12 @@ const optionId = (index: number) => `palette-option-${index}`;
 
 function usePlayerSuggestions(query: string, isOpen: boolean): string[] {
   const debouncedQuery = useDebounce(query.trim(), SEARCH_DEBOUNCE_MS);
-  const [players, setPlayers] = useState<string[]>([]);
+  const { data: players = [] } = useQuery({
+    ...searchPlayersOptions(debouncedQuery),
+    enabled: isOpen && debouncedQuery.length >= PLAYER_MIN_QUERY_LENGTH,
+  });
 
-  useEffect(() => {
-    if (!isOpen || debouncedQuery.length < PLAYER_MIN_QUERY_LENGTH) {
-      setPlayers([]);
-      return;
-    }
-    let isStale = false;
-    flashesApi
-      .searchPlayers(debouncedQuery, PLAYER_SUGGESTION_LIMIT)
-      .then((found) => {
-        if (!isStale) setPlayers(found.slice(0, PLAYER_SUGGESTION_LIMIT));
-      })
-      .catch(() => {
-        if (!isStale) setPlayers([]);
-      });
-    return () => {
-      isStale = true;
-    };
-  }, [debouncedQuery, isOpen]);
-
-  return players;
+  return isOpen ? players.slice(0, PLAYER_SUGGESTION_LIMIT) : [];
 }
 
 export function CommandPalette({ open, onOpenChange, hasUserContext, hasAppUser, onLinkAccount, returnFocusRef }: CommandPaletteProps) {

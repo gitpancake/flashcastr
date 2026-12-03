@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AvatarImage } from "~/components/atom/AvatarImage";
 import { Settings } from "lucide-react";
-import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
+import { useUserFeed } from "~/hooks/api.flashcastr.app/useUserFeed";
 import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
 import { User } from "~/lib/api.flashcastr.app/users";
 import { UserProgress } from "~/lib/badges";
@@ -30,7 +30,8 @@ export default function PersonalProfile({ user, viewer }: PersonalProfileProps) 
   const fidToUse = user?.fid || viewer?.fid;
 
   const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useGetFlashStats(fidToUse);
-  const { data: flashes, isLoading: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useGetFidFlashes(fidToUse);
+  const { data: feed, isPending: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useUserFeed(fidToUse);
+  const flashes = feed?.pages[0]?.items;
 
   if (statsLoading || flashesLoading) {
     return <ProfileSkeleton hasViewSwitcher />;
@@ -188,7 +189,7 @@ export default function PersonalProfile({ user, viewer }: PersonalProfileProps) 
           <>
             {/* User Feed */}
             {flashes && Array.isArray(flashes) && flashes.length > 0 && fidToUse ? (
-              <Feed initialFlashes={flashes} fid={fidToUse} showHeader={false} />
+              <Feed fid={fidToUse} showHeader={false} />
             ) : (
               <div className="w-full max-w-4xl mx-auto p-2 sm:p-6">
                 <div className="text-center py-12">

@@ -1,5 +1,6 @@
 import { useQuery, type QueryKey } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { queryKeys } from "~/lib/queryKeys";
 
 export const NEW_FLASH_POLL_MS = 30_000;
 
@@ -19,7 +20,7 @@ export function useNewFlashes({
   intervalMs = NEW_FLASH_POLL_MS,
 }: UseNewFlashesOptions) {
   const { data: latestIds } = useQuery({
-    queryKey: ["new-flashes", ...queryKey],
+    queryKey: queryKeys.newFlashes(queryKey),
     queryFn: fetchLatestIds,
     enabled,
     refetchInterval: intervalMs,

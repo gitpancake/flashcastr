@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -20,8 +22,13 @@ const searchPlayers = vi.mocked(flashesApi.searchPlayers);
 const onOpenChange = vi.fn();
 const onLinkAccount = vi.fn();
 
+function renderWithClient(ui: React.ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
+
 function renderPalette(props: Partial<React.ComponentProps<typeof CommandPalette>> = {}) {
-  return render(
+  return renderWithClient(
     <CommandPalette
       open
       onOpenChange={onOpenChange}
@@ -37,6 +44,9 @@ async function type(query: string) {
   fireEvent.change(screen.getByRole("combobox"), { target: { value: query } });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(350);
+  });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(50);
   });
 }
 

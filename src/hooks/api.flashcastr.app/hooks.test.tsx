@@ -16,7 +16,7 @@ const globalFlashesApi = vi.hoisted(() => ({
 vi.mock("~/lib/api.flashcastr.app/flashes", () => ({ flashesApi }));
 vi.mock("~/lib/api.flashcastr.app/globalFlashes", () => ({ globalFlashesApi }));
 
-import { useGetFidFlashes } from "./useGetFidFlashes";
+import { useUserFeed } from "./useUserFeed";
 import { useGetFlashStats } from "./useGetFlashStats";
 import { useGetLeaderboard } from "./useGetLeaderboard";
 import { useGetGlobalCities } from "./useGetGlobalCities";
@@ -35,18 +35,18 @@ beforeEach(() => {
 });
 
 describe("hooks surface failures", () => {
-  it("useGetFidFlashes reports isError and no data when the request fails", async () => {
+  it("useUserFeed reports isError and no data when the request fails", async () => {
     flashesApi.getFlashes.mockRejectedValue(new Error("network"));
-    const { result } = renderHook(() => useGetFidFlashes(1), { wrapper });
+    const { result } = renderHook(() => useUserFeed(1), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.data).toBeUndefined();
   });
 
-  it("useGetFidFlashes returns an empty array as success when there are none", async () => {
+  it("useUserFeed returns an empty first page as success when there are none", async () => {
     flashesApi.getFlashes.mockResolvedValue([]);
-    const { result } = renderHook(() => useGetFidFlashes(1), { wrapper });
+    const { result } = renderHook(() => useUserFeed(1), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data).toEqual([]);
+    expect(result.current.data?.pages[0].items).toEqual([]);
   });
 
   it("useGetFlashStats reports isError instead of zeros", async () => {

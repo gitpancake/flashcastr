@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { useUrlParam } from "~/hooks/useUrlParam";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { FlashGrid } from "~/components/molecule/FlashGrid";
 import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
 import { toFlashCard, type Flash } from "~/lib/flash";
@@ -10,6 +9,7 @@ import { FETCH } from "~/lib/constants";
 import { NewFlashesPill } from "~/components/atom/NewFlashesPill";
 import { useNewFlashes } from "~/hooks/useNewFlashes";
 import { queryKeys } from "~/lib/queryKeys";
+import { useGlobalFlashes } from "~/hooks/api.flashcastr.app/useGlobalFlashes";
 import { useGetGlobalCities } from "~/hooks/api.flashcastr.app/useGetGlobalCities";
 import { useGetTrendingCities } from "~/hooks/api.flashcastr.app/useGetTrendingCities";
 
@@ -38,20 +38,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteQuery({
-    queryKey: queryKeys.globalFlashes(selectedCity ?? undefined),
-    queryFn: async ({ pageParam = 1 }) => {
-      return await globalFlashesApi.getGlobalFlashes(pageParam as number, FETCH.LIMIT, selectedCity);
-    },
-    initialPageParam: 1,
-    getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage.hasNext) return undefined;
-      return allPages.length + 1;
-    },
-    placeholderData: (previous) => previous,
-    refetchOnWindowFocus: false,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  });
+  } = useGlobalFlashes(selectedCity);
 
   const items = (data?.pages?.flatMap((page) => page.items) || initialFlashes).flatMap((flash) => toFlashCard(flash) ?? []);
 

@@ -1,7 +1,8 @@
 export const queryKeys = {
   user: (fid?: number) => (fid === undefined ? ["user"] : ["user", fid]),
-  userFlashes: (fid?: number) => ["flashes", fid],
+  neynarUser: (fid?: number) => ["neynarUser", fid],
   userFlashesFeed: (fid?: number, search?: string) => ["flashes", "feed", fid, search],
+  newFlashes: (feedKey: readonly unknown[]) => ["new-flashes", ...feedKey],
   flashStats: (fid?: number) => ["flashStats", fid],
   leaderboard: (limit?: number) => ["leaderboard", limit],
   progress: (fid?: number, days?: number, order?: "ASC" | "DESC", timezone?: string) => [
@@ -14,4 +15,7 @@ export const queryKeys = {
   globalCities: () => ["global-cities"],
   trendingCities: () => ["trending-cities"],
   globalFlashes: (city?: string) => ["global-flashes", city],
+  searchPlayers: (prefix: string) => ["search-players", prefix],
+  adminExperimentalUsers: () => ["admin", "experimental-users"],
+  adminSearchUsers: (query: string) => ["admin", "search-users", query],
 };

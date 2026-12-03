@@ -1,11 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
-import { queryKeys } from "~/lib/queryKeys";
+import { trendingCitiesOptions } from "~/lib/queries/flashes";
 
 export function useGetTrendingCities() {
-  return useQuery({
-    queryKey: queryKeys.trendingCities(),
-    queryFn: () => globalFlashesApi.getTrendingCities(true),
-    staleTime: 1000 * 60 * 5,
-  });
+  return useQuery(trendingCitiesOptions());
 }

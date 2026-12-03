@@ -5,21 +5,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("~/hooks/api.flashcastr.app/useGetFlashStats", () => ({ useGetFlashStats: vi.fn() }));
-vi.mock("~/hooks/api.flashcastr.app/useGetFidFlashes", () => ({ useGetFidFlashes: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useUserFeed", () => ({ useUserFeed: vi.fn() }));
 vi.mock("~/hooks/useGetNeynarUser", () => ({ useGetNeynarUser: vi.fn() }));
 vi.mock("../atom/FlashGridSkeleton", () => ({ FlashGridSkeleton: () => <div>skeleton</div> }));
 vi.mock("../molecule/Feed", () => ({ default: () => <div>FEED_CONTENT</div> }));
 
 import UserProfile from "./UserProfile";
 import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
-import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
+import { useUserFeed } from "~/hooks/api.flashcastr.app/useUserFeed";
 import { useGetNeynarUser } from "~/hooks/useGetNeynarUser";
 
-type Query = { data?: unknown; isLoading?: boolean; isError?: boolean; refetch?: () => void };
+type Query = { data?: unknown; isLoading?: boolean; isPending?: boolean; isError?: boolean; refetch?: () => void };
 function mockQueries(stats: Query, flashes: Query) {
   vi.mocked(useGetNeynarUser).mockReturnValue({ data: { username: "alice", pfp_url: null }, isLoading: false } as unknown as ReturnType<typeof useGetNeynarUser>);
   vi.mocked(useGetFlashStats).mockReturnValue({ isLoading: false, isError: false, refetch: vi.fn(), ...stats } as unknown as ReturnType<typeof useGetFlashStats>);
-  vi.mocked(useGetFidFlashes).mockReturnValue({ isLoading: false, isError: false, refetch: vi.fn(), ...flashes } as unknown as ReturnType<typeof useGetFidFlashes>);
+  vi.mocked(useUserFeed).mockReturnValue({ isPending: false, isError: false, refetch: vi.fn(), ...flashes } as unknown as ReturnType<typeof useUserFeed>);
 }
 
 const user = { fid: 1, username: "alice" } as never;
@@ -46,7 +46,7 @@ describe("UserProfile request states", () => {
   });
 
   it("shows NO FLASHES FOUND only when the request succeeded with none", () => {
-    mockQueries({ data: { flashCount: 0, cities: [] } }, { data: [] });
+    mockQueries({ data: { flashCount: 0, cities: [] } }, { data: { pages: [{ items: [] }] } });
     render(<UserProfile user={user} />);
 
     expect(screen.getByText("NO FLASHES FOUND")).not.toBeNull();

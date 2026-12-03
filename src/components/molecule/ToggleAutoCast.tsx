@@ -21,17 +21,15 @@ export const ToggleAutoCast = ({ auto_cast }: { auto_cast: boolean }) => {
           className="w-5 h-5"
           checked={autoCast}
           onChange={async () => {
+            const previous = autoCast;
             const toastId = toast.loading("Updating auto cast...");
+            setAutoCast(!previous);
 
             try {
-              await updateAppUser({
-                auto_cast: !autoCast,
-              });
-
-              setAutoCast((prev) => !prev);
-
+              await updateAppUser({ auto_cast: !previous });
               toast.success("Auto cast updated", { id: toastId });
             } catch {
+              setAutoCast(previous);
               toast.error("Failed to update auto cast", { id: toastId });
             }
           }}
