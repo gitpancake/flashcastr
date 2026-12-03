@@ -38,7 +38,7 @@ describe("SignerApproval", () => {
   it("opens the approval url on mobile", () => {
     render(<SignerApproval variant="setup" title="T" approvalUrl="https://approve.test/1" onCancel={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "APPROVE ON MOBILE" }));
+    fireEvent.click(screen.getByRole("button", { name: "APPROVE IN FARCASTER" }));
 
     expect(openUrl).toHaveBeenCalledWith("https://approve.test/1");
   });
@@ -50,5 +50,22 @@ describe("SignerApproval", () => {
     fireEvent.click(screen.getByRole("button", { name: /CANCEL/ }));
 
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the QR code below the md breakpoint", () => {
+    render(<SignerApproval variant="setup" title="T" approvalUrl="u" onCancel={vi.fn()} />);
+
+    const wrapper = screen.getByTestId("qr").parentElement as HTMLElement;
+    expect(wrapper.className).toContain("hidden");
+    expect(wrapper.className).toContain("md:inline-block");
+  });
+
+  it("shows a waiting state with no QR or approve button when there is no approval url", () => {
+    render(<SignerApproval variant="setup" title="T" approvalUrl={null} onCancel={vi.fn()} />);
+
+    expect(screen.queryByTestId("qr")).toBeNull();
+    expect(screen.queryByRole("button", { name: "APPROVE IN FARCASTER" })).toBeNull();
+    expect(screen.getByText(">> WAITING FOR APPROVAL <<")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /CANCEL/ })).toBeTruthy();
   });
 });

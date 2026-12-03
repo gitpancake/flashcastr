@@ -33,6 +33,15 @@ describe("signerFlowReducer", () => {
     ).toEqual(pending);
   });
 
+  it("moves to pending without an approval url so the ui can wait", () => {
+    expect(signerFlowReducer(initiating, { type: "created", signerUuid: "uuid-1", approvalUrl: null })).toEqual({
+      phase: "pending",
+      username: "alice",
+      signerUuid: "uuid-1",
+      approvalUrl: null,
+    });
+  });
+
   it("ignores created when not initiating", () => {
     expect(
       signerFlowReducer(idle, { type: "created", signerUuid: "x", approvalUrl: "y" }),
