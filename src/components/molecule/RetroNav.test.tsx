@@ -56,10 +56,18 @@ describe("RetroNav top strip", () => {
     expect(hrefs).not.toContain("/progress");
     expect(hrefs).not.toContain("/achievements");
   });
+});
 
-  it("does not render the ASCII logo", () => {
+describe("RetroNav title", () => {
+  it("shows the ASCII title only from md up, hidden from assistive tech", () => {
     const { container } = render(<RetroNav hasUserContext onSearch={vi.fn()} />);
-    expect(container.querySelector("pre")).toBeNull();
+    const title = container.querySelector("pre");
+    expect(title).not.toBeNull();
+    expect(title?.getAttribute("aria-hidden")).toBe("true");
+    const block = title?.parentElement as HTMLElement;
+    expect(block.className).toMatch(/\bhidden\b/);
+    expect(block.className).toMatch(/\bmd:block\b/);
+    expect(block.textContent).toContain("SPACE INVADER FLASH BROADCASTING SYSTEM v2.0");
   });
 });
 

@@ -23,7 +23,7 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
         type="button"
         onClick={signIn}
         disabled={isSigningIn}
-        className={`min-h-[44px] px-3 text-xs text-foreground border border-foreground hover:bg-foreground hover:text-background transition-colors disabled:opacity-50 ${className}`}
+        className={`min-h-[44px] text-xs text-foreground hover:text-accent focus-visible:text-accent transition-colors duration-base disabled:opacity-50 disabled:hover:text-foreground ${className}`}
       >
         {isSigningIn ? "SIGNING IN..." : "SIGN IN"}
       </button>

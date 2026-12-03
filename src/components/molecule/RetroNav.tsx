@@ -20,6 +20,25 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
 
   return (
     <>
+      <div className="hidden md:block text-center py-4 bg-background border-b border-border">
+        <pre aria-hidden="true" className="inline-block text-left text-foreground text-2xs leading-none mb-2">
+{`
+███████╗██╗      █████╗ ███████╗██╗  ██╗
+██╔════╝██║     ██╔══██╗██╔════╝██║  ██║
+█████╗  ██║     ███████║███████╗███████║
+██╔══╝  ██║     ██╔══██║╚════██║██╔══██║
+██║     ███████╗██║  ██║███████║██║  ██║
+╚═╝     ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+ ██████╗ █████╗ ███████╗████████╗██████╗
+██╔════╝██╔══██╗██╔════╝╚══██╔══╝██╔══██╗
+██║     ███████║███████╗   ██║   ██████╔╝
+██║     ██╔══██║╚════██║   ██║   ██╔══██╗
+╚██████╗██║  ██║███████║   ██║   ██║  ██║
+ ╚═════╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝
+`}
+        </pre>
+        <div className="text-muted text-xs">SPACE INVADER FLASH BROADCASTING SYSTEM v2.0</div>
+      </div>
       <nav
         aria-label="Sections"
         className={`hidden md:flex w-full bg-background border-b border-border py-2 ${className}`}
