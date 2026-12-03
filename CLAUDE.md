@@ -5,7 +5,7 @@ Flashcastr is the frontend web app for the Flash Invaders broadcasting system. U
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router) + React 19 + TypeScript
-- **Styling**: Tailwind CSS 3.4 with retro terminal/pixel aesthetic (Space Invaders font)
+- **Styling**: Tailwind CSS 4 (CSS-first config in `globals.css`) with retro terminal/pixel aesthetic (Space Invaders font)
 - **Data Fetching**: @tanstack/react-query 5 (infinite queries for pagination)
 - **API**: GraphQL via axios POST to `NEXT_PUBLIC_FLASHCASTR_API_URL`
 - **Auth**: next-auth with Neynar/Farcaster integration
@@ -93,7 +93,7 @@ Husky runs `npm run lint && npm run build:check` on pre-commit.
 
 ## UI Kit
 
-- Tokens live in `globals.css` (HSL vars) and `tailwind.config.ts`: `foreground`, `muted`, `accent`, `danger`, `warning`, `surface`, `surface-raised`, `border`, `border-strong`. No raw palette colours, no `text-[Npx]` (use `text-2xs` 11px floor … `text-lg`), no `duration-NNN` (use `duration-fast` / `duration-base`).
+- Tokens live in `globals.css` (HSL vars + the Tailwind 4 `@theme` block): `foreground`, `muted`, `accent`, `danger`, `warning`, `surface`, `surface-raised`, `border`, `border-strong`. No raw palette colours, no `text-[Npx]` (use `text-2xs` 11px floor … `text-lg`), no `duration-NNN` (use `duration-fast` / `duration-base`).
 - Body is monospace. `font-pixel` is for the logo, headings, numerals and tab labels only.
 - Overlays use `components/ui/dialog.tsx` (Radix Dialog); menus use `components/ui/dropdown-menu.tsx`. Active tab and segmented controls use `SlidingMarker` with the `SPRING` from `lib/motion.ts`; motion features load lazily via `LazyMotion`.
 - Icons come from `lucide-react`.

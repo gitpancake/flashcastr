@@ -1,10 +1,65 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-muted: hsl(var(--muted));
+  --color-accent: hsl(var(--accent));
+  --color-warning: hsl(var(--warning));
+  --color-danger: hsl(var(--danger));
+  --color-surface: hsl(var(--surface));
+  --color-surface-raised: hsl(var(--surface-raised));
+  --color-border: hsl(var(--border));
+  --color-border-strong: hsl(var(--border-strong));
+  --color-heat-0: hsl(var(--heat-0));
+  --color-heat-1: hsl(var(--heat-1));
+  --color-heat-2: hsl(var(--heat-2));
+  --color-heat-3: hsl(var(--heat-3));
+  --color-heat-4: hsl(var(--heat-4));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --font-pixel: "Space Invaders", monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-2xs: 11px;
+  --text-2xs--line-height: 16px;
+
+  --animate-fade-in: fade-in 250ms ease-out forwards;
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+}
+
+@utility duration-fast {
+  --tw-duration: 150ms;
+  transition-duration: 150ms;
+}
+
+@utility duration-base {
+  --tw-duration: 250ms;
+  transition-duration: 250ms;
+}
+
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
 
 @font-face {
   font-family: "Space Invaders";
-  src: url("/fonts/visitor.ttf") format("truetype"); /* "truetype" if it's .ttf */
+  src: url("/fonts/visitor.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -28,6 +83,11 @@
     --heat-3: 142 62% 42%;
     --heat-4: 142 69% 58%;
     --radius: 0.5rem;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 
   body {

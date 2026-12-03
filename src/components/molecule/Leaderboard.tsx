@@ -164,7 +164,7 @@ function LeaderboardRow({ user, isCurrentUser, primaryStat, onSelectPlayer }: Le
     >
       <div className="col-span-1 text-center font-bold">{user.rank}</div>
       <div className="col-span-1 flex items-center gap-1 sm:gap-2">
-        <div className="w-4 h-4 sm:w-6 sm:h-6 rounded-full flex-shrink-0 overflow-hidden relative">
+        <div className="w-4 h-4 sm:w-6 sm:h-6 rounded-full shrink-0 overflow-hidden relative">
           <AvatarImage src={user.pfp_url} alt={user.username} fill className="object-cover" />
         </div>
         <div className="truncate text-2xs sm:text-sm">{user.username}</div>

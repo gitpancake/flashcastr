@@ -87,7 +87,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
             <div className="text-foreground text-xs font-bold mb-1">USERNAME</div>
             <input
               type="text"
-              className="w-full bg-surface border border-border text-white px-3 py-2 text-base focus:border-foreground outline-none"
+              className="w-full bg-surface border border-border text-white px-3 py-2 text-base focus:border-foreground outline-hidden"
               value={username}
               onChange={(e) => setUsername(e.target.value.trim())}
               placeholder="your.username"
