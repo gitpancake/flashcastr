@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LOCAL_STORAGE_KEYS } from "~/lib/constants";
 
 vi.mock("~/lib/api.flashcastr.app/users", () => ({
   usersApi: { pollSignupStatus: vi.fn() },
@@ -69,7 +68,6 @@ describe("usePollSigner", () => {
     expect(onError).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
     expect(onSettled).toHaveBeenCalledTimes(1);
-    expect(localStorage.getItem(LOCAL_STORAGE_KEYS.FARCASTER_FID)).toBe("42");
 
     unmount();
   });
@@ -329,7 +327,6 @@ describe("usePollSigner", () => {
     expect(onSuccess).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
     expect(onSettled).not.toHaveBeenCalled();
-    expect(localStorage.getItem(LOCAL_STORAGE_KEYS.FARCASTER_FID)).toBeNull();
   });
 
   it("a late error after unmount does not report", async () => {
@@ -379,20 +376,5 @@ describe("usePollSigner", () => {
 
     expect(onSuccess).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
-  });
-
-  it("still reports success when localStorage throws", async () => {
-    const user = { fid: 3, username: "bob", auto_cast: false };
-    pollSignupStatus.mockResolvedValueOnce({ status: "APPROVED_FINALIZED", user });
-    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("quota");
-    });
-
-    const { onSuccess, unmount } = mountPoller();
-    await flushMicrotasks();
-
-    expect(onSuccess).toHaveBeenCalledWith(user);
-    setItem.mockRestore();
-    unmount();
   });
 });

@@ -26,18 +26,17 @@ src/
     admin/                # Admin panel
   components/
     atom/                 # Header, Footer, ErrorBoundary
-    molecule/             # GlobalFlashes, Feed, Leaderboard, Progress, Favorites, etc.
+    molecule/             # GlobalFlashes, Feed, Leaderboard, Progress, etc.
     organism/             # AppInitializer (main view router), Setup, UserProfile
     providers/            # Context providers (Frame)
-    ui/                   # shadcn/ui base components
   hooks/
     api.flashcastrs.app/  # React Query hooks for API data fetching
   lib/
     api.flashcastr.app/   # API client classes (BaseApi, GlobalFlashesApi, FlashesApi, UsersApi)
-    help/                 # Utilities: formatTimeAgo, getImageUrl, addCommasToNumber
+    help/                 # Utilities: formatTimeAgo, getImageUrl
     neynar/               # Farcaster/Neynar SDK integration
     constants.ts          # FETCH limits, feature flags
-    badges.ts, favorites.ts, share.ts
+    badges.ts
 ```
 
 ## Key Files

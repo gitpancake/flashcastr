@@ -21,7 +21,6 @@ import { User } from "~/lib/api.flashcastr.app/users";
 import { UserProgress } from "~/lib/badges";
 import Setup from "./Setup";
 
-const SETUP_SKIPPED_STORAGE_KEY = "flashcastr_setup_skipped";
 
 interface AppInitializerProps {
   initialFlashes: FlashResponse[];
@@ -112,16 +111,10 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
   const handleSetupComplete = useCallback((_user: User) => {
     refetchAppUser();
     setShowSetupFlow(false);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(SETUP_SKIPPED_STORAGE_KEY);
-    }
   }, [refetchAppUser]);
 
   const handleSkipSetup = useCallback(() => {
     setShowSetupFlow(false);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(SETUP_SKIPPED_STORAGE_KEY, "true");
-    }
   }, []);
 
 
@@ -149,7 +142,6 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
               onClick={(e) => {
                 e.preventDefault();
                 setShowSetupFlow(true);
-                if (typeof window !== "undefined") localStorage.removeItem(SETUP_SKIPPED_STORAGE_KEY);
               }}
               className="font-bold underline hover:text-white animate-pulse"
             >

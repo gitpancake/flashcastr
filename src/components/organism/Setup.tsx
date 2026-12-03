@@ -12,7 +12,6 @@ import { useCreateSigner } from "~/hooks/useCreateAndStoreSigner";
 import { usePollSigner, type PollFailureReason } from "~/hooks/usePollSigner";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
 import { User } from "~/lib/api.flashcastr.app/users";
-import { LOCAL_STORAGE_KEYS } from "~/lib/constants";
 
 type SignupProgressStatus =
   | "idle"
@@ -96,7 +95,6 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
     setSignerApprovalUrl(response.signer_approval_url || null);
 
     if (response.status === "approved" && response.fid && searchedUsername) {
-      localStorage.setItem(LOCAL_STORAGE_KEYS.FARCASTER_FID, response.fid.toString());
       toast.success("Sign up approved and finalized immediately!");
       if (response.signer_approval_url) {
         setSignupProgress("pending_approval");
