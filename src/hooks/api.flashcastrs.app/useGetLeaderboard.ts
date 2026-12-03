@@ -9,7 +9,7 @@ interface LeaderboardEntry {
   citiesCount: number;
 }
 
-export const useGetLeaderboard = (limit: number = 100) => {
+export const useGetLeaderboard = (limit: number = 100, enabled: boolean = true) => {
   return useQuery<LeaderboardEntry[]>({
     queryKey: queryKeys.leaderboard(limit),
     queryFn: async () => {
@@ -23,6 +23,7 @@ export const useGetLeaderboard = (limit: number = 100) => {
         citiesCount: entry.city_count,
       }));
     },
+    enabled,
     staleTime: 1000 * 60 * 60, // 1 hour (matches server cache)
     gcTime: 1000 * 60 * 60 * 2, // 2 hours
   });

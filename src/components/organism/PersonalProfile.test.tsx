@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/image", () => ({ default: () => null }));
+vi.mock("~/hooks/api.flashcastrs.app/useGetFlashStats", () => ({ useGetFlashStats: vi.fn() }));
+vi.mock("~/hooks/api.flashcastrs.app/useGetFidFlashes", () => ({ useGetFidFlashes: vi.fn() }));
+vi.mock("../atom/Loading", () => ({ Loading: () => <div>loading</div> }));
+vi.mock("../molecule/Feed", () => ({ default: () => <div>FEED_CONTENT</div> }));
+vi.mock("../molecule/Achievements", () => ({ Achievements: () => <div>ACHIEVEMENTS_CONTENT</div> }));
+vi.mock("../molecule/Delete", () => ({ DeleteProfile: () => null }));
+vi.mock("../molecule/SessionGate", () => ({ SessionGate: () => null }));
+vi.mock("../molecule/RefreshSigner", () => ({ RefreshSigner: () => null }));
+vi.mock("../molecule/SignerStatus", () => ({ SignerStatus: () => null }));
+vi.mock("../molecule/ToggleAutoCast", () => ({ ToggleAutoCast: () => null }));
+
+import PersonalProfile from "./PersonalProfile";
+import { useGetFlashStats } from "~/hooks/api.flashcastrs.app/useGetFlashStats";
+import { useGetFidFlashes } from "~/hooks/api.flashcastrs.app/useGetFidFlashes";
+
+const mockedStats = vi.mocked(useGetFlashStats);
+const mockedFlashes = vi.mocked(useGetFidFlashes);
+
+type Query = { data?: unknown; isLoading?: boolean; isError?: boolean; refetch?: () => void };
+function mockQueries(stats: Query, flashes: Query) {
+  mockedStats.mockReturnValue({ isLoading: false, isError: false, refetch: vi.fn(), ...stats } as unknown as ReturnType<typeof useGetFlashStats>);
+  mockedFlashes.mockReturnValue({ isLoading: false, isError: false, refetch: vi.fn(), ...flashes } as unknown as ReturnType<typeof useGetFidFlashes>);
+}
+
+const user = { fid: 1, username: "alice" } as never;
+
+describe("PersonalProfile request states", () => {
+  beforeEach(() => vi.spyOn(console, "error").mockImplementation(() => {}));
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("shows an error with retry for both queries, never NO FLASHES FOUND, when requests fail", () => {
+    const refetchStats = vi.fn();
+    const refetchFlashes = vi.fn();
+    mockQueries({ isError: true, refetch: refetchStats }, { isError: true, refetch: refetchFlashes });
+    render(<PersonalProfile user={user} />);
+
+    expect(screen.queryByText("NO FLASHES FOUND")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "RETRY" }));
+    expect(refetchStats).toHaveBeenCalled();
+    expect(refetchFlashes).toHaveBeenCalled();
+  });
+
+  it("shows NO FLASHES FOUND only when the request succeeded with no flashes", () => {
+    mockQueries({ data: { flashCount: 0, cities: [] } }, { data: [] });
+    render(<PersonalProfile user={user} />);
+
+    expect(screen.getByText("NO FLASHES FOUND")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "RETRY" })).toBeNull();
+  });
+
+  it("shows a loader while loading", () => {
+    mockQueries({ isLoading: true }, { isLoading: true });
+    render(<PersonalProfile user={user} />);
+
+    expect(screen.getByText("loading")).not.toBeNull();
+  });
+});

@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { formatFlashCount } from "~/lib/badges";
+import { ErrorPanel } from "~/components/atom/ErrorPanel";
 
 interface LeaderboardUser {
   username: string;
@@ -17,6 +18,9 @@ interface LeaderboardProps {
   users: LeaderboardUser[];
   currentUsername?: string;
   onSelectPlayer?: (username: string) => void;
+  isLoading?: boolean;
+  isError?: boolean;
+  onRetry: () => void;
 }
 
 type SortMode = 'flashes' | 'cities';
@@ -43,7 +47,7 @@ const SORT_MODES: Record<SortMode, SortModeConfig> = {
   },
 };
 
-export function Leaderboard({ users, currentUsername, onSelectPlayer }: LeaderboardProps) {
+export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading, isError, onRetry }: LeaderboardProps) {
   const [sortBy, setSortBy] = useState<SortMode>('flashes');
   const router = useRouter();
   const goToPlayerSearch = (username: string) => router.push(`/?search=${encodeURIComponent(username)}`);
@@ -58,6 +62,18 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer }: Leaderbo
   }, [users, sortBy]);
 
   const currentUserRank = sortedUsers.find(u => u.username === currentUsername)?.rank;
+
+  if (isLoading) {
+    return <div className="w-full text-center py-12 text-gray-400 font-mono animate-pulse">LOADING LEADERBOARD</div>;
+  }
+
+  if (isError) {
+    return <ErrorPanel message="Could not load the leaderboard" onRetry={() => onRetry()} />;
+  }
+
+  if (users.length === 0) {
+    return <div className="w-full text-center py-12 text-gray-400 font-mono">NO PLAYERS YET</div>;
+  }
 
   return (
     <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 font-mono">

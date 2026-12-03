@@ -8,6 +8,7 @@ import { useGetFidFlashes } from "~/hooks/api.flashcastrs.app/useGetFidFlashes";
 import { useGetFlashStats } from "~/hooks/api.flashcastrs.app/useGetFlashStats";
 import { User } from "~/lib/api.flashcastr.app/users";
 import { UserProgress } from "~/lib/badges";
+import { ErrorPanel } from "../atom/ErrorPanel";
 import { Loading } from "../atom/Loading";
 import Feed from "../molecule/Feed";
 import { Achievements } from "../molecule/Achievements";
@@ -28,16 +29,25 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
   
   const fidToUse = user?.fid || farcasterUserContext?.fid;
 
-  const { data: stats, isLoading: statsLoading, error: statsError } = useGetFlashStats(fidToUse);
-  const { data: flashes, isLoading: flashesLoading, error: flashesError } = useGetFidFlashes(fidToUse);
+  const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useGetFlashStats(fidToUse);
+  const { data: flashes, isLoading: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useGetFidFlashes(fidToUse);
 
   if (statsLoading || flashesLoading) {
     return <Loading />;
   }
 
-  // Handle API errors gracefully
   if (statsError || flashesError) {
-    console.error("Profile API errors:", { statsError, flashesError });
+    return (
+      <div className="flex flex-col justify-center items-center w-full min-h-screen bg-black">
+        <ErrorPanel
+          message="Could not load this profile"
+          onRetry={() => {
+            if (statsError) refetchStats();
+            if (flashesError) refetchFlashes();
+          }}
+        />
+      </div>
+    );
   }
 
   if (!fidToUse) {
