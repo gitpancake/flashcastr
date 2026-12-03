@@ -21,7 +21,7 @@ export default function AdminPage() {
         <div className="text-center max-w-md">
           <h1 className="text-red-400 text-2xl mb-4">ACCESS DENIED</h1>
           <p className="text-gray-300 mb-4">You do not have permission to access the admin panel.</p>
-          <div className="text-gray-500 text-sm">
+          <div className="text-gray-400 text-sm">
             <p>This page is restricted to system administrators only.</p>
           </div>
         </div>

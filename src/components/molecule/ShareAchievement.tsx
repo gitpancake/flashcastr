@@ -47,15 +47,17 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
       <div className="bg-black border-2 border-green-400 p-3 sm:p-4 max-w-sm w-full relative max-h-[90dvh] overflow-y-auto">
         {/* Close button */}
         <button
+          type="button"
+          aria-label="Close"
           onClick={onClose}
-          className="absolute top-1 right-2 text-green-400 hover:text-white text-lg z-10"
+          className="min-h-[44px] min-w-[44px] absolute top-0 right-0 text-green-400 hover:text-white text-lg z-10"
         >
           ×
         </button>
 
         {/* Header */}
         <div className="text-center mb-3">
-          <pre className="text-green-400 text-[8px] sm:text-[10px] leading-none mb-1">
+          <pre aria-hidden="true" className="text-green-400 text-[8px] sm:text-[11px] leading-none mb-1">
 {`
 ███████╗██╗  ██╗ █████╗ ██████╗ ███████╗
 ██╔════╝██║  ██║██╔══██╗██╔══██╗██╔════╝
@@ -65,7 +67,7 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
 ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝
 `}
           </pre>
-          <div className="text-gray-400 text-[10px]">SHARE YOUR ACHIEVEMENT</div>
+          <div className="text-gray-400 text-[11px]">SHARE YOUR ACHIEVEMENT</div>
         </div>
 
         {/* Achievement Display */}
@@ -77,13 +79,13 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
           <div className="text-gray-300 text-xs mb-2">
             {badge ? `${item.description}` : item.description}
           </div>
-          <div className="text-cyan-400 text-[10px]">
+          <div className="text-cyan-400 text-[11px]">
             EARNED BY: @{username}
           </div>
         </div>
 
         {/* Share Preview */}
-        <div className="bg-gray-900 border border-gray-600 p-2 mb-3 text-[10px] max-h-24 overflow-y-auto">
+        <div className="bg-gray-900 border border-gray-600 p-2 mb-3 text-[11px] max-h-24 overflow-y-auto">
           <div className="text-gray-400 mb-1">PREVIEW:</div>
           <div className="text-white whitespace-pre-wrap leading-tight">
             {shareText}
@@ -95,7 +97,7 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
           <button
             onClick={handleShare}
             disabled={isSharing}
-            className={`
+            className={`min-h-[44px] 
               w-full p-2 border-2 transition-all duration-200 font-bold text-xs
               ${isSharing 
                 ? 'border-gray-600 text-gray-600 cursor-not-allowed' 
@@ -108,7 +110,7 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
 
           <button
             onClick={onClose}
-            className="w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
+            className="min-h-[44px] w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
           >
             <KeyHint keyName="ESC" />CANCEL
           </button>

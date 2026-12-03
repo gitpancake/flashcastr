@@ -160,7 +160,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
       <div className="w-full max-w-md bg-black border-2 border-green-400 p-4 relative">
         {/* ASCII Header */}
         <div className="text-center mb-4">
-          <pre className="text-green-400 text-[8px] sm:text-[10px] leading-none mb-2">
+          <pre aria-hidden="true" className="text-green-400 text-[8px] sm:text-[11px] leading-none mb-2">
 {`
 ██╗     ██╗███╗   ██╗██╗  ██╗
 ██║     ██║████╗  ██║██║ ██╔╝
@@ -194,7 +194,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               <button
                 onClick={handleSignIn}
                 disabled={signingIn}
-                className={`w-full p-2 border-2 transition-all duration-200 font-bold text-xs ${
+                className={`min-h-[44px] w-full p-2 border-2 transition-all duration-200 font-bold text-xs ${
                   signingIn 
                     ? "border-gray-600 text-gray-600 cursor-not-allowed" 
                     : "border-green-400 text-green-400 hover:bg-green-400 hover:text-black"
@@ -205,7 +205,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               
               <button
                 onClick={onSkip}
-                className="w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
+                className="min-h-[44px] w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
               >
                 <KeyHint keyName="ESC" />SKIP FOR NOW
               </button>
@@ -236,7 +236,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               <div className="text-green-400 text-xs font-bold mb-2">USERNAME</div>
               <input
                 type="text"
-                className="w-full bg-gray-900 border border-gray-600 text-white px-3 py-2 text-base font-mono focus:border-green-400 outline-none placeholder-gray-500"
+                className="w-full bg-gray-900 border border-gray-600 text-white px-3 py-2 text-base font-mono focus:border-green-400 outline-none placeholder-gray-400"
                 placeholder="your.username"
                 value={username}
                 onChange={(e) => {
@@ -247,13 +247,13 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                 }}
                 disabled={signupProgress === "username_search_loading"}
               />
-              <div className="text-gray-500 text-[10px] mt-1">Must be public in Flash Invaders app</div>
+              <div className="text-gray-400 text-[11px] mt-1">Must be public in Flash Invaders app</div>
             </div>
 
             {signupProgress === "idle" && (
               <button
                 onClick={handleUsernameSearch}
-                className={`w-full p-2 border-2 transition-all duration-200 font-bold text-xs mb-2 ${
+                className={`min-h-[44px] w-full p-2 border-2 transition-all duration-200 font-bold text-xs mb-2 ${
                   !username.trim() || isLoading 
                     ? "border-gray-600 text-gray-600 cursor-not-allowed" 
                     : "border-green-400 text-green-400 hover:bg-green-400 hover:text-black"
@@ -266,7 +266,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
             {signupProgress === "username_search_loading" && (
               <div className="text-center py-4">
                 <div data-live className="text-green-400 text-xs animate-pulse">SEARCHING...</div>
-                <div className="text-gray-500 text-[10px] mt-1">{`>> "${searchedUsername}" <<`}</div>
+                <div className="text-gray-400 text-[11px] mt-1">{`>> "${searchedUsername}" <<`}</div>
               </div>
             )}
             
@@ -275,7 +275,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                 <div className="text-red-400 text-xs mb-2">ERROR: {errorMessage}</div>
                 <button 
                   onClick={resetStateAndStartOver} 
-                  className="w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200 font-bold text-xs"
+                  className="min-h-[44px] w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200 font-bold text-xs"
                 >
                   RETRY
                 </button>
@@ -288,13 +288,13 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                 <div className="space-y-2">
                   <button 
                     onClick={handleProceedToInitiateSignup} 
-                    className="w-full p-2 border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
+                    className="min-h-[44px] w-full p-2 border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
                   >
                     PROCEED
                   </button>
                   <button 
                     onClick={resetStateAndStartOver} 
-                    className="w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
+                    className="min-h-[44px] w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
                   >
                     CHANGE
                   </button>
@@ -305,17 +305,17 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
             {signupProgress === "username_search_not_found" && (
               <div className="text-center mb-4">
                 <div className="text-yellow-400 text-xs mb-2">? NOT FOUND: &quot;{searchedUsername}&quot;</div>
-                <div className="text-gray-500 text-[10px] mb-3">Check spelling or make profile public</div>
+                <div className="text-gray-400 text-[11px] mb-3">Check spelling or make profile public</div>
                 <div className="space-y-2">
                   <button 
                     onClick={handleProceedToInitiateSignup} 
-                    className="w-full p-2 border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black transition-all duration-200 font-bold text-xs"
+                    className="min-h-[44px] w-full p-2 border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black transition-all duration-200 font-bold text-xs"
                   >
                     PROCEED ANYWAY
                   </button>
                   <button 
                     onClick={resetStateAndStartOver} 
-                    className="w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
+                    className="min-h-[44px] w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
                   >
                     CHANGE
                   </button>
@@ -327,7 +327,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               !isLoading && (
                 <button
                   onClick={onSkip}
-                  className="w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
+                  className="min-h-[44px] w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
                 >
                   <KeyHint keyName="ESC" />SKIP FOR NOW
                 </button>
@@ -338,14 +338,14 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
         {(signupProgress === "initiating_signup" || isInitiatingSignup) && (
           <div className="text-center py-8">
             <div data-live className="text-green-400 text-xs animate-pulse mb-2">CONNECTING...</div>
-            <div className="text-gray-500 text-[10px]">{`>> Preparing "${searchedUsername}" <<`}</div>
+            <div className="text-gray-400 text-[11px]">{`>> Preparing "${searchedUsername}" <<`}</div>
           </div>
         )}
 
         {signupProgress === "pending_approval" && signerApprovalUrl && (
           <div className="text-center">
             <div className="text-green-400 text-xs font-bold mb-3">APPROVE CONNECTION</div>
-            <div className="text-gray-400 text-[10px] mb-4">Scan QR with Farcaster app</div>
+            <div className="text-gray-400 text-[11px] mb-4">Scan QR with Farcaster app</div>
             
             <div className="bg-white p-3 mb-4 inline-block">
               <QRCodeSVG value={signerApprovalUrl} size={180} />
@@ -358,20 +358,20 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                     await sdk.actions.openUrl(signerApprovalUrl);
                   }
                 }}
-                className="w-full p-2 border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
+                className="min-h-[44px] w-full p-2 border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
               >
                 APPROVE ON MOBILE
               </button>
               
               <button
                 onClick={resetStateAndStartOver}
-                className="w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
+                className="min-h-[44px] w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
               >
                 <KeyHint keyName="ESC" />CANCEL
               </button>
             </div>
             
-            <div data-live className="text-cyan-400 text-[10px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
+            <div data-live className="text-cyan-400 text-[11px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
           </div>
         )}
 
@@ -380,10 +380,10 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
             <div className="text-red-400 text-xs font-bold mb-2">
               {signupProgress === "signup_timeout" ? "TIMEOUT" : signupProgress === "signup_revoked" ? "REVOKED" : "ERROR"}
             </div>
-            <div className="text-gray-400 text-[10px] mb-4">{errorMessage}</div>
+            <div className="text-gray-400 text-[11px] mb-4">{errorMessage}</div>
             <button 
               onClick={resetStateAndStartOver} 
-              className="w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200 font-bold text-xs"
+              className="min-h-[44px] w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200 font-bold text-xs"
             >
               TRY AGAIN
             </button>

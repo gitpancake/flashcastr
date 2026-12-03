@@ -2,6 +2,7 @@
 
 import { fromUnixTime } from "date-fns";
 import Image from "next/image";
+import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { AlienLoader } from "~/components/atom/AlienLoader";
 import { FadeInImage } from "~/components/atom/FadeInImage";
@@ -18,8 +19,8 @@ export interface FlashCardData {
   imageSrc: string;
   timestampSeconds: number;
   text?: string | null;
-  onImageClick: () => void;
-  onPlayerClick?: () => void;
+  imageHref: string;
+  playerHref?: string;
 }
 
 export interface FlashGridProps {
@@ -46,8 +47,8 @@ export interface FlashGridProps {
 function FlashCardContent({ item }: { item: FlashCardData }) {
   return (
     <>
-      <div className="text-green-400 text-[10px] sm:text-xs font-bold">#{item.flashId.toLocaleString()}</div>
-      <div className="text-gray-400 text-[10px] sm:text-xs flex items-center gap-1">
+      <div className="text-green-400 text-[11px] sm:text-xs font-bold">#{item.flashId.toLocaleString()}</div>
+      <div className="text-gray-400 text-[11px] sm:text-xs flex items-center gap-1">
         {item.avatarUrl ? (
           <Image
             src={item.avatarUrl}
@@ -61,9 +62,9 @@ function FlashCardContent({ item }: { item: FlashCardData }) {
       </div>
       <div className="text-white text-xs sm:text-sm">{">"} {item.city}</div>
       {item.text ? (
-        <div className="text-gray-300 text-[10px] sm:text-xs line-clamp-2">{item.text}</div>
+        <div className="text-gray-300 text-[11px] sm:text-xs line-clamp-2">{item.text}</div>
       ) : null}
-      <div className="text-gray-500 text-[10px] sm:text-xs">
+      <div className="text-gray-400 text-[11px] sm:text-xs">
         {formatTimeAgo(fromUnixTime(item.timestampSeconds))}
       </div>
     </>
@@ -82,11 +83,11 @@ function DefaultFlashCard({
       ref={sentinelRef}
       className="bg-gray-900 border border-gray-600 hover:border-green-400 transition-all duration-200 group"
     >
-      <button
-        type="button"
-        className="block w-full aspect-square overflow-hidden cursor-pointer relative active:opacity-75 transition-opacity"
+      <Link
+        href={item.imageHref}
+        prefetch={false}
+        className="block w-full aspect-square overflow-hidden relative active:opacity-75 transition-opacity"
         aria-label={"View flash #" + item.flashId}
-        onClick={item.onImageClick}
       >
         <FadeInImage
           src={item.imageSrc}
@@ -95,16 +96,16 @@ function DefaultFlashCard({
           sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
           className="object-cover group-hover:scale-105 transition-transform duration-200"
         />
-      </button>
-      {item.onPlayerClick ? (
-        <button
-          type="button"
-          className="block w-full text-left p-2 sm:p-3 space-y-1 cursor-pointer active:opacity-75 transition-opacity"
+      </Link>
+      {item.playerHref ? (
+        <Link
+          href={item.playerHref}
+          prefetch={false}
+          className="block w-full text-left p-2 sm:p-3 space-y-1 active:opacity-75 transition-opacity"
           aria-label={"View profile of " + item.player}
-          onClick={item.onPlayerClick}
         >
           <FlashCardContent item={item} />
-        </button>
+        </Link>
       ) : (
         <div className="p-2 sm:p-3 space-y-1">
           <FlashCardContent item={item} />
@@ -192,10 +193,10 @@ export function FlashGrid({
       {isError && (
         <div className="text-center py-12">
           <div className="text-red-400 text-lg">SIGNAL LOST</div>
-          <div className="text-gray-500 text-sm mt-2">Could not reach the flash database</div>
+          <div className="text-gray-400 text-sm mt-2">Could not reach the flash database</div>
           <button
             onClick={() => retry?.()}
-            className="mt-4 px-4 py-2 border border-green-400 text-green-400 text-xs hover:bg-green-400 hover:text-black transition-colors"
+            className="min-h-[44px] mt-4 px-4 py-2 border border-green-400 text-green-400 text-xs hover:bg-green-400 hover:text-black transition-colors"
           >
             RETRY
           </button>
@@ -205,13 +206,13 @@ export function FlashGrid({
       {isEmpty && (
         <div className="text-center py-12">
           <div className="text-gray-400 text-lg">{emptyTitle ?? "NO FLASHES FOUND"}</div>
-          <div className="text-gray-500 text-sm mt-2">{emptyMessage ?? "No flashes available"}</div>
+          <div className="text-gray-400 text-sm mt-2">{emptyMessage ?? "No flashes available"}</div>
         </div>
       )}
 
       {!isLoading &&
         (footer ?? (
-          <div className="mt-8 text-center text-xs text-gray-500">
+          <div className="mt-8 text-center text-xs text-gray-400">
             <div>SHOWING {items.length} FLASHES</div>
             {footerNote && <div className="mt-2">{footerNote}</div>}
           </div>

@@ -28,7 +28,7 @@ export default function UserProfile({ user }: { user?: User }) {
       <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 font-mono">
         {/* Small FLASHCASTR Header */}
         <div className="text-center mb-3 sm:mb-4">
-          <pre className="text-green-400 text-[4px] sm:text-[6px] leading-none">
+          <pre aria-hidden="true" className="text-green-400 text-[4px] sm:text-[6px] leading-none">
 {`
 ███████╗██╗      █████╗ ███████╗██╗  ██╗
 ██╔════╝██║     ██╔══██╗██╔════╝██║  ██║
@@ -85,7 +85,7 @@ export default function UserProfile({ user }: { user?: User }) {
                 {statsError && (
                   <div className="flex items-center justify-center sm:justify-start gap-2 text-xs text-red-400">
                     <span>COULD NOT LOAD STATS</span>
-                    <button type="button" onClick={() => refetchStats()} className="underline hover:text-white">RETRY</button>
+                    <button type="button" onClick={() => refetchStats()} className="min-h-[44px] min-w-[44px] underline hover:text-white">RETRY</button>
                   </div>
                 )}
                 {stats && (
@@ -122,7 +122,7 @@ export default function UserProfile({ user }: { user?: User }) {
         <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 font-mono">
           <div className="text-center py-12">
             <div className="text-gray-400 text-lg">NO FLASHES FOUND</div>
-            <div className="text-gray-500 text-sm mt-2">No flashes available for this user.</div>
+            <div className="text-gray-400 text-sm mt-2">No flashes available for this user.</div>
           </div>
         </div>
       )}

@@ -1,8 +1,8 @@
 "use client";
 
-import { activateOnKey } from "~/lib/help/activateOnKey";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { FadeInImage } from "~/components/atom/FadeInImage";
 
 interface FlashIdentificationInfo {
@@ -36,14 +36,6 @@ interface FlashPageClientProps {
 
 export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps) {
   const router = useRouter();
-  const openPlayerProfile = () => {
-    router.push(
-      flash.farcaster_fid
-        ? `/profile/${flash.farcaster_fid}`
-        : `/?search=${encodeURIComponent(flash.player)}`
-    );
-  };
-
   const handleBack = () => {
     if (window.history.length > 1) {
       router.back();
@@ -62,8 +54,9 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
       {/* Action Bar */}
       <div className="mb-4 flex items-center gap-2">
         <button
+          type="button"
           onClick={handleBack}
-          className="p-2 border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
+          className="px-3 min-h-[44px] border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
         >
           [←] BACK
         </button>
@@ -104,12 +97,13 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
           )}
 
           {/* Clickable User Info - Match Feed Design */}
-          <div
-            className="flex items-center gap-2 cursor-pointer hover:bg-gray-800 p-2 -mx-2 rounded transition-colors duration-200"
-            role="button"
-            tabIndex={0}
-            onClick={openPlayerProfile}
-            onKeyDown={activateOnKey(openPlayerProfile)}
+          <Link
+            href={
+              flash.farcaster_fid
+                ? `/profile/${flash.farcaster_fid}`
+                : `/?search=${encodeURIComponent(flash.player)}`
+            }
+            className="flex items-center gap-2 min-h-[44px] hover:bg-gray-800 p-2 -mx-2 rounded transition-colors duration-200"
           >
             {flash.farcaster_pfp && (
               <Image
@@ -123,13 +117,13 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
             <div className="text-white text-sm">
               @ {flash.farcaster_username || flash.player}
             </div>
-          </div>
+          </Link>
 
           <div className="text-gray-400 text-sm">
             {">"} {flash.city}
           </div>
 
-          <div className="text-gray-500 text-sm">{timeAgo}</div>
+          <div className="text-gray-400 text-sm">{timeAgo}</div>
 
           {/* View on Farcaster link if cast_hash exists */}
           {flash.cast_hash && (
@@ -137,7 +131,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
               href={`https://warpcast.com/~/conversations/${flash.cast_hash}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-purple-400 hover:text-purple-300 text-xs underline"
+              className="inline-flex items-center min-h-[44px] text-purple-400 hover:text-purple-300 text-xs underline"
             >
               View on Farcaster &rarr;
             </a>

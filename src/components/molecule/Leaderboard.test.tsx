@@ -68,6 +68,21 @@ describe("Leaderboard", () => {
     expect(onSelectPlayer).toHaveBeenCalledWith("bob");
   });
 
+  it("links each player to their filtered feed", () => {
+    render(<Leaderboard onRetry={vi.fn()} users={users} />);
+
+    expect(screen.getByRole("link", { name: /bob/ }).getAttribute("href")).toBe("/?search=bob");
+  });
+
+  it("lets a modified click fall through to the browser so the link opens in a new tab", () => {
+    const onSelectPlayer = vi.fn();
+    render(<Leaderboard onRetry={vi.fn()} users={users} onSelectPlayer={onSelectPlayer} />);
+
+    fireEvent.click(screen.getByRole("link", { name: /bob/ }), { metaKey: true });
+
+    expect(onSelectPlayer).not.toHaveBeenCalled();
+  });
+
   it("shows loading, not zero totals, while the leaderboard loads", () => {
     render(<Leaderboard users={[]} isLoading onRetry={vi.fn()} />);
 

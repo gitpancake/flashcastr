@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { FlashGrid, type FlashCardData } from "~/components/molecule/FlashGrid";
 import { globalFlashesApi, type GlobalFlash } from "~/lib/api.flashcastr.app/globalFlashes";
@@ -15,7 +14,6 @@ interface GlobalFlashesProps {
 }
 
 export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
-  const router = useRouter();
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [showAllCities, setShowAllCities] = useState(false);
 
@@ -60,7 +58,8 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
     imageSrc: flash.image_url ?? "",
     timestampSeconds: flash.timestamp as number,
     text: flash.text || undefined,
-    onImageClick: () => router.push(`/flash/${flash.flash_id}`),
+    imageHref: `/flash/${flash.flash_id}`,
+    playerHref: `/?search=${encodeURIComponent(flash.player)}`,
   }));
 
   return (
@@ -71,23 +70,25 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
         <div className="text-green-400 text-xs font-bold mb-2">FILTER</div>
         
         {isTrendingError && (
-          <div className="mb-2 flex items-center gap-2 text-[10px] text-red-400">
+          <div className="mb-2 flex items-center gap-2 text-[11px] text-red-400">
             <span>COULD NOT LOAD TRENDING</span>
-            <button type="button" onClick={() => refetchTrending()} className="underline hover:text-white">RETRY</button>
+            <button type="button" onClick={() => refetchTrending()} className="min-h-[44px] min-w-[44px] underline hover:text-white">RETRY</button>
           </div>
         )}
 
         {/* Trending Cities - One line */}
         {trendingCities.length > 0 && (
           <div className="mb-2">
-            <div className="text-gray-400 text-[9px] mb-1">TRENDING:</div>
+            <div className="text-gray-400 text-[11px] mb-1">TRENDING:</div>
             <div className="flex flex-wrap gap-1">
               {trendingCities.slice(0, 6).map((cityData) => (
                 <button
                   key={cityData.city}
+                  type="button"
+                  aria-pressed={selectedCity === cityData.city}
                   onClick={() => setSelectedCity(selectedCity === cityData.city ? null : cityData.city)}
-                  className={`
-                    px-2 py-1 text-[10px] border transition-all duration-200
+                  className={`min-h-[44px] 
+                    px-2 py-1 text-[11px] border transition-all duration-200
                     ${selectedCity === cityData.city 
                       ? 'bg-green-400 text-black border-green-400' 
                       : 'bg-transparent text-green-400 border-green-400 hover:bg-green-400 hover:text-black'
@@ -104,9 +105,11 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
         {/* Controls Row */}
         <div className="flex gap-1 items-center flex-wrap">
           <button
+            type="button"
+            aria-pressed={selectedCity === null}
             onClick={() => setSelectedCity(null)}
-            className={`
-              px-2 py-1 text-[10px] border transition-all duration-200
+            className={`min-h-[44px] min-w-[44px] 
+              px-2 py-1 text-[11px] border transition-all duration-200
               ${selectedCity === null 
                 ? 'bg-green-400 text-black border-green-400' 
                 : 'bg-transparent text-green-400 border-gray-600 hover:border-green-400'
@@ -117,9 +120,11 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
           </button>
           
           <button
+            type="button"
+            aria-expanded={showAllCities}
             onClick={() => setShowAllCities(!showAllCities)}
-            className={`
-              px-2 py-1 text-[10px] border transition-all duration-200
+            className={`min-h-[44px] 
+              px-2 py-1 text-[11px] border transition-all duration-200
               ${showAllCities
                 ? 'bg-cyan-400 text-black border-cyan-400'
                 : 'bg-transparent text-cyan-400 border-cyan-400 hover:bg-cyan-400 hover:text-black'
@@ -130,7 +135,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
           </button>
           
           {selectedCity && (
-            <div className="text-green-400 text-[10px] py-1 px-2 border border-green-400">
+            <div className="text-green-400 text-[11px] py-1 px-2 border border-green-400">
               {">"} {selectedCity.toUpperCase()}
             </div>
           )}
@@ -138,30 +143,32 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
         
         {/* All Cities Grid - Expandable */}
         {showAllCities && isLoadingCities && (
-          <div className="mt-2 pt-2 border-t border-gray-600 text-gray-400 text-[10px] animate-pulse">LOADING CITIES</div>
+          <div className="mt-2 pt-2 border-t border-gray-600 text-gray-400 text-[11px]">LOADING CITIES</div>
         )}
         {showAllCities && isCitiesError && (
-          <div className="mt-2 pt-2 border-t border-gray-600 flex items-center gap-2 text-[10px] text-red-400">
+          <div className="mt-2 pt-2 border-t border-gray-600 flex items-center gap-2 text-[11px] text-red-400">
             <span>COULD NOT LOAD CITIES</span>
-            <button type="button" onClick={() => refetchCities()} className="underline hover:text-white">RETRY</button>
+            <button type="button" onClick={() => refetchCities()} className="min-h-[44px] min-w-[44px] underline hover:text-white">RETRY</button>
           </div>
         )}
         {showAllCities && allCities?.length === 0 && (
-          <div className="mt-2 pt-2 border-t border-gray-600 text-gray-400 text-[10px]">NO CITIES YET</div>
+          <div className="mt-2 pt-2 border-t border-gray-600 text-gray-400 text-[11px]">NO CITIES YET</div>
         )}
         {showAllCities && allCities && allCities.length > 0 && (
           <div className="mt-2 pt-2 border-t border-gray-600">
-            <div className="text-gray-400 text-[9px] mb-1">ALL CITIES:</div>
+            <div className="text-gray-400 text-[11px] mb-1">ALL CITIES:</div>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1">
               {allCities.map((city) => (
                 <button
                   key={city}
+                  type="button"
+                  aria-pressed={selectedCity === city}
                   onClick={() => {
                     setSelectedCity(selectedCity === city ? null : city);
                     setShowAllCities(false);
                   }}
-                  className={`
-                    px-2 py-1 text-[10px] border transition-all duration-200 text-left
+                  className={`min-h-[44px] 
+                    px-2 py-1 text-[11px] border transition-all duration-200 text-left
                     ${selectedCity === city 
                       ? 'bg-green-400 text-black border-green-400' 
                       : 'bg-transparent text-green-400 border-gray-600 hover:border-green-400 hover:bg-green-400 hover:text-black'
@@ -186,7 +193,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
         fetchNextPage={fetchNextPage}
         emptyMessage={selectedCity ? `No flashes in ${selectedCity}` : "No global flashes available"}
         footer={
-          <div className="mt-8 text-center text-xs text-gray-500">
+          <div className="mt-8 text-center text-xs text-gray-400">
             <div>SHOWING {new Set(items.map((item) => item.id)).size} FLASHES</div>
             {selectedCity && <div>FILTERED BY: {selectedCity.toUpperCase()}</div>}
             <div className="mt-2">DATA SOURCE: FLASHCASTR.APP</div>
