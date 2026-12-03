@@ -80,6 +80,19 @@ export class FlashesApi extends BaseApi {
     return data.flashesSummary;
   }
 
+  public async searchPlayers(prefix: string, limit: number): Promise<string[]> {
+    const data = await this.graphql<{ searchFlashesPlayers: string[] }>(
+      `
+        query SearchFlashesPlayers($prefix: String!, $limit: Int) {
+          searchFlashesPlayers(prefix: $prefix, limit: $limit)
+        }
+      `,
+      { prefix, limit }
+    );
+
+    return data.searchFlashesPlayers || [];
+  }
+
   public async getAllPlayers(username?: string): Promise<string[]> {
     const variables: Record<string, string | undefined> = {};
     if (username) {
