@@ -3,6 +3,12 @@
 import React, { useState, useMemo } from "react";
 import { useGetProgress } from "~/hooks/api.flashcastrs.app/useGetProgress";
 import { DailyProgress } from "~/lib/api.flashcastr.app/flashes";
+import {
+  calculateCurrentStreak,
+  calculateLongestStreak,
+  isSameLocalDay,
+  parseDayKey,
+} from "~/lib/progressDays";
 
 interface ProgressProps {
   userProgress?: {
@@ -18,7 +24,7 @@ type TimeRange = 7 | 14 | 30;
 export function Progress({ userProgress }: ProgressProps) {
   const [timeRange, setTimeRange] = useState<TimeRange>(30);
 
-  const { data: progressData, isLoading, error } = useGetProgress(
+  const { data: progressData, isLoading, error, refetch, isFetching } = useGetProgress(
     userProgress?.fid,
     timeRange,
     'DESC'
@@ -61,7 +67,7 @@ export function Progress({ userProgress }: ProgressProps) {
         {isLoading ? (
           <LoadingState />
         ) : error ? (
-          <ErrorState error={error} />
+          <ErrorState isRetrying={isFetching} onRetry={() => refetch()} />
         ) : progressData && progressData.length > 0 ? (
           <>
             <ListView data={progressData} />
@@ -86,9 +92,8 @@ function ListView({ data }: { data: DailyProgress[] }) {
 }
 
 function ListItem({ day }: { day: DailyProgress }) {
-  const date = new Date(day.date);
-  const today = new Date();
-  const isToday = date.toDateString() === today.toDateString();
+  const date = parseDayKey(day.date);
+  const isToday = isSameLocalDay(date, new Date());
 
   const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
   const formattedDate = date.toLocaleDateString('en-US', {
@@ -124,7 +129,7 @@ function SummaryStats({ data, timeRange }: { data: DailyProgress[]; timeRange: n
   const stats = useMemo(() => {
     const totalFlashes = data.reduce((sum, day) => sum + day.count, 0);
     const activeDays = data.filter(day => day.count > 0).length;
-    const currentStreak = calculateStreak(data);
+    const currentStreak = calculateCurrentStreak(data);
     const longestStreak = calculateLongestStreak(data);
     const averagePerDay = data.length > 0 ? (totalFlashes / data.length).toFixed(1) : '0.0';
 
@@ -157,38 +162,6 @@ function StatItem({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-// Helper functions
-function calculateStreak(data: DailyProgress[]): number {
-  const newestFirst = [...data].sort((a, b) => b.date.localeCompare(a.date));
-
-  let streak = 0;
-  for (let i = 0; i < newestFirst.length; i++) {
-    if (newestFirst[i].count > 0) {
-      streak++;
-    } else if (i > 0) {
-      break;
-    }
-  }
-
-  return streak;
-}
-
-function calculateLongestStreak(data: DailyProgress[]): number {
-  let longest = 0;
-  let current = 0;
-
-  for (const day of data) {
-    if (day.count > 0) {
-      current++;
-      longest = Math.max(longest, current);
-    } else {
-      current = 0;
-    }
-  }
-
-  return longest;
-}
-
 // State components
 function LoadingState() {
   return (
@@ -208,7 +181,7 @@ function LoadingState() {
   );
 }
 
-function ErrorState({ error }: { error: Error }) {
+function ErrorState({ onRetry, isRetrying }: { onRetry: () => void; isRetrying: boolean }) {
   return (
     <div className="flex items-center justify-center min-h-[400px]">
       <div className="border-2 border-red-500 p-8 text-center bg-gray-900 max-w-2xl">
@@ -221,18 +194,13 @@ function ErrorState({ error }: { error: Error }) {
 ╚═══════════════════════════╝
 `}
         </pre>
-        <p className="text-sm text-red-400 mb-2">{error.message}</p>
-        <details className="text-xs text-left text-gray-500 mt-4">
-          <summary className="cursor-pointer hover:text-gray-300">Technical Details</summary>
-          <pre className="mt-2 p-2 bg-black border border-gray-700 overflow-auto max-h-40">
-            {JSON.stringify(error, null, 2)}
-          </pre>
-        </details>
+        <p className="text-sm text-red-400 mb-2">Could not load your progress.</p>
         <button
-          onClick={() => window.location.reload()}
-          className="mt-4 px-4 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-black transition-colors"
+          onClick={onRetry}
+          disabled={isRetrying}
+          className="mt-4 px-4 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-black transition-colors disabled:opacity-40"
         >
-          [RETRY]
+          {isRetrying ? "[RETRYING...]" : "[RETRY]"}
         </button>
       </div>
     </div>
