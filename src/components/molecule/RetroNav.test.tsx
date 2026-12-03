@@ -6,6 +6,9 @@ import { TAB_DEFINITIONS } from "~/lib/tabs";
 let currentPathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => currentPathname }));
 
+const frameHost = vi.hoisted(() => ({ haptic: vi.fn().mockResolvedValue(undefined) }));
+vi.mock("~/hooks/useFrameHost", () => ({ useFrameHost: () => frameHost }));
+
 import { RetroNav } from "./RetroNav";
 
 afterEach(() => {
@@ -16,6 +19,30 @@ afterEach(() => {
 const topNav = () => screen.getByRole("navigation", { name: "Sections", hidden: true });
 const bottomNav = () => screen.getByRole("navigation", { name: "Tab bar", hidden: true });
 const linksIn = (nav: HTMLElement) => within(nav).getAllByRole("link", { hidden: true });
+
+describe("RetroNav haptics", () => {
+  it("fires a selection haptic when a tab is tapped in the bottom bar", () => {
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    fireEvent.click(linksIn(bottomNav())[1]);
+    expect(frameHost.haptic).toHaveBeenCalledWith("selection");
+  });
+
+  it("fires a selection haptic when a tab is clicked in the top strip", () => {
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    fireEvent.click(linksIn(topNav())[1]);
+    expect(frameHost.haptic).toHaveBeenCalledWith("selection");
+  });
+});
+
+describe("RetroNav haptics on the current tab", () => {
+  it("stays quiet when the tapped tab is already active", () => {
+    frameHost.haptic.mockClear();
+    currentPathname = "/global";
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    fireEvent.click(linksIn(topNav()).find((l) => l.getAttribute("aria-current") === "page")!);
+    expect(frameHost.haptic).not.toHaveBeenCalled();
+  });
+});
 
 describe("RetroNav top strip", () => {
   it("renders tabs as links to their routes", () => {
@@ -56,10 +83,18 @@ describe("RetroNav top strip", () => {
     expect(hrefs).not.toContain("/progress");
     expect(hrefs).not.toContain("/achievements");
   });
+});
 
-  it("does not render the ASCII logo", () => {
+describe("RetroNav title", () => {
+  it("shows the ASCII title only from md up, hidden from assistive tech", () => {
     const { container } = render(<RetroNav hasUserContext onSearch={vi.fn()} />);
-    expect(container.querySelector("pre")).toBeNull();
+    const title = container.querySelector("pre");
+    expect(title).not.toBeNull();
+    expect(title?.getAttribute("aria-hidden")).toBe("true");
+    const block = title?.parentElement as HTMLElement;
+    expect(block.className).toMatch(/\bhidden\b/);
+    expect(block.className).toMatch(/\bmd:block\b/);
+    expect(block.textContent).toContain("SPACE INVADER FLASH BROADCASTING SYSTEM v2.0");
   });
 });
 

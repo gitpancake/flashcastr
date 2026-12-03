@@ -50,7 +50,8 @@ src/
 | `src/components/molecule/Leaderboard.tsx` | Player leaderboard (sortable by flashes/cities) |
 | `src/components/molecule/Progress.tsx` | User progress by time range (7/14/30 days) |
 | `src/app/(tabs)/layout.tsx` + `src/components/organism/TabsShell.tsx` | Shared nav, banners, search, shortcuts; each tab is a route under `(tabs)` |
-| `src/lib/tabs.ts` | Tab table (id, href, key, requiresUser) |
+| `src/lib/tabs.ts` | Single nav table (id, href, key, requiresUser); feeds tab bar, key bindings and palette hints |
+| `src/components/organism/CommandPalette.tsx` | Cmd/Ctrl+K palette: tabs, cities, players (`searchFlashesPlayers`), actions; scoring in `src/lib/fuzzy.ts` |
 | `src/hooks/useUrlParam.ts` | URL-backed state for `?city=`, `?sort=`, `?range=` |
 | `src/lib/help/formatTimeAgo.ts` | Time display: "JUST NOW", "5M AGO", "3 HR AGO", "YESTERDAY", "7 DAYS AGO" |
 | `src/lib/constants.ts` | FETCH.LIMIT=20, ADMIN_FID |

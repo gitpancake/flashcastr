@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useFrameHost } from "~/hooks/useFrameHost";
 import { SlidingMarker } from "~/components/ui/SlidingMarker";
 import { KeyHint } from "~/components/atom/KeyHint";
 import { CONTENT_COLUMN } from "~/lib/layout";
@@ -11,15 +12,38 @@ interface RetroNavProps {
   hasUserContext?: boolean;
   className?: string;
   currentUserFid?: number;
-  onSearch: () => void;
+  onSearch: (trigger: HTMLElement) => void;
 }
 
 export function RetroNav({ hasUserContext = true, className = "", onSearch }: RetroNavProps) {
   const activeTab = tabFromPathname(usePathname());
   const tabs = TAB_DEFINITIONS.filter((tab) => !tab.requiresUser || hasUserContext);
+  const frameHost = useFrameHost();
+  const buzzOnTabChange = (tabId: string) => {
+    if (tabId !== activeTab) void frameHost.haptic("selection");
+  };
 
   return (
     <>
+      <div className="hidden md:block text-center py-4 bg-background border-b border-border">
+        <pre aria-hidden="true" className="inline-block text-left text-foreground text-2xs leading-none mb-2">
+{`
+███████╗██╗      █████╗ ███████╗██╗  ██╗
+██╔════╝██║     ██╔══██╗██╔════╝██║  ██║
+█████╗  ██║     ███████║███████╗███████║
+██╔══╝  ██║     ██╔══██║╚════██║██╔══██║
+██║     ███████╗██║  ██║███████║██║  ██║
+╚═╝     ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+ ██████╗ █████╗ ███████╗████████╗██████╗
+██╔════╝██╔══██╗██╔════╝╚══██╔══╝██╔══██╗
+██║     ███████║███████╗   ██║   ██████╔╝
+██║     ██╔══██║╚════██║   ██║   ██╔══██╗
+╚██████╗██║  ██║███████║   ██║   ██║  ██║
+ ╚═════╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝
+`}
+        </pre>
+        <div className="text-muted text-xs">SPACE INVADER FLASH BROADCASTING SYSTEM v2.0</div>
+      </div>
       <nav
         aria-label="Sections"
         className={`hidden md:flex w-full bg-background border-b border-border py-2 ${className}`}
@@ -30,6 +54,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
             <Link
               key={tab.id}
               href={tab.href}
+              onClick={() => buzzOnTabChange(tab.id)}
               aria-current={activeTab === tab.id ? "page" : undefined}
               className={`relative flex flex-col items-center gap-0.5 min-h-[44px] min-w-[80px] px-3 lg:px-6 py-3 text-sm border-r border-border last:border-r-0 transition-colors duration-base ${
                 activeTab === tab.id ? "text-background" : "text-foreground hover:bg-surface-raised"
@@ -46,7 +71,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
         </div>
         <button
           type="button"
-          onClick={onSearch}
+          onClick={(event) => onSearch(event.currentTarget)}
           aria-label="Search"
           className="lg:col-start-3 lg:justify-self-end min-h-[44px] px-3 py-2 text-xs border border-foreground text-foreground hover:bg-foreground hover:text-background transition-colors duration-base"
         >
@@ -55,7 +80,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
         </div>
       </nav>
       <p className="hidden md:block text-center py-3 text-xs text-muted ">
-        CLICK OR USE THE LETTER KEYS TO NAVIGATE • ? FOR HELP
+        CLICK OR USE THE LETTER KEYS TO NAVIGATE • CTRL+K TO SEARCH
       </p>
 
       <nav
@@ -66,6 +91,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
           <Link
             key={tab.id}
             href={tab.href}
+            onClick={() => buzzOnTabChange(tab.id)}
             aria-label={tab.label}
             aria-current={activeTab === tab.id ? "page" : undefined}
             className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[56px] ${
@@ -80,7 +106,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
         <button
           type="button"
           aria-label="Search"
-          onClick={onSearch}
+          onClick={(event) => onSearch(event.currentTarget)}
           className="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-foreground"
         >
           <span aria-hidden="true" className="text-base leading-none">⌕</span>

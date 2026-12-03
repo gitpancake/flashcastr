@@ -32,6 +32,18 @@ describe("ProfileDropdown", () => {
     expect(container.innerHTML).toBe("");
   });
 
+  it("styles sign-in as plain text that changes colour on hover and focus", () => {
+    setViewer({ status: "anonymous" });
+    render(<ProfileDropdown />);
+    const { className } = screen.getByRole("button", { name: "SIGN IN" });
+    expect(className).not.toMatch(/\bborder\b/);
+    expect(className).not.toMatch(/\bhover:bg-/);
+    expect(className).toMatch(/\bhover:text-accent\b/);
+    expect(className).toMatch(/\bfocus-visible:text-accent\b/);
+    expect(className).toMatch(/\btransition-colors\b/);
+    expect(className).toMatch(/\bmin-h-\[44px\]/);
+  });
+
   it("offers sign-in to an anonymous viewer", () => {
     setViewer({ status: "anonymous" });
     render(<ProfileDropdown />);

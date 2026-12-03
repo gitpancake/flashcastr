@@ -58,8 +58,10 @@ const TOAST_OPTIONS = {
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   return (
     <html lang="en">
@@ -71,6 +73,7 @@ export default function RootLayout({
         <Providers>
           <Header />
           {children}
+          {modal}
           <Footer />
           <Toaster toastOptions={TOAST_OPTIONS} />
         </Providers>
