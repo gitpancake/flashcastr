@@ -6,10 +6,9 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { FlashGrid, type FlashCardData } from "~/components/molecule/FlashGrid";
 import { globalFlashesApi, type GlobalFlash } from "~/lib/api.flashcastr.app/globalFlashes";
 import { FETCH } from "~/lib/constants";
-import { getImageUrl } from "~/lib/help/getImageUrl";
 import { queryKeys } from "~/lib/queryKeys";
-import { useGetGlobalCities } from "~/hooks/api.flashcastrs.app/useGetGlobalCities";
-import { useGetTrendingCities } from "~/hooks/api.flashcastrs.app/useGetTrendingCities";
+import { useGetGlobalCities } from "~/hooks/api.flashcastr.app/useGetGlobalCities";
+import { useGetTrendingCities } from "~/hooks/api.flashcastr.app/useGetTrendingCities";
 
 interface GlobalFlashesProps {
   initialFlashes?: GlobalFlash[];
@@ -58,7 +57,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
     city: flash.city,
     player: flash.player,
     avatarUrl: null,
-    imageSrc: getImageUrl(flash),
+    imageSrc: flash.image_url ?? "",
     timestampSeconds: flash.timestamp as number,
     text: flash.text || undefined,
     onImageClick: () => router.push(`/flash/${flash.flash_id}`),

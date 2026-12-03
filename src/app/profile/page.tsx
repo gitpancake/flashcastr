@@ -6,7 +6,7 @@ import { Loading } from "~/components/atom/Loading";
 import PersonalProfile from "~/components/organism/PersonalProfile";
 import Setup from "~/components/organism/Setup";
 import { useFrame } from "~/components/providers/FrameProvider";
-import { useGetUser } from "~/hooks/api.flashcastrs.app/useGetUser";
+import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 
 export default function ProfilePage() {
   const { context, status } = useFrame();

@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("~/components/providers/FrameProvider", () => ({
   useFrame: () => ({ context: undefined }),
 }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetUser", () => ({
+vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: () => ({ data: [], refetch: vi.fn(), isLoading: false }),
 }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetLeaderboard", () => ({
+vi.mock("~/hooks/api.flashcastr.app/useGetLeaderboard", () => ({
   useGetLeaderboard: () => ({ data: [] }),
 }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetFlashStats", () => ({
+vi.mock("~/hooks/api.flashcastr.app/useGetFlashStats", () => ({
   useGetFlashStats: () => ({ data: undefined }),
 }));
 vi.mock("~/hooks/useKeyboardShortcuts", () => ({

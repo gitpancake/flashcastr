@@ -8,12 +8,12 @@ vi.mock("@tanstack/react-query", () => ({
   useInfiniteQuery: () => ({ data: { pages: [] }, isLoading: false, isError: false, refetch: vi.fn() }),
 }));
 vi.mock("~/components/molecule/FlashGrid", () => ({ FlashGrid: () => <div>GRID</div> }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetTrendingCities", () => ({ useGetTrendingCities: vi.fn() }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetGlobalCities", () => ({ useGetGlobalCities: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useGetTrendingCities", () => ({ useGetTrendingCities: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useGetGlobalCities", () => ({ useGetGlobalCities: vi.fn() }));
 
 import { GlobalFlashes } from "./GlobalFlashes";
-import { useGetTrendingCities } from "~/hooks/api.flashcastrs.app/useGetTrendingCities";
-import { useGetGlobalCities } from "~/hooks/api.flashcastrs.app/useGetGlobalCities";
+import { useGetTrendingCities } from "~/hooks/api.flashcastr.app/useGetTrendingCities";
+import { useGetGlobalCities } from "~/hooks/api.flashcastr.app/useGetGlobalCities";
 
 const mockedTrending = vi.mocked(useGetTrendingCities);
 const mockedCities = vi.mocked(useGetGlobalCities);

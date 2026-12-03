@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { getImageUrl } from "~/lib/help/getImageUrl";
 import { FadeInImage } from "~/components/atom/FadeInImage";
 
 interface FlashIdentificationInfo {
@@ -68,7 +67,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
         {/* Flash Image */}
         <div className="aspect-square overflow-hidden relative">
           <FadeInImage
-            src={getImageUrl(flash)}
+            src={flash.image_url ?? ""}
             alt={`Flash ${flash.flash_id}`}
             fill
             className="object-cover"

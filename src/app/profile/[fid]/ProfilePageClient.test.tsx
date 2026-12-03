@@ -3,14 +3,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("~/hooks/api.flashcastrs.app/useGetUser", () => ({ useGetUser: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({ useGetUser: vi.fn() }));
 vi.mock("~/components/atom/Loading", () => ({ Loading: () => <div>loading</div> }));
 vi.mock("~/components/organism/UserProfile", () => ({
   default: ({ user }: { user?: unknown }) => <div>{user ? "profile" : "user-not-found"}</div>,
 }));
 
 import ProfilePageClient from "./ProfilePageClient";
-import { useGetUser } from "~/hooks/api.flashcastrs.app/useGetUser";
+import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 
 function mockUser(result: object) {
   vi.mocked(useGetUser).mockReturnValue({ data: undefined, isLoading: false, isError: false, refetch: vi.fn(), ...result } as unknown as ReturnType<typeof useGetUser>);

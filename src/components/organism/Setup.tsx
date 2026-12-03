@@ -8,8 +8,8 @@ import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import toast from "react-hot-toast";
 import { useSession } from "next-auth/react";
 import { useFarcasterSignIn } from "~/hooks/useFarcasterSignIn";
-import { useCreateSigner } from "~/hooks/useCreateAndStoreSigner";
-import { usePollSigner, type PollFailureReason } from "~/hooks/usePollSigner";
+import { useCreateSigner } from "~/hooks/api.flashcastr.app/useCreateSigner";
+import { usePollSigner, type PollFailureReason } from "~/hooks/api.flashcastr.app/usePollSigner";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
 import { User } from "~/lib/api.flashcastr.app/users";
 

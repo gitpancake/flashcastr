@@ -4,20 +4,20 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: () => null }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetFlashStats", () => ({ useGetFlashStats: vi.fn() }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetFidFlashes", () => ({ useGetFidFlashes: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useGetFlashStats", () => ({ useGetFlashStats: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useGetFidFlashes", () => ({ useGetFidFlashes: vi.fn() }));
 vi.mock("../atom/Loading", () => ({ Loading: () => <div>loading</div> }));
 vi.mock("../molecule/Feed", () => ({ default: () => <div>FEED_CONTENT</div> }));
 vi.mock("../molecule/Achievements", () => ({ Achievements: () => <div>ACHIEVEMENTS_CONTENT</div> }));
-vi.mock("../molecule/Delete", () => ({ DeleteProfile: () => null }));
+vi.mock("../molecule/DeleteProfile", () => ({ DeleteProfile: () => null }));
 vi.mock("../molecule/SessionGate", () => ({ SessionGate: () => null }));
 vi.mock("../molecule/RefreshSigner", () => ({ RefreshSigner: () => null }));
 vi.mock("../molecule/SignerStatus", () => ({ SignerStatus: () => null }));
 vi.mock("../molecule/ToggleAutoCast", () => ({ ToggleAutoCast: () => null }));
 
 import PersonalProfile from "./PersonalProfile";
-import { useGetFlashStats } from "~/hooks/api.flashcastrs.app/useGetFlashStats";
-import { useGetFidFlashes } from "~/hooks/api.flashcastrs.app/useGetFidFlashes";
+import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
+import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
 
 const mockedStats = vi.mocked(useGetFlashStats);
 const mockedFlashes = vi.mocked(useGetFidFlashes);

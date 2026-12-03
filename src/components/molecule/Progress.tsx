@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { useGetProgress } from "~/hooks/api.flashcastrs.app/useGetProgress";
+import { useGetProgress } from "~/hooks/api.flashcastr.app/useGetProgress";
 import { DailyProgress } from "~/lib/api.flashcastr.app/flashes";
 import {
   calculateCurrentStreak,

@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useGetFidFlashes } from "~/hooks/api.flashcastrs.app/useGetFidFlashes";
-import { useGetFlashStats } from "~/hooks/api.flashcastrs.app/useGetFlashStats";
+import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
+import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
 import { useGetNeynarUser } from "~/hooks/useGetNeynarUser";
 import { User } from "~/lib/api.flashcastr.app/users";
 import { ErrorPanel } from "../atom/ErrorPanel";

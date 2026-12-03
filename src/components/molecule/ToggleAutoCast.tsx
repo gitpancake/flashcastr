@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { useUpdateAppUser } from "~/hooks/useUpdateAppUser";
+import { useUpdateAppUser } from "~/hooks/api.flashcastr.app/useUpdateAppUser";
 
 export const ToggleAutoCast = ({ auto_cast }: { auto_cast: boolean }) => {
   const [autoCast, setAutoCast] = useState(auto_cast);

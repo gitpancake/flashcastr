@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { FlashCardData, FlashGrid } from "~/components/molecule/FlashGrid";
 import { FlashResponse } from "~/lib/api.flashcastr.app/flashes";
 import { FIRST_FEED_PAGE, fetchFeedPage, nextFeedPageParam } from "~/lib/feedPage";
-import { getImageUrl } from "~/lib/help/getImageUrl";
 import { queryKeys } from "~/lib/queryKeys";
 
 type Props = {
@@ -55,7 +54,7 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
         city: flash.city,
         player: user_username || flash.player,
         avatarUrl: user_pfp_url || null,
-        imageSrc: getImageUrl(flash),
+        imageSrc: flash.image_url ?? "",
         timestampSeconds: Number(flash.timestamp),
         text: undefined,
         onImageClick: () => router.push(`/flash/${flash.flash_id}`),
