@@ -21,61 +21,58 @@ describe("FlashesApi.getProgress", () => {
   });
 });
 
-describe("FlashesApi.getFlashById", () => {
+describe("FlashesApi.getFlashes", () => {
   beforeEach(() => {
     process.env.NEXT_PUBLIC_FLASHCASTR_API_URL = "https://api.flashcastr.test";
   });
 
-  it("requests image_url in the GraphQL query", async () => {
+  const feedItem = {
+    user_fid: 7,
+    user_pfp_url: "https://pfp",
+    user_username: "bob",
+    cast_hash: "0xabc",
+    flash: { flash_id: "5", city: "Rome", player: "bobby", timestamp: "1700000001", img: "i.png", ipfs_cid: null, image_url: null },
+  };
+
+  function apiReturning(flashes: unknown) {
     const flashesApi = new FlashesApi();
-    const post = vi.fn().mockResolvedValue({
-      data: { data: { flash: null } },
-    });
-    Object.assign(flashesApi, { api: { post } });
+    Object.assign(flashesApi, { api: { post: vi.fn().mockResolvedValue({ data: { data: { flashes } } }) } });
+    return flashesApi;
+  }
 
-    await flashesApi.getFlashById(42);
+  it("parses string ids and timestamps into a Flash", async () => {
+    const [flash] = await apiReturning([feedItem]).getFlashes(1, 20);
 
-    const [, { query }] = post.mock.calls[0];
-    expect(query).toContain("image_url");
+    expect(flash.flash_id).toBe(5);
+    expect(flash.timestamp).toBe(1700000001);
+    expect(flash.farcaster_user?.fid).toBe(7);
+  });
+
+  it("throws a parse error naming the field when a field has the wrong type", async () => {
+    const api = apiReturning([{ ...feedItem, flash: { ...feedItem.flash, city: 9 } }]);
+
+    await expect(api.getFlashes(1, 20)).rejects.toThrow(/flash\.city/);
   });
 });
 
-describe("FlashesApi.saveFlashIdentification", () => {
+describe("FlashesApi.getLeaderboard", () => {
   beforeEach(() => {
     process.env.NEXT_PUBLIC_FLASHCASTR_API_URL = "https://api.flashcastr.test";
   });
 
-  it("resolves to the unwrapped mutation payload", async () => {
+  it("parses entries into camel-cased counts", async () => {
     const flashesApi = new FlashesApi();
-    const post = vi.fn().mockResolvedValue({
-      data: {
-        data: {
-          saveFlashIdentification: {
-            id: 42,
-            matched_flash_id: "123",
-            matched_flash_name: "Space Invader",
-            similarity: 0.91,
-            confidence: 0.85,
-          },
-        },
-      },
-    });
-    Object.assign(flashesApi, { api: { post } });
+    const row = { fid: 1, username: "a", pfp_url: null, flash_count: 4, city_count: 2 };
+    Object.assign(flashesApi, { api: { post: vi.fn().mockResolvedValue({ data: { data: { getLeaderboard: [row] } } }) } });
 
-    const result = await flashesApi.saveFlashIdentification(
-      "bafybeigdyrzt",
-      "123",
-      "Space Invader",
-      0.91,
-      0.85
-    );
+    expect(await flashesApi.getLeaderboard(10)).toEqual([{ fid: 1, username: "a", pfp_url: null, flashCount: 4, citiesCount: 2 }]);
+  });
 
-    expect(result).toEqual({
-      id: 42,
-      matched_flash_id: "123",
-      matched_flash_name: "Space Invader",
-      similarity: 0.91,
-      confidence: 0.85,
-    });
+  it("throws a parse error naming the field when a count has the wrong type", async () => {
+    const flashesApi = new FlashesApi();
+    const row = { fid: 1, username: "a", pfp_url: null, flash_count: "4", city_count: 2 };
+    Object.assign(flashesApi, { api: { post: vi.fn().mockResolvedValue({ data: { data: { getLeaderboard: [row] } } }) } });
+
+    await expect(flashesApi.getLeaderboard(10)).rejects.toThrow(/flash_count/);
   });
 });

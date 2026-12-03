@@ -162,7 +162,7 @@ describe("usePollSigner", () => {
     pollSignupStatus.mockResolvedValueOnce({
       status: "ERROR_SOMETHING_WEIRD",
       fid: 5,
-    } satisfies PollSignupStatusResponse);
+    } as unknown as PollSignupStatusResponse);
 
     const { onError, onSettled, unmount } = mountPoller();
     await flushMicrotasks();
@@ -177,7 +177,7 @@ describe("usePollSigner", () => {
   it("an unknown non-error status keeps polling without calling onError, onSuccess, or toasting", async () => {
     pollSignupStatus.mockResolvedValueOnce({
       status: "SOMETHING_ELSE",
-    } satisfies PollSignupStatusResponse);
+    } as unknown as PollSignupStatusResponse);
 
     const { onError, onSuccess, onSettled, unmount } = mountPoller();
     await flushMicrotasks();

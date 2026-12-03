@@ -1,10 +1,11 @@
 import { HomeFeed } from "~/components/molecule/HomeFeedSearch";
 import { ErrorBoundary } from "~/components/atom/ErrorBoundary";
-import { flashesApi, FlashResponse } from "~/lib/api.flashcastr.app/flashes";
+import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
+import type { Flash } from "~/lib/flash";
 import { FETCH } from "~/lib/constants";
 
 export default async function FeedPage() {
-  let initialFlashes: FlashResponse[] = [];
+  let initialFlashes: Flash[] = [];
   
   try {
     initialFlashes = await flashesApi.getFlashes(FETCH.INITIAL_PAGE, FETCH.LIMIT);
