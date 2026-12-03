@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { FlashGrid, type FlashCardData } from "~/components/molecule/FlashGrid";
 import { globalFlashesApi, type GlobalFlash } from "~/lib/api.flashcastr.app/globalFlashes";
+import { FETCH } from "~/lib/constants";
 import { getImageUrl } from "~/lib/help/getImageUrl";
 import { queryKeys } from "~/lib/queryKeys";
 
@@ -48,7 +49,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
   } = useInfiniteQuery({
     queryKey: queryKeys.globalFlashes(selectedCity ?? undefined),
     queryFn: async ({ pageParam = 1 }) => {
-      return await globalFlashesApi.getGlobalFlashes(pageParam as number, 40, selectedCity);
+      return await globalFlashesApi.getGlobalFlashes(pageParam as number, FETCH.LIMIT, selectedCity);
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
@@ -178,7 +179,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
         emptyMessage={selectedCity ? `No flashes in ${selectedCity}` : "No global flashes available"}
         footer={
           <div className="mt-8 text-center text-xs text-gray-500">
-            <div>SHOWING {flashes.length} FLASHES</div>
+            <div>SHOWING {new Set(items.map((item) => item.id)).size} FLASHES</div>
             {selectedCity && <div>FILTERED BY: {selectedCity.toUpperCase()}</div>}
             <div className="mt-2">DATA SOURCE: FLASHCASTR.APP</div>
           </div>
