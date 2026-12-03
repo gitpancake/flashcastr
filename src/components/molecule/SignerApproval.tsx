@@ -21,7 +21,7 @@ const STYLES: Record<
   setup: {
     title: "text-green-400 text-xs font-bold mb-3",
     subtitle: "text-gray-400 text-[11px] mb-4",
-    qrWrapper: "bg-white p-3 mb-4 inline-block",
+    qrWrapper: "bg-white p-3 mb-4 hidden md:inline-block",
     qrSize: 180,
     actions: "space-y-2 mb-4",
     approveButton:
@@ -32,7 +32,7 @@ const STYLES: Record<
   refresh: {
     title: "text-cyan-400 text-xs font-bold mb-2",
     subtitle: "text-gray-400 text-[11px] mb-3",
-    qrWrapper: "bg-white p-3 mb-3 inline-block",
+    qrWrapper: "bg-white p-3 mb-3 hidden md:inline-block",
     qrSize: 160,
     actions: "space-y-2 mb-2",
     approveButton:
@@ -45,7 +45,7 @@ const STYLES: Record<
 interface SignerApprovalProps {
   variant: SignerApprovalVariant;
   title: string;
-  approvalUrl: string;
+  approvalUrl: string | null;
   onCancel: () => void;
 }
 
@@ -56,14 +56,22 @@ export const SignerApproval = ({ variant, title, approvalUrl, onCancel }: Signer
   return (
     <div className="text-center">
       <div className={styles.title}>{title}</div>
-      <div className={styles.subtitle}>Scan QR with Farcaster app</div>
-      <div className={styles.qrWrapper}>
-        <QRCodeSVG value={approvalUrl} size={styles.qrSize} />
-      </div>
+      {approvalUrl ? (
+        <>
+          <div className={`${styles.subtitle} hidden md:block`}>Scan QR with Farcaster app</div>
+          <div className={styles.qrWrapper}>
+            <QRCodeSVG value={approvalUrl} size={styles.qrSize} />
+          </div>
+        </>
+      ) : (
+        <div className={styles.subtitle}>Preparing your approval link...</div>
+      )}
       <div className={styles.actions}>
-        <button onClick={() => frameHost.openUrl(approvalUrl)} className={styles.approveButton}>
-          APPROVE ON MOBILE
-        </button>
+        {approvalUrl && (
+          <button onClick={() => frameHost.openUrl(approvalUrl)} className={styles.approveButton}>
+            APPROVE IN FARCASTER
+          </button>
+        )}
         <button onClick={onCancel} className={styles.cancelButton}>
           <KeyHint keyName="ESC" />CANCEL
         </button>

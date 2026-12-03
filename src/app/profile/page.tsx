@@ -4,6 +4,7 @@ import { ErrorPanel } from "~/components/atom/ErrorPanel";
 import { Loading } from "~/components/atom/Loading";
 import PersonalProfile from "~/components/organism/PersonalProfile";
 import Setup from "~/components/organism/Setup";
+import Link from "next/link";
 import { SignInPrompt } from "~/components/molecule/SignInPrompt";
 import { useViewer } from "~/hooks/useViewer";
 import { useSetupFlow } from "~/hooks/useSetupFlow";
@@ -59,7 +60,9 @@ export default function ProfilePage() {
             LINK ACCOUNT
           </button>
           <div className="text-gray-400 text-sm">
-            <p>Or view basic profile without linking</p>
+            <Link href="/" className="inline-flex min-h-[44px] items-center underline hover:text-white">
+              Or browse the feed without linking
+            </Link>
           </div>
         </div>
       </div>

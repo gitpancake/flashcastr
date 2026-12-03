@@ -6,12 +6,12 @@ import type { InitiateSignupResponse, User } from "~/lib/api.flashcastr.app/user
 export type SignerFlowState =
   | { phase: "idle" }
   | { phase: "initiating"; username: string }
-  | { phase: "pending"; username: string; signerUuid: string; approvalUrl: string }
+  | { phase: "pending"; username: string; signerUuid: string; approvalUrl: string | null }
   | { phase: "failed"; reason: PollFailureReason; message: string };
 
 export type SignerFlowAction =
   | { type: "start"; username: string }
-  | { type: "created"; signerUuid: string; approvalUrl: string }
+  | { type: "created"; signerUuid: string; approvalUrl: string | null }
   | { type: "failed"; reason: PollFailureReason; message: string }
   | { type: "reset" };
 
@@ -38,32 +38,23 @@ export const isAnonymousUsername = (username: string) => username.trim().toLower
 
 interface UseSignerFlowOptions {
   onComplete: (user: User) => void;
-  missingApprovalUrlMessage: string;
   startFailureMessage: string;
   onSignerCreated?: (response: InitiateSignupResponse) => void;
-  onMissingApprovalUrl?: () => void;
 }
 
 export const useSignerFlow = ({
   onComplete,
-  missingApprovalUrlMessage,
   startFailureMessage,
   onSignerCreated,
-  onMissingApprovalUrl,
 }: UseSignerFlowOptions) => {
   const [state, dispatch] = useReducer(signerFlowReducer, { phase: "idle" });
 
   const { mutateAsync: createSigner } = useCreateSigner((response) => {
     onSignerCreated?.(response);
-    if (!response.signer_approval_url) {
-      dispatch({ type: "failed", reason: "error", message: missingApprovalUrlMessage });
-      onMissingApprovalUrl?.();
-      return;
-    }
     dispatch({
       type: "created",
       signerUuid: response.signer_uuid,
-      approvalUrl: response.signer_approval_url,
+      approvalUrl: response.signer_approval_url || null,
     });
   });
 

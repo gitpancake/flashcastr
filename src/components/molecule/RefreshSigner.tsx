@@ -14,7 +14,6 @@ export const RefreshSigner = ({ user }: { user: User }) => {
   const [username, setUsername] = useState(user.username);
 
   const { state, start, fail, reset: resetFlow } = useSignerFlow({
-    missingApprovalUrlMessage: "No approval URL returned.",
     startFailureMessage: "Failed to start refresh.",
     onComplete: () => {
       toast.success("Signer refreshed.");
