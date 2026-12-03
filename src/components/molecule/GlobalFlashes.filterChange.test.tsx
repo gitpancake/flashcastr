@@ -14,6 +14,7 @@ vi.mock("~/hooks/useUrlParam", async () => {
   return { useUrlParam: <T,>(_key: string, defaultValue: T) => useState<T>(defaultValue) };
 });
 vi.mock("@tanstack/react-query", () => ({ useInfiniteQuery: infiniteQuery }));
+vi.mock("~/hooks/useNewFlashes", () => ({ useNewFlashes: () => ({ newCount: 0 }) }));
 vi.mock("~/components/molecule/FlashGrid", () => ({
   FlashGrid: (props: object) => {
     gridProps(props);
