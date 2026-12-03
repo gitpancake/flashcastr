@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { SignerStatusResponse, usersApi } from "~/lib/api.flashcastr.app/users";
+import { SignerCheckStatus, SignerStatusResponse, usersApi } from "~/lib/api.flashcastr.app/users";
+
+type SignerCheckResult = Omit<SignerStatusResponse, "status"> & { status: SignerCheckStatus | "REQUEST_FAILED" };
 
 export const SignerStatus = ({ fid }: { fid: number }) => {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<SignerStatusResponse | null>(null);
+  const [result, setResult] = useState<SignerCheckResult | null>(null);
 
   const handleTest = async () => {
     setLoading(true);

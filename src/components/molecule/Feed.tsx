@@ -2,13 +2,13 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { FlashCardData, FlashGrid } from "~/components/molecule/FlashGrid";
-import { FlashResponse } from "~/lib/api.flashcastr.app/flashes";
+import { FlashGrid } from "~/components/molecule/FlashGrid";
+import { toFlashCard, type Flash } from "~/lib/flash";
 import { FIRST_FEED_PAGE, fetchFeedPage, nextFeedPageParam } from "~/lib/feedPage";
 import { queryKeys } from "~/lib/queryKeys";
 
 type Props = {
-  initialFlashes: FlashResponse[];
+  initialFlashes: Flash[];
   fid?: number;
   showHeader?: boolean;
   search?: string;
@@ -35,30 +35,10 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
     refetchOnWindowFocus: false,
   });
 
-  const flashes = useMemo(
+  const items = useMemo(
     () =>
-      (data?.pages?.flatMap((feedPage) => feedPage.items) || []).filter((item) => {
-        const timestamp = Number(item.flash?.timestamp);
-        return Number.isFinite(timestamp) && timestamp > 0;
-      }),
+      (data?.pages ?? []).flatMap((feedPage) => feedPage.items).flatMap((flash) => toFlashCard(flash) ?? []),
     [data]
-  );
-
-  const items: FlashCardData[] = useMemo(
-    () =>
-      flashes.map(({ user_fid, user_pfp_url, user_username, flash }: FlashResponse) => ({
-        id: flash.flash_id.toString(),
-        flashId: flash.flash_id,
-        city: flash.city,
-        player: user_username || flash.player,
-        avatarUrl: user_pfp_url || null,
-        imageSrc: flash.image_url ?? "",
-        timestampSeconds: Number(flash.timestamp),
-        text: undefined,
-        imageHref: `/flash/${flash.flash_id}`,
-        playerHref: user_fid ? `/profile/${user_fid}` : `/?search=${encodeURIComponent(flash.player)}`,
-      })),
-    [flashes]
   );
 
   return (

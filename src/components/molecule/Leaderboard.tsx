@@ -7,15 +7,9 @@ import Link from "next/link";
 import { AvatarImage } from "~/components/atom/AvatarImage";
 import { formatFlashCount } from "~/lib/badges";
 import { ErrorPanel } from "~/components/atom/ErrorPanel";
+import type { LeaderboardEntry } from "~/lib/flash";
 
-interface LeaderboardUser {
-  fid: number;
-  username: string;
-  pfp_url: string | null;
-  flashCount: number;
-  citiesCount: number;
-  rank?: number;
-}
+type LeaderboardUser = LeaderboardEntry & { rank?: number };
 
 interface LeaderboardProps {
   users: LeaderboardUser[];

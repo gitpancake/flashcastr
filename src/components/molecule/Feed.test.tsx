@@ -18,19 +18,20 @@ vi.mock("~/lib/api.flashcastr.app/globalFlashes", () => ({
 
 import Feed from "./Feed";
 import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
-import { flashesApi, type FlashResponse } from "~/lib/api.flashcastr.app/flashes";
+import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
+import { parseFlash, parseFlashFeedItem, type Flash } from "~/lib/flash";
 
 const getFlashes = vi.mocked(flashesApi.getFlashes);
 const getGlobalFlashes = vi.mocked(globalFlashesApi.getGlobalFlashes);
 
-function flashBy(player: string, userFid: number): FlashResponse {
-  return {
+function flashBy(player: string, userFid: number): Flash {
+  return parseFlashFeedItem({
     user_fid: userFid,
     user_pfp_url: "",
     user_username: userFid ? player : "",
     cast_hash: "",
-    flash: { flash_id: 1, player, city: "PA", timestamp: 1700000000, img: "", image_url: null },
-  };
+    flash: { flash_id: "1", player, city: "PA", timestamp: "1700000000", img: "", image_url: null },
+  });
 }
 
 function renderFeed(props: React.ComponentProps<typeof Feed>) {
@@ -52,7 +53,7 @@ describe("Feed search filter", () => {
 
   it("queries flashes by player name and ignores the unfiltered initial data", async () => {
     getGlobalFlashes.mockResolvedValue({
-      items: [{ flash_id: 7, player: "INVADER_X", city: "PA", text: "", img: "", timestamp: 1700000000, image_url: null }],
+      items: [parseFlash({ flash_id: "7", player: "INVADER_X", city: "PA", text: "", img: "", timestamp: "1700000000", image_url: null })],
       hasNext: false,
     });
     renderFeed({ initialFlashes: [flashBy("someone_else", 9)], search: "INVADER_X" });

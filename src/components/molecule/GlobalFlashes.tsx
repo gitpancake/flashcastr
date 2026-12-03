@@ -3,15 +3,16 @@
 import { useState } from "react";
 import { useUrlParam } from "~/hooks/useUrlParam";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { FlashGrid, type FlashCardData } from "~/components/molecule/FlashGrid";
-import { globalFlashesApi, type GlobalFlash } from "~/lib/api.flashcastr.app/globalFlashes";
+import { FlashGrid } from "~/components/molecule/FlashGrid";
+import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
+import { toFlashCard, type Flash } from "~/lib/flash";
 import { FETCH } from "~/lib/constants";
 import { queryKeys } from "~/lib/queryKeys";
 import { useGetGlobalCities } from "~/hooks/api.flashcastr.app/useGetGlobalCities";
 import { useGetTrendingCities } from "~/hooks/api.flashcastr.app/useGetTrendingCities";
 
 interface GlobalFlashesProps {
-  initialFlashes?: GlobalFlash[];
+  initialFlashes?: Flash[];
 }
 
 export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
@@ -48,20 +49,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
-  const flashes = (data?.pages?.flatMap(page => page.items) || initialFlashes).filter(flash => flash.timestamp !== null);
-
-  const items: FlashCardData[] = flashes.map((flash: GlobalFlash) => ({
-    id: String(flash.flash_id),
-    flashId: flash.flash_id,
-    city: flash.city,
-    player: flash.player,
-    avatarUrl: null,
-    imageSrc: flash.image_url ?? "",
-    timestampSeconds: flash.timestamp as number,
-    text: flash.text || undefined,
-    imageHref: `/flash/${flash.flash_id}`,
-    playerHref: `/?search=${encodeURIComponent(flash.player)}`,
-  }));
+  const items = (data?.pages?.flatMap((page) => page.items) || initialFlashes).flatMap((flash) => toFlashCard(flash) ?? []);
 
   return (
     <div className="w-full max-w-6xl mx-auto p-2 sm:p-6 ">
