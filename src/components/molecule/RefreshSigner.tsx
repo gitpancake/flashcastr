@@ -55,14 +55,14 @@ export const RefreshSigner = ({ user }: { user: User }) => {
   if (!open) {
     return (
       <div className="flex flex-col w-full gap-0 px-4">
-        <p className="text-cyan-400 text-base">Refresh Neynar Signer</p>
+        <p className="text-accent text-base">Refresh Neynar Signer</p>
         <div className="flex gap-2 items-center">
           <p className="text-white text-sm basis-10/12">
             Generate new signer if auto-casting stops working or you revoked the old one.
           </p>
           <button
             onClick={() => setOpen(true)}
-            className="min-h-[44px] min-w-[44px] grow text-cyan-400 hover:text-white text-xs border border-cyan-400 px-2 py-1"
+            className="min-h-[44px] min-w-[44px] grow text-accent hover:text-white text-xs border border-accent px-2 py-1"
           >
             REFRESH
           </button>
@@ -72,10 +72,10 @@ export const RefreshSigner = ({ user }: { user: User }) => {
   }
 
   return (
-    <div className="flex flex-col w-full gap-2 px-4 py-3 border border-cyan-400 bg-black">
+    <div className="flex flex-col w-full gap-2 px-4 py-3 border border-accent bg-background">
       <div className="flex justify-between items-center">
-        <p className="text-cyan-400 text-base font-bold">REFRESH NEYNAR SIGNER</p>
-        <button onClick={close} className="min-h-[44px] min-w-[44px] text-gray-400 hover:text-white text-xs">
+        <p className="text-accent text-base font-bold">REFRESH NEYNAR SIGNER</p>
+        <button onClick={close} className="min-h-[44px] min-w-[44px] text-muted hover:text-white text-xs">
           [X]
         </button>
       </div>
@@ -83,28 +83,28 @@ export const RefreshSigner = ({ user }: { user: User }) => {
       {(state.phase === "idle" || (state.phase === "failed" && state.reason === "error")) && (
         <>
           <div>
-            <div className="text-green-400 text-xs font-bold mb-1">USERNAME</div>
+            <div className="text-foreground text-xs font-bold mb-1">USERNAME</div>
             <input
               type="text"
-              className="w-full bg-gray-900 border border-gray-600 text-white px-3 py-2 text-base font-mono focus:border-green-400 outline-none"
+              className="w-full bg-surface border border-border text-white px-3 py-2 text-base focus:border-foreground outline-none"
               value={username}
               onChange={(e) => setUsername(e.target.value.trim())}
               placeholder="your.username"
             />
-            <div className="text-gray-400 text-[11px] mt-1">
+            <div className="text-muted text-2xs mt-1">
               Flash Invaders username. Edit if you want to relink under different name.
             </div>
           </div>
           {state.phase === "failed" && state.reason === "error" && state.message && (
-            <div className="text-red-400 text-xs">ERROR: {state.message}</div>
+            <div className="text-danger text-xs">ERROR: {state.message}</div>
           )}
           <button
             onClick={handleStart}
             disabled={!username.trim()}
-            className={`min-h-[44px] w-full p-2 border-2 transition-all duration-200 font-bold text-xs ${
+            className={`min-h-[44px] w-full p-2 border-2 transition-all duration-base font-bold text-xs ${
               !username.trim()
-                ? "border-gray-600 text-gray-600 cursor-not-allowed"
-                : "border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-black"
+                ? "border-border text-border cursor-not-allowed"
+                : "border-accent text-accent hover:bg-accent hover:text-background"
             }`}
           >
             GENERATE NEW SIGNER
@@ -114,8 +114,8 @@ export const RefreshSigner = ({ user }: { user: User }) => {
 
       {state.phase === "initiating" && (
         <div className="text-center py-6">
-          <div data-live className="text-cyan-400 text-xs animate-pulse mb-1">CONNECTING...</div>
-          <div className="text-gray-400 text-[11px]">{`>> Preparing "${username.trim()}" <<`}</div>
+          <div data-live className="text-accent text-xs animate-pulse mb-1">CONNECTING...</div>
+          <div className="text-muted text-2xs">{`>> Preparing "${username.trim()}" <<`}</div>
         </div>
       )}
 
@@ -125,13 +125,13 @@ export const RefreshSigner = ({ user }: { user: User }) => {
 
       {state.phase === "failed" && state.reason !== "error" && (
         <div className="text-center py-3">
-          <div className="text-red-400 text-xs font-bold mb-1">
+          <div className="text-danger text-xs font-bold mb-1">
             {state.reason === "timeout" ? "TIMEOUT" : "REVOKED"}
           </div>
-          <div className="text-gray-400 text-[11px] mb-3">{state.message}</div>
+          <div className="text-muted text-2xs mb-3">{state.message}</div>
           <button
             onClick={reset}
-            className="min-h-[44px] w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black font-bold text-xs"
+            className="min-h-[44px] w-full p-2 border-2 border-danger text-danger hover:bg-danger hover:text-background font-bold text-xs"
           >
             TRY AGAIN
           </button>

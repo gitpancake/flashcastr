@@ -18,10 +18,10 @@ export const StepIndicator = ({ current, labels }: StepIndicatorProps) => {
         className="flex gap-1 mb-2"
       >
         {labels.map((label, index) => (
-          <div key={label} className={`h-1 flex-1 ${index < current ? "bg-green-400" : "bg-gray-700"}`} />
+          <div key={label} className={`h-1 flex-1 ${index < current ? "bg-foreground" : "bg-border"}`} />
         ))}
       </div>
-      <div className="text-green-400 text-xs font-bold">{`STEP ${current} OF ${total}: ${labels[current - 1]}`}</div>
+      <div className="text-foreground text-xs font-bold">{`STEP ${current} OF ${total}: ${labels[current - 1]}`}</div>
     </div>
   );
 };

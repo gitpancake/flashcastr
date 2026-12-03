@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { SlidingMarker } from "~/components/ui/SlidingMarker";
 import { useUrlParam } from "~/hooks/useUrlParam";
 import { useGetProgress } from "~/hooks/api.flashcastr.app/useGetProgress";
 import { DailyProgress } from "~/lib/api.flashcastr.app/flashes";
@@ -45,23 +46,22 @@ export function Progress({ userProgress }: ProgressProps) {
   }
 
   return (
-    <div className="flex flex-col w-full min-h-dvh bg-black text-green-400 font-mono p-4">
+    <div className="flex flex-col w-full min-h-dvh bg-background text-foreground p-4">
       {/* Time Range Selector */}
       <div className="flex justify-center items-center gap-2 mb-4">
-        <div className="flex gap-2 bg-gray-900 border border-green-400 p-1">
+        <div className="flex gap-2 bg-surface border border-foreground p-1">
           {TIME_RANGES.map((days) => (
             <button
               key={days}
               type="button"
               aria-pressed={timeRange === days}
               onClick={() => setTimeRange(days as TimeRange)}
-              className={`min-h-[44px] px-4 py-2 text-xs font-bold transition-all ${
-                timeRange === days
-                  ? 'bg-green-400 text-black'
-                  : 'text-green-400 hover:bg-gray-800'
+              className={`relative min-h-[44px] px-4 py-2 text-xs font-bold transition-colors duration-base ${
+                timeRange === days ? 'text-background' : 'text-foreground hover:bg-surface-raised'
               }`}
             >
-              {days}D
+              {timeRange === days && <SlidingMarker layoutId="range-marker" />}
+              <span className="relative font-pixel">{days}D</span>
             </button>
           ))}
         </div>
@@ -109,7 +109,7 @@ function ListItem({ day }: { day: DailyProgress }) {
 
   return (
     <div
-      className={`flex justify-between items-center px-2 py-3 hover:bg-gray-900 transition-colors ${
+      className={`flex justify-between items-center px-2 py-3 hover:bg-surface transition-colors ${
         day.count === 0 ? 'opacity-40' : ''
       }`}
     >
@@ -117,13 +117,13 @@ function ListItem({ day }: { day: DailyProgress }) {
         <div className="flex items-center gap-2">
           <span className="font-bold text-sm">{dayName}</span>
           {isToday && (
-            <span className="px-2 py-0.5 bg-green-400 text-black text-xs">TODAY</span>
+            <span className="px-2 py-0.5 bg-foreground text-background text-xs">TODAY</span>
           )}
         </div>
-        <span className="text-xs text-gray-400">{formattedDate}</span>
+        <span className="text-xs text-muted">{formattedDate}</span>
       </div>
 
-      <div className="text-2xl font-bold text-green-400">
+      <div className="text-2xl font-bold text-foreground">
         {day.count}
       </div>
     </div>
@@ -142,7 +142,7 @@ function SummaryStats({ data, timeRange }: { data: DailyProgress[]; timeRange: n
   }, [data]);
 
   return (
-    <div className="border-2 border-green-400 bg-gray-900 p-4">
+    <div className="border-2 border-foreground bg-surface p-4">
       <div className="text-center mb-4 text-sm font-bold">
         {">>> STATISTICS <<<"} ({timeRange} DAYS)
       </div>
@@ -161,8 +161,8 @@ function SummaryStats({ data, timeRange }: { data: DailyProgress[]; timeRange: n
 function StatItem({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="flex flex-col items-center text-center">
-      <div className="text-2xl font-bold text-green-400 mb-1">{value}</div>
-      <div className="text-xs text-gray-400">{label}</div>
+      <div className="text-2xl font-bold text-foreground mb-1">{value}</div>
+      <div className="text-xs text-muted">{label}</div>
     </div>
   );
 }
@@ -171,8 +171,8 @@ function StatItem({ label, value }: { label: string; value: string | number }) {
 function LoadingState() {
   return (
     <div className="flex items-center justify-center min-h-[400px]">
-      <div className="border-2 border-green-400 p-8 text-center">
-        <pre className="text-green-400 text-xs animate-pulse">
+      <div className="border-2 border-foreground p-8 text-center">
+        <pre className="text-foreground text-xs animate-pulse">
 {`
 ╔═══════════════════════════╗
 ║                           ║
@@ -189,8 +189,8 @@ function LoadingState() {
 function ErrorState({ onRetry, isRetrying }: { onRetry: () => void; isRetrying: boolean }) {
   return (
     <div className="flex items-center justify-center min-h-[400px]">
-      <div className="border-2 border-red-500 p-8 text-center bg-gray-900 max-w-2xl">
-        <pre className="text-red-500 text-xs mb-4">
+      <div className="border-2 border-danger p-8 text-center bg-surface max-w-2xl">
+        <pre className="text-danger text-xs mb-4">
 {`
 ╔═══════════════════════════╗
 ║                           ║
@@ -199,11 +199,11 @@ function ErrorState({ onRetry, isRetrying }: { onRetry: () => void; isRetrying: 
 ╚═══════════════════════════╝
 `}
         </pre>
-        <p className="text-sm text-red-400 mb-2">Could not load your progress.</p>
+        <p className="text-sm text-danger mb-2">Could not load your progress.</p>
         <button
           onClick={onRetry}
           disabled={isRetrying}
-          className="min-h-[44px] mt-4 px-4 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-black transition-colors disabled:opacity-40"
+          className="min-h-[44px] mt-4 px-4 py-2 border border-danger text-danger hover:bg-danger hover:text-background transition-colors disabled:opacity-40"
         >
           {isRetrying ? "[RETRYING...]" : "[RETRY]"}
         </button>
@@ -215,8 +215,8 @@ function ErrorState({ onRetry, isRetrying }: { onRetry: () => void; isRetrying: 
 function EmptyState() {
   return (
     <div className="flex items-center justify-center min-h-[400px]">
-      <div className="border-2 border-green-400 p-8 text-center">
-        <pre className="text-green-400 text-xs mb-4">
+      <div className="border-2 border-foreground p-8 text-center">
+        <pre className="text-foreground text-xs mb-4">
 {`
 ╔═══════════════════════════╗
 ║                           ║
@@ -225,7 +225,7 @@ function EmptyState() {
 ╚═══════════════════════════╝
 `}
         </pre>
-        <p className="text-sm text-gray-400">No progress data found for this period.</p>
+        <p className="text-sm text-muted">No progress data found for this period.</p>
       </div>
     </div>
   );
@@ -234,8 +234,8 @@ function EmptyState() {
 function NoUserState() {
   return (
     <div className="flex items-center justify-center min-h-[60dvh] p-8">
-      <div className="border-2 border-green-400 p-8 text-center bg-gray-900">
-        <pre className="text-green-400 text-xs mb-4">
+      <div className="border-2 border-foreground p-8 text-center bg-surface">
+        <pre className="text-foreground text-xs mb-4">
 {`
 ╔═══════════════════════════╗
 ║                           ║
@@ -244,7 +244,7 @@ function NoUserState() {
 ╚═══════════════════════════╝
 `}
         </pre>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted">
           Please sign in with Farcaster to view your progress.
         </p>
       </div>

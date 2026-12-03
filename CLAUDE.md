@@ -89,3 +89,10 @@ npm run lint          # ESLint
 ## Pre-commit
 
 Husky runs `npm run lint && npm run build:check` on pre-commit.
+
+## UI Kit
+
+- Tokens live in `globals.css` (HSL vars) and `tailwind.config.ts`: `foreground`, `muted`, `accent`, `danger`, `warning`, `surface`, `surface-raised`, `border`, `border-strong`. No raw palette colours, no `text-[Npx]` (use `text-2xs` 11px floor … `text-lg`), no `duration-NNN` (use `duration-fast` / `duration-base`).
+- Body is monospace. `font-pixel` is for the logo, headings, numerals and tab labels only.
+- Overlays use `components/ui/dialog.tsx` (Radix Dialog); menus use `components/ui/dropdown-menu.tsx`. Active tab and segmented controls use `SlidingMarker` with the `SPRING` from `lib/motion.ts`; motion features load lazily via `LazyMotion`.
+- Icons come from `lucide-react`.

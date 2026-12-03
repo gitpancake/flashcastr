@@ -10,7 +10,7 @@ export const FadeInImage = ({ className = "", src, alt, ...props }: ImageProps) 
   if (!src || hasError) {
     return (
       <div
-        className={`${className} absolute inset-0 flex items-center justify-center bg-gray-900 text-gray-400 text-[11px] uppercase tracking-wider`}
+        className={`${className} absolute inset-0 flex items-center justify-center bg-surface text-muted text-2xs uppercase tracking-wider`}
       >
         No Image
       </div>
@@ -22,7 +22,7 @@ export const FadeInImage = ({ className = "", src, alt, ...props }: ImageProps) 
       {...props}
       src={src}
       alt={alt}
-      className={`${className} transition-opacity duration-300 ${isLoaded ? "opacity-100" : "opacity-0"}`}
+      className={`${className} transition-opacity duration-base ${isLoaded ? "opacity-100" : "opacity-0"}`}
       onLoad={() => setIsLoaded(true)}
       onError={() => setHasError(true)}
     />

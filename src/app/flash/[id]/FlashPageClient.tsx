@@ -27,18 +27,18 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
   const user = flash.farcaster_user;
 
   return (
-    <div className="w-full max-w-2xl mx-auto p-4 font-mono bg-black min-h-dvh">
+    <div className="w-full max-w-2xl mx-auto p-4 bg-background min-h-dvh">
       <div className="mb-4 flex items-center gap-2">
         <button
           type="button"
           onClick={handleBack}
-          className="px-3 min-h-[44px] border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
+          className="px-3 min-h-[44px] border-2 border-foreground text-foreground hover:bg-foreground hover:text-background transition-all duration-base font-bold text-xs"
         >
           [←] BACK
         </button>
 
       </div>
-      <div className="bg-black border-2 border-green-400 overflow-hidden relative">
+      <div className="bg-background border-2 border-foreground overflow-hidden relative">
         <div className="aspect-square overflow-hidden relative">
           <FadeInImage
             src={flash.image_url ?? ""}
@@ -47,15 +47,15 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
             className="object-cover"
           />
         </div>
-        <div className="p-4 space-y-3 bg-gray-900">
-          <div className="text-green-400 text-lg font-bold">
+        <div className="p-4 space-y-3 bg-surface">
+          <div className="text-foreground text-lg font-bold">
             {displayName}
           </div>
           {flash.identification && (
             <div className={`inline-flex items-center gap-1 px-2 py-1 text-xs rounded ${
               hasHighConfidenceId
-                ? 'bg-green-900 border border-green-400 text-green-400'
-                : 'bg-yellow-900 border border-yellow-400 text-yellow-400'
+                ? 'bg-surface border border-foreground text-foreground'
+                : 'bg-surface border border-warning text-warning'
             }`}>
               {hasHighConfidenceId ? '[ID VERIFIED]' : '[ID PENDING]'}
               <span className="opacity-70">
@@ -69,7 +69,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
                 ? `/profile/${user?.fid}`
                 : `/?search=${encodeURIComponent(flash.player ?? "")}`
             }
-            className="flex items-center gap-2 min-h-[44px] hover:bg-gray-800 p-2 -mx-2 rounded transition-colors duration-200"
+            className="flex items-center gap-2 min-h-[44px] hover:bg-surface-raised p-2 -mx-2 rounded transition-colors duration-base"
           >
             {user?.pfp_url && (
               <AvatarImage
@@ -85,23 +85,23 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
             </div>
           </Link>
 
-          <div className="text-gray-400 text-sm">
+          <div className="text-muted text-sm">
             {">"} {flash.city}
           </div>
 
-          <div className="text-gray-400 text-sm">{timeAgo}</div>
+          <div className="text-muted text-sm">{timeAgo}</div>
           {user?.cast_hash && (
             <a
               href={`https://warpcast.com/~/conversations/${user?.cast_hash}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[44px] text-purple-400 hover:text-purple-300 text-xs underline"
+              className="inline-flex items-center min-h-[44px] text-accent hover:opacity-80 text-xs underline"
             >
               View on Farcaster &rarr;
             </a>
           )}
         </div>
-        <div className="absolute inset-0 border-2 border-green-400/20 animate-pulse pointer-events-none" />
+        <div className="absolute inset-0 border-2 border-foreground/20 animate-pulse pointer-events-none" />
       </div>
 
     </div>

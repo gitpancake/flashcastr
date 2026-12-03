@@ -135,19 +135,19 @@ export function AdminPanel() {
 
   if (loading) {
     return (
-      <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 font-mono">
+      <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 ">
         <div className="text-center py-12">
-          <div className="text-green-400 text-lg">LOADING ADMIN PANEL...</div>
+          <div className="text-foreground text-lg">LOADING ADMIN PANEL...</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 font-mono">
+    <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 ">
       {/* Header */}
       <div className="text-center mb-6">
-        <pre className="text-green-400 text-xs leading-none mb-2">
+        <pre className="text-foreground text-xs leading-none mb-2">
 {`
  █████╗ ██████╗ ███╗   ███╗██╗███╗   ██╗
 ██╔══██╗██╔══██╗████╗ ████║██║████╗  ██║
@@ -157,18 +157,18 @@ export function AdminPanel() {
 ╚═╝  ╚═╝╚═════╝ ╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝
 `}
         </pre>
-        <div className="text-gray-400 text-xs">EXPERIMENTAL USERS CONTROL PANEL</div>
+        <div className="text-muted text-xs">EXPERIMENTAL USERS CONTROL PANEL</div>
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-900 border border-red-400 text-red-400 text-sm">
+        <div className="mb-4 p-3 bg-surface border border-danger text-danger text-sm">
           [!] {error}
         </div>
       )}
 
       {/* User Search */}
-      <div className="bg-gray-900 border border-green-400 p-4 mb-6">
-        <div className="text-green-400 text-sm font-bold mb-3">SEARCH USERS</div>
+      <div className="bg-surface border border-foreground p-4 mb-6">
+        <div className="text-foreground text-sm font-bold mb-3">SEARCH USERS</div>
         
         <div className="flex gap-2 mb-4">
           <div className="flex-1">
@@ -181,7 +181,7 @@ export function AdminPanel() {
           <button
             onClick={() => searchUsers(searchQuery)}
             disabled={searchLoading || searchQuery.trim().length < 2}
-            className="min-h-[44px] px-4 py-2 text-xs border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-[44px] px-4 py-2 text-xs border border-foreground text-foreground hover:bg-foreground hover:text-background transition-all duration-base disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {searchLoading ? 'SEARCHING...' : 'SEARCH'}
           </button>
@@ -190,30 +190,30 @@ export function AdminPanel() {
         {/* Search Results */}
         {searchResults.length > 0 && (
           <div className="space-y-2">
-            <div className="text-gray-400 text-xs mb-2">SEARCH RESULTS:</div>
+            <div className="text-muted text-xs mb-2">SEARCH RESULTS:</div>
             {searchResults.map((user) => (
               <div
                 key={user.fid}
-                className="flex items-center gap-3 p-3 bg-black border border-gray-600 hover:border-green-400 transition-colors"
+                className="flex items-center gap-3 p-3 bg-background border border-border hover:border-foreground transition-colors"
               >
                 <AvatarImage
                   src={user.pfpUrl}
                   alt={`${user.username} avatar`}
                   width={40}
                   height={40}
-                  className="rounded-full border border-gray-600"
+                  className="rounded-full border border-border"
                 />
                 <div className="flex-1">
                   <div className="text-white font-bold text-sm">@{user.username}</div>
-                  <div className="text-gray-400 text-xs">{user.displayName}</div>
-                  <div className="text-gray-400 text-xs">
+                  <div className="text-muted text-xs">{user.displayName}</div>
+                  <div className="text-muted text-xs">
                     FID: {user.fid} • {user.followerCount} followers
                   </div>
                 </div>
                 <button
                   onClick={() => addExperimentalUser(user.fid)}
                   disabled={experimentalUsers.includes(user.fid)}
-                  className="min-h-[44px] px-3 py-1 text-xs border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-h-[44px] px-3 py-1 text-xs border border-foreground text-foreground hover:bg-foreground hover:text-background transition-all duration-base disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {experimentalUsers.includes(user.fid) ? '[✓] ADDED' : '[+] ADD'}
                 </button>
@@ -223,20 +223,20 @@ export function AdminPanel() {
         )}
 
         {searchQuery.trim().length >= 2 && searchResults.length === 0 && !searchLoading && (
-          <div className="text-gray-400 text-xs mt-2">
+          <div className="text-muted text-xs mt-2">
             No users found for &quot;{searchQuery}&quot;
           </div>
         )}
       </div>
 
       {/* Current Experimental Users */}
-      <div className="bg-gray-900 border border-green-400 p-4">
-        <div className="text-green-400 text-sm font-bold mb-3">
+      <div className="bg-surface border border-foreground p-4">
+        <div className="text-foreground text-sm font-bold mb-3">
           EXPERIMENTAL USERS ({experimentalUsers.length})
         </div>
         
         {experimentalUsers.length === 0 ? (
-          <div className="text-gray-400 text-xs">
+          <div className="text-muted text-xs">
             No experimental users added yet. Search and add users above.
           </div>
         ) : (
@@ -244,15 +244,15 @@ export function AdminPanel() {
             {experimentalUsers.map((userFid) => (
               <div
                 key={userFid}
-                className="flex items-center justify-between p-3 bg-black border border-gray-600"
+                className="flex items-center justify-between p-3 bg-background border border-border"
               >
                 <div>
                   <div className="text-white font-bold text-sm">FID: {userFid}</div>
-                  <div className="text-gray-400 text-xs">Has access to experimental features</div>
+                  <div className="text-muted text-xs">Has access to experimental features</div>
                 </div>
                 <button
                   onClick={() => removeExperimentalUser(userFid)}
-                  className="min-h-[44px] px-3 py-1 text-xs border border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200"
+                  className="min-h-[44px] px-3 py-1 text-xs border border-danger text-danger hover:bg-danger hover:text-background transition-all duration-base"
                 >
                   [X] REMOVE
                 </button>
@@ -263,7 +263,7 @@ export function AdminPanel() {
       </div>
 
       {/* Footer */}
-      <div className="mt-6 text-center text-xs text-gray-400">
+      <div className="mt-6 text-center text-xs text-muted">
         <div>EXPERIMENTAL USERS GET ACCESS TO MAP AND OTHER BETA FEATURES</div>
       </div>
     </div>
