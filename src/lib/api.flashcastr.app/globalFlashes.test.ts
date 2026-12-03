@@ -68,17 +68,43 @@ describe("GlobalFlashesApi.getGlobalCities", () => {
     process.env.NEXT_PUBLIC_FLASHCASTR_API_URL = "https://api.flashcastr.test";
   });
 
-  it("swallows GraphQL errors and returns an empty array", async () => {
+  it("throws on GraphQL errors instead of returning an empty array", async () => {
     const api = new GlobalFlashesApi();
-    const post = vi.fn().mockResolvedValue({
-      data: { errors: [{ message: "backend unreachable" }] },
-    });
-    withMockedPost(api, post);
+    withMockedPost(api, vi.fn().mockResolvedValue({ data: { errors: [{ message: "backend unreachable" }] } }));
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    const result = await api.getGlobalCities();
+    await expect(api.getGlobalCities()).rejects.toThrow("backend unreachable");
+    consoleError.mockRestore();
+  });
 
-    expect(result).toEqual([]);
+  it("returns an empty array when the backend really has no cities", async () => {
+    const api = new GlobalFlashesApi();
+    withMockedPost(api, vi.fn().mockResolvedValue({ data: { data: { getAllCities: [] } } }));
+
+    expect(await api.getGlobalCities()).toEqual([]);
+  });
+});
+
+describe("GlobalFlashesApi other methods", () => {
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_FLASHCASTR_API_URL = "https://api.flashcastr.test";
+  });
+
+  it("getTrendingCities throws on a transport error", async () => {
+    const api = new GlobalFlashesApi();
+    withMockedPost(api, vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED")));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(api.getTrendingCities()).rejects.toThrow("ECONNREFUSED");
+    consoleError.mockRestore();
+  });
+
+  it("getGlobalFlash throws on a transport error instead of reporting a missing flash", async () => {
+    const api = new GlobalFlashesApi();
+    withMockedPost(api, vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED")));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(api.getGlobalFlash(1)).rejects.toThrow("ECONNREFUSED");
     consoleError.mockRestore();
   });
 });
@@ -135,5 +161,14 @@ describe("UnifiedFlashesApi.getUnifiedFlash", () => {
     withMockedPost(api, vi.fn().mockResolvedValue({ data: { errors: [{ message: "boom" }] } }));
 
     await expect(api.getUnifiedFlash(42)).rejects.toThrow("boom");
+  });
+
+  it("getUnifiedFlashes throws on a transport error instead of returning an empty page", async () => {
+    const api = new UnifiedFlashesApi();
+    withMockedPost(api, vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED")));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(api.getUnifiedFlashes(1, 40)).rejects.toThrow("ECONNREFUSED");
+    consoleError.mockRestore();
   });
 });
