@@ -39,7 +39,7 @@ describe("globals.css", () => {
   });
 
   it("shows a 2px green focus ring on keyboard focus", () => {
-    expect(globalsCss).toMatch(/:focus-visible\s*{[^}]*outline:\s*2px solid #00ff00/);
+    expect(globalsCss).toMatch(/:focus-visible\s*{[^}]*outline:\s*2px solid hsl\(var\(--foreground\)\)/);
   });
 
   it("collapses motion under prefers-reduced-motion except live indicators", () => {

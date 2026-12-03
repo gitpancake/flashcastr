@@ -56,6 +56,16 @@ describe("DeleteProfile", () => {
     expect(deleteAppUser).not.toHaveBeenCalled();
   });
 
+  it("an outside click does not dismiss the confirmation", () => {
+    render(<DeleteProfile />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+
+    fireEvent.pointerDown(document.body);
+
+    expect(screen.getByRole("alertdialog")).not.toBeNull();
+    expect(deleteAppUser).not.toHaveBeenCalled();
+  });
+
   it("deletes the account, clears local data and goes home on confirm", async () => {
     const clear = vi.spyOn(Storage.prototype, "clear");
     render(<DeleteProfile />);

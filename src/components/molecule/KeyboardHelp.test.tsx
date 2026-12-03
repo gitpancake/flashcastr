@@ -22,10 +22,11 @@ describe("KeyboardHelp", () => {
     expect(text).not.toContain("ACHIEVE");
   });
 
-  it("closes on click", () => {
+  it("closes on Escape and keeps focus inside", () => {
     const onClose = vi.fn();
     render(<KeyboardHelp hasUserContext onClose={onClose} />);
-    fireEvent.click(screen.getByRole("dialog"));
+    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

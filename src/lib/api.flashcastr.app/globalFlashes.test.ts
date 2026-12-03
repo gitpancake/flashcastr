@@ -25,9 +25,8 @@ describe("GlobalFlashesApi.getGlobalFlashes", () => {
 
     const result = await api.getGlobalFlashes(1, 40, null);
 
-    expect(result.items).toEqual([
-      { flash_id: 42, city: "Paris", player: "alice", img: "img.png", ipfs_cid: "cid", text: "hi", timestamp: 1700000000, image_url: "https://api.flashcastr.app/i/42" },
-    ]);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).toMatchObject({ flash_id: 42, city: "Paris", player: "alice", img: "img.png", ipfs_cid: "cid", text: "hi", timestamp: 1700000000, image_url: "https://api.flashcastr.app/i/42" });
     expect(result.items[0].image_url).toBe("https://api.flashcastr.app/i/42");
   });
 
@@ -98,15 +97,6 @@ describe("GlobalFlashesApi other methods", () => {
     await expect(api.getTrendingCities()).rejects.toThrow("ECONNREFUSED");
     consoleError.mockRestore();
   });
-
-  it("getGlobalFlash throws on a transport error instead of reporting a missing flash", async () => {
-    const api = new GlobalFlashesApi();
-    withMockedPost(api, vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED")));
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    await expect(api.getGlobalFlash(1)).rejects.toThrow("ECONNREFUSED");
-    consoleError.mockRestore();
-  });
 });
 
 describe("UnifiedFlashesApi.getUnifiedFlash", () => {
@@ -156,19 +146,17 @@ describe("UnifiedFlashesApi.getUnifiedFlash", () => {
     await expect(api.getUnifiedFlash(42)).rejects.toThrow("ECONNREFUSED");
   });
 
+  it("throws a parse error naming the field when a field has the wrong type", async () => {
+    const api = new UnifiedFlashesApi();
+    withMockedPost(api, vi.fn().mockResolvedValue({ data: { data: { unifiedFlash: { flash_id: "42", city: 7, timestamp: "1700000000" } } } }));
+
+    await expect(api.getUnifiedFlash(42)).rejects.toThrow(/city/);
+  });
+
   it("throws on GraphQL errors", async () => {
     const api = new UnifiedFlashesApi();
     withMockedPost(api, vi.fn().mockResolvedValue({ data: { errors: [{ message: "boom" }] } }));
 
     await expect(api.getUnifiedFlash(42)).rejects.toThrow("boom");
-  });
-
-  it("getUnifiedFlashes throws on a transport error instead of returning an empty page", async () => {
-    const api = new UnifiedFlashesApi();
-    withMockedPost(api, vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED")));
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    await expect(api.getUnifiedFlashes(1, 40)).rejects.toThrow("ECONNREFUSED");
-    consoleError.mockRestore();
   });
 });

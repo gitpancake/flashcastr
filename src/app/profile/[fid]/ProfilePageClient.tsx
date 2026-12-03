@@ -14,7 +14,7 @@ export default function ProfilePageClient({ fid }: { fid: number }) {
 
   if (userError) {
     return (
-      <div className="flex flex-col justify-center items-center w-full min-h-dvh bg-black">
+      <div className="flex flex-col justify-center items-center w-full min-h-dvh bg-background">
         <ErrorPanel message="Could not load this profile" onRetry={() => refetch()} />
       </div>
     );

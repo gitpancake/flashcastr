@@ -99,7 +99,7 @@ export default function SearchBar({
           ref={inputRef}
           type="text"
           placeholder="SEARCH USERNAME... (CTRL+K)"
-          className="w-full bg-gray-900 border border-green-400 text-green-400 px-3 py-2 font-mono text-base tracking-wide outline-none placeholder-gray-400 focus:border-green-300 focus:bg-black transition-colors duration-200"
+          className="w-full bg-surface border border-foreground text-foreground px-3 py-2 text-base tracking-wide outline-none placeholder-muted focus:border-foreground focus:bg-background transition-colors duration-base"
           value={value}
           onChange={onChange}
           onFocus={handleFocus}
@@ -108,7 +108,7 @@ export default function SearchBar({
         />
         
         {/* Search Icon */}
-        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-green-400 text-xs">
+        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-foreground text-xs">
           {isLoading ? '[...]' : '[🔍]'}
         </div>
       </div>
@@ -116,26 +116,26 @@ export default function SearchBar({
       {/* Suggestions Dropdown */}
       {isFocused && suggestions.length > 0 && (
         <div
-          className="absolute top-full left-0 right-0 bg-gray-900 border border-green-400 border-t-0 z-50 max-h-60 overflow-y-auto"
+          className="absolute top-full left-0 right-0 bg-surface border border-foreground border-t-0 z-50 max-h-60 overflow-y-auto"
           onMouseDown={(event) => event.preventDefault()}
         >
           {suggestions.map((suggestion) => (
             <button
               type="button"
               key={suggestion.username}
-              className="block w-full text-left px-3 py-3 min-h-[44px] text-green-400 hover:bg-gray-800 focus:bg-gray-800 text-sm font-mono transition-colors duration-200"
+              className="block w-full text-left px-3 py-3 min-h-[44px] text-foreground hover:bg-surface-raised focus:bg-surface-raised text-sm transition-colors duration-base"
               onClick={() => handleSuggestionClick(suggestion.username)}
             >
               <span className="flex items-center justify-between">
                 <span>@ {suggestion.username}</span>
-                <span className="text-gray-400 text-xs">[ENTER]</span>
+                <span className="text-muted text-xs">[ENTER]</span>
               </span>
             </button>
           ))}
           
           {/* Search hint */}
-          <div className="px-3 py-2 text-gray-400 text-xs border-t border-gray-700">
-            PRESS ENTER TO SEARCH • ESC TO CLOSE
+          <div className="px-3 py-2 text-muted text-xs border-t border-border">
+            PRESS ENTER TO SEARCH
           </div>
         </div>
       )}

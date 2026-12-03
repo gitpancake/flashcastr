@@ -10,10 +10,30 @@
   font-display: swap;
 }
 
-body {
-  background: #000;
-  font-family: 'Space Invaders', monospace;
-  color: #00ff00;
+@layer base {
+  :root {
+    --background: 0 0% 0%;
+    --foreground: 142 69% 58%;
+    --muted: 218 11% 65%;
+    --accent: 188 86% 53%;
+    --danger: 0 91% 71%;
+    --warning: 48 96% 53%;
+    --surface: 221 39% 11%;
+    --surface-raised: 215 28% 17%;
+    --border: 217 19% 27%;
+    --border-strong: 218 11% 65%;
+    --radius: 0.5rem;
+  }
+
+  body {
+    @apply bg-background font-mono text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-pixel;
+  }
 }
 
 html {
@@ -34,14 +54,8 @@ summary:active {
 }
 
 :focus-visible {
-  outline: 2px solid #00ff00;
+  outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
-}
-
-@layer base {
-  :root {
-    --radius: 0.5rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

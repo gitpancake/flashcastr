@@ -15,11 +15,11 @@ interface BadgeProps {
 }
 
 const TIER_STYLES: Record<BadgeType["tier"], string> = {
-  bronze: "bg-amber-700 text-white",
-  silver: "bg-gray-600 text-white",
-  gold: "bg-yellow-400 text-black",
-  platinum: "bg-purple-700 text-white",
-  diamond: "bg-blue-700 text-white",
+  bronze: "border-warning text-warning",
+  silver: "border-border-strong text-muted",
+  gold: "border-warning bg-warning text-background",
+  platinum: "border-accent text-accent",
+  diamond: "border-accent bg-accent text-background",
 };
 
 export function Badge({
@@ -44,14 +44,14 @@ export function Badge({
   const canShare = earned && allowSharing;
 
   const cardClassName = `
-    relative block w-full overflow-hidden rounded-lg p-2 sm:p-4 border transition-all duration-300
-    focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-400
+    relative block w-full overflow-hidden p-2 sm:p-4 border transition-colors duration-base
+    focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground
     ${canShare ? 'cursor-pointer' : ''}
     ${earned
-      ? `bg-gradient-to-br ${item.gradient} border-white/20 shadow-lg hover:shadow-xl hover:scale-105`
-      : 'bg-gray-800/50 border-gray-700 hover:border-gray-600'
+      ? 'bg-surface border-foreground hover:bg-surface-raised'
+      : 'bg-surface/50 border-border hover:border-border-strong'
     }
-    ${isLocked ? 'filter grayscale opacity-60' : ''}
+    ${isLocked ? 'opacity-60' : ''}
   `;
 
   const cardContent = (
@@ -64,19 +64,19 @@ export function Badge({
         {item.name}
       </span>
 
-      <span className="block text-[11px] sm:text-xs text-gray-200 text-center">
+      <span className="block text-2xs sm:text-xs text-muted text-center">
         {item.description}
       </span>
 
       {badge && !earned && currentCount !== undefined && (
         <span className="block mt-3">
-          <span className="block w-full bg-gray-700 rounded-full h-1.5">
+          <span className="block w-full bg-border h-1.5">
             <span
-              className="block bg-purple-500 h-1.5 rounded-full transition-all duration-300"
+              className="block bg-accent h-1.5 transition-all duration-base"
               style={{ width: `${progress}%` }}
             />
           </span>
-          <span className="block text-xs text-gray-300 text-center mt-1">
+          <span className="block text-xs text-muted text-center mt-1">
             {currentCount}/{badge.threshold}
           </span>
         </span>
@@ -84,7 +84,7 @@ export function Badge({
 
       {badge && earned && (
         <span className="absolute top-1 right-1">
-          <span className={`block text-xs px-1.5 py-0.5 rounded-full font-bold ${TIER_STYLES[badge.tier]}`}>
+          <span className={`block text-2xs px-1.5 py-0.5 border font-bold ${TIER_STYLES[badge.tier]}`}>
             {badge.tier.toUpperCase()}
           </span>
         </span>
@@ -92,15 +92,12 @@ export function Badge({
 
       {canShare && (
         <span className="absolute top-1 left-1">
-          <span className="block text-xs bg-black/80 text-white px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-200">
+          <span className="block text-xs bg-background/80 text-white px-1.5 py-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-base">
             SHARE
           </span>
         </span>
       )}
 
-      {earned && (
-        <span className={`absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-300 bg-gradient-to-br ${item.gradient} rounded-xl blur-xl -z-10`} />
-      )}
     </>
   );
 
@@ -122,13 +119,13 @@ export function Badge({
 
         <div
           role="tooltip"
-          className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none z-50"
+          className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-base pointer-events-none z-50"
         >
-          <div className="bg-gray-900 text-white text-xs rounded-lg py-2 px-3 max-w-48 text-center border border-gray-700">
+          <div className="bg-surface text-white text-xs py-2 px-3 max-w-48 text-center border border-border">
             <div className="font-semibold">{item.name}</div>
-            <div className="text-gray-300">{item.description}</div>
+            <div className="text-muted">{item.description}</div>
             {badge && !earned && currentCount !== undefined && (
-              <div className="text-purple-300 mt-1">
+              <div className="text-accent mt-1">
                 Progress: {currentCount}/{badge.threshold}
               </div>
             )}

@@ -2,13 +2,13 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { FlashCardData, FlashGrid } from "~/components/molecule/FlashGrid";
-import { FlashResponse } from "~/lib/api.flashcastr.app/flashes";
+import { FlashGrid } from "~/components/molecule/FlashGrid";
+import { toFlashCard, type Flash } from "~/lib/flash";
 import { FIRST_FEED_PAGE, fetchFeedPage, nextFeedPageParam } from "~/lib/feedPage";
 import { queryKeys } from "~/lib/queryKeys";
 
 type Props = {
-  initialFlashes: FlashResponse[];
+  initialFlashes: Flash[];
   fid?: number;
   showHeader?: boolean;
   search?: string;
@@ -35,38 +35,18 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
     refetchOnWindowFocus: false,
   });
 
-  const flashes = useMemo(
+  const items = useMemo(
     () =>
-      (data?.pages?.flatMap((feedPage) => feedPage.items) || []).filter((item) => {
-        const timestamp = Number(item.flash?.timestamp);
-        return Number.isFinite(timestamp) && timestamp > 0;
-      }),
+      (data?.pages ?? []).flatMap((feedPage) => feedPage.items).flatMap((flash) => toFlashCard(flash) ?? []),
     [data]
   );
 
-  const items: FlashCardData[] = useMemo(
-    () =>
-      flashes.map(({ user_fid, user_pfp_url, user_username, flash }: FlashResponse) => ({
-        id: flash.flash_id.toString(),
-        flashId: flash.flash_id,
-        city: flash.city,
-        player: user_username || flash.player,
-        avatarUrl: user_pfp_url || null,
-        imageSrc: flash.image_url ?? "",
-        timestampSeconds: Number(flash.timestamp),
-        text: undefined,
-        imageHref: `/flash/${flash.flash_id}`,
-        playerHref: user_fid ? `/profile/${user_fid}` : `/?search=${encodeURIComponent(flash.player)}`,
-      })),
-    [flashes]
-  );
-
   return (
-    <div className="w-full max-w-6xl mx-auto p-2 sm:p-6 font-mono">
+    <div className="w-full max-w-6xl mx-auto p-2 sm:p-6 ">
       {/* ASCII Header - Mobile Responsive - Only show if showHeader is true */}
       {showHeader && (
         <div className="text-center mb-4 sm:mb-8">
-          <pre aria-hidden="true" className="text-green-400 text-[6px] sm:text-xs leading-none hidden sm:block">
+          <pre aria-hidden="true" className="text-foreground text-2xs sm:text-xs leading-none hidden sm:block">
             {`
 ██╗   ██╗ ██████╗ ██╗   ██╗██████╗     
 ╚██╗ ██╔╝██╔═══██╗██║   ██║██╔══██╗    
@@ -82,18 +62,18 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
 ╚═╝     ╚══════╝╚══════╝╚═════╝ 
 `}
           </pre>
-          <div className="text-green-400 text-lg sm:hidden font-mono font-bold">YOUR FEED</div>
-          <div className="text-gray-400 text-[11px] sm:text-sm mt-2">PERSONAL FLASH FEED * CONNECTED TO FARCASTER</div>
+          <div className="text-foreground text-lg sm:hidden font-bold">YOUR FEED</div>
+          <div className="text-muted text-2xs sm:text-sm mt-2">PERSONAL FLASH FEED * CONNECTED TO FARCASTER</div>
         </div>
       )}
 
       {isSearching && (
-        <div className="mb-4 flex items-center justify-between gap-2 bg-gray-900 border border-green-400 p-2 text-xs text-green-400">
+        <div className="mb-4 flex items-center justify-between gap-2 bg-surface border border-foreground p-2 text-xs text-foreground">
           <span>FILTER: @ {search}</span>
           <button
             type="button"
             onClick={onClearSearch}
-            className="min-h-[44px] px-2 py-1 border border-green-400 hover:bg-green-400 hover:text-black"
+            className="min-h-[44px] px-2 py-1 border border-foreground hover:bg-foreground hover:text-background"
           >
             [X] CLEAR
           </button>

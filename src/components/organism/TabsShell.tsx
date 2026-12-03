@@ -6,6 +6,7 @@ import React, { Suspense, useCallback, useState } from "react";
 import { Loading } from "~/components/atom/Loading";
 import { RetroNav } from "~/components/molecule/RetroNav";
 import { KeyboardHelp } from "~/components/molecule/KeyboardHelp";
+import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import SearchBar from "~/components/molecule/SearchBar";
 import { useViewer } from "~/hooks/useViewer";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
@@ -48,10 +49,6 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
     keys: setupFlow.isOpen ? undefined : tabKeys,
     onSearch: setupFlow.isOpen ? undefined : () => setShowSearch(true),
     onHelp: setupFlow.isOpen ? undefined : () => setShowHelp(true),
-    onEscape: () => {
-      if (showHelp) setShowHelp(false);
-      else if (showSearch) setShowSearch(false);
-    },
   });
 
   if (setupFlow.isOpen) {
@@ -59,11 +56,11 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex flex-col w-full min-h-dvh bg-black pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="flex flex-col w-full min-h-dvh bg-background pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0">
       <RetroNav hasUserContext={hasUserContext} currentUserFid={farcasterFid} onSearch={() => setShowSearch(true)} />
 
       {farcasterFid && isUserError && (
-        <div className="bg-gray-900 border-b border-red-400 p-3 text-center text-red-400 text-sm font-mono">
+        <div className="bg-surface border-b border-danger p-3 text-center text-danger text-sm ">
           <p>
             COULD NOT CHECK YOUR ACCOUNT{" "}
             <button type="button" onClick={() => refetchAppUser()} className="min-h-[44px] min-w-[44px] font-bold underline hover:text-white">
@@ -74,7 +71,7 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
       )}
 
       {farcasterFid && !isLoadingUser && !isUserError && !appUser && !setupFlow.isSkipped && (
-        <div className="bg-gray-900 border-b border-green-400 p-3 text-center text-green-400 text-sm font-mono">
+        <div className="bg-surface border-b border-foreground p-3 text-center text-foreground text-sm ">
           <p>
             {">>> CONNECT FLASH INVADERS ACCOUNT <<<"}{" "}
             <Link
@@ -96,22 +93,20 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
         <Suspense fallback={<Loading />}>{children}</Suspense>
       </div>
 
-      {showSearch && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-start justify-center z-50 p-4 pt-20">
-          <div className="w-full max-w-md">
-            <SearchBar
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onSubmit={handleSearchSubmit}
-              onBlur={() => setShowSearch(false)}
-              autoFocus={true}
-            />
-            <div className="mt-2 text-center text-xs text-gray-400 font-mono">
-              TYPE TO SEARCH • ENTER TO GO<span className="[@media(hover:none)]:hidden"> • ESC TO CLOSE</span>
-            </div>
+      <Dialog open={showSearch} onOpenChange={setShowSearch}>
+        <DialogContent placement="top" aria-describedby={undefined} className="bg-transparent border-0 p-0 overflow-visible">
+          <DialogTitle className="sr-only">Search players</DialogTitle>
+          <SearchBar
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onSubmit={handleSearchSubmit}
+            autoFocus={true}
+          />
+          <div className="mt-2 text-center text-xs text-muted">
+            TYPE TO SEARCH • ENTER TO GO<span className="[@media(hover:none)]:hidden"> • ESC TO CLOSE</span>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
       {showHelp && <KeyboardHelp hasUserContext={hasUserContext} onClose={() => setShowHelp(false)} />}
     </div>
   );

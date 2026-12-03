@@ -8,20 +8,8 @@ import { AlienLoader } from "~/components/atom/AlienLoader";
 import { FadeInImage } from "~/components/atom/FadeInImage";
 import { FlashGridSkeleton } from "~/components/atom/FlashGridSkeleton";
 import { FETCH } from "~/lib/constants";
+import type { FlashCardData } from "~/lib/flash";
 import formatTimeAgo from "~/lib/help/formatTimeAgo";
-
-export interface FlashCardData {
-  id: string;
-  flashId: number;
-  city: string;
-  player: string;
-  avatarUrl?: string | null;
-  imageSrc: string;
-  timestampSeconds: number;
-  text?: string | null;
-  imageHref: string;
-  playerHref?: string;
-}
 
 export interface FlashGridProps {
   items: FlashCardData[];
@@ -52,8 +40,8 @@ function hasDistinctCaption({ text, city, player }: FlashCardData): boolean {
 function FlashCardContent({ item }: { item: FlashCardData }) {
   return (
     <>
-      <div className="text-green-400 text-[11px] sm:text-xs font-bold">#{item.flashId.toLocaleString()}</div>
-      <div className="text-gray-400 text-[11px] sm:text-xs flex items-center gap-1">
+      <div className="text-foreground text-2xs sm:text-xs font-bold">#{item.flashId.toLocaleString()}</div>
+      <div className="text-muted text-2xs sm:text-xs flex items-center gap-1">
         {item.avatarUrl ? (
           <AvatarImage
             src={item.avatarUrl}
@@ -67,9 +55,9 @@ function FlashCardContent({ item }: { item: FlashCardData }) {
       </div>
       <div className="text-white text-xs sm:text-sm">{">"} {item.city}</div>
       {hasDistinctCaption(item) ? (
-        <div className="text-gray-300 text-[11px] sm:text-xs line-clamp-2">{item.text}</div>
+        <div className="text-muted text-2xs sm:text-xs line-clamp-2">{item.text}</div>
       ) : null}
-      <div className="text-gray-400 text-[11px] sm:text-xs">
+      <div className="text-muted text-2xs sm:text-xs">
         {formatTimeAgo(fromUnixTime(item.timestampSeconds))}
       </div>
     </>
@@ -86,7 +74,7 @@ function DefaultFlashCard({
   return (
     <div
       ref={sentinelRef}
-      className="bg-gray-900 border border-gray-600 hover:border-green-400 transition-all duration-200 group"
+      className="bg-surface border border-border hover:border-foreground transition-all duration-base group"
     >
       <Link
         href={item.imageHref}
@@ -99,7 +87,7 @@ function DefaultFlashCard({
           alt={"Flash " + item.flashId}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-200"
+          className="object-cover group-hover:scale-105 transition-transform duration-base"
         />
       </Link>
       {item.playerHref ? (
@@ -197,11 +185,11 @@ export function FlashGrid({
 
       {isError && (
         <div className="text-center py-12">
-          <div className="text-red-400 text-lg">SIGNAL LOST</div>
-          <div className="text-gray-400 text-sm mt-2">Could not reach the flash database</div>
+          <div className="text-danger text-lg">SIGNAL LOST</div>
+          <div className="text-muted text-sm mt-2">Could not reach the flash database</div>
           <button
             onClick={() => retry?.()}
-            className="min-h-[44px] mt-4 px-4 py-2 border border-green-400 text-green-400 text-xs hover:bg-green-400 hover:text-black transition-colors"
+            className="min-h-[44px] mt-4 px-4 py-2 border border-foreground text-foreground text-xs hover:bg-foreground hover:text-background transition-colors"
           >
             RETRY
           </button>
@@ -210,14 +198,14 @@ export function FlashGrid({
 
       {isEmpty && (
         <div className="text-center py-12">
-          <div className="text-gray-400 text-lg">{emptyTitle ?? "NO FLASHES FOUND"}</div>
-          <div className="text-gray-400 text-sm mt-2">{emptyMessage ?? "No flashes available"}</div>
+          <div className="text-muted text-lg">{emptyTitle ?? "NO FLASHES FOUND"}</div>
+          <div className="text-muted text-sm mt-2">{emptyMessage ?? "No flashes available"}</div>
         </div>
       )}
 
       {!isLoading &&
         (footer ?? (
-          <div className="mt-8 text-center text-xs text-gray-400">
+          <div className="mt-8 text-center text-xs text-muted">
             <div>SHOWING {items.length} FLASHES</div>
             {footerNote && <div className="mt-2">{footerNote}</div>}
           </div>

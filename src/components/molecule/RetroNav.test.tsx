@@ -43,6 +43,13 @@ describe("RetroNav top strip", () => {
     expect(current.map((l) => l.getAttribute("href"))).toEqual(["/global"]);
   });
 
+  it("puts the sliding marker only inside the current tab", () => {
+    currentPathname = "/global";
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    const withMarker = linksIn(topNav()).filter((l) => l.querySelector("[data-marker]"));
+    expect(withMarker.map((l) => l.getAttribute("href"))).toEqual(["/global"]);
+  });
+
   it("hides tabs that need a linked user when there is none", () => {
     render(<RetroNav hasUserContext={false} onSearch={vi.fn()} />);
     const hrefs = linksIn(topNav()).map((l) => l.getAttribute("href"));
