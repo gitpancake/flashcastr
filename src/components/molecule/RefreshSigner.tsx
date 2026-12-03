@@ -129,7 +129,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
             <div className="text-green-400 text-xs font-bold mb-1">USERNAME</div>
             <input
               type="text"
-              className="w-full bg-gray-900 border border-gray-600 text-white px-3 py-2 text-sm font-mono focus:border-green-400 outline-none"
+              className="w-full bg-gray-900 border border-gray-600 text-white px-3 py-2 text-base font-mono focus:border-green-400 outline-none"
               value={username}
               onChange={(e) => setUsername(e.target.value.trim())}
               placeholder="your.username"
@@ -157,7 +157,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
 
       {(phase === "initiating" || isPending) && (
         <div className="text-center py-6">
-          <div className="text-cyan-400 text-xs animate-pulse mb-1">CONNECTING...</div>
+          <div data-live className="text-cyan-400 text-xs animate-pulse mb-1">CONNECTING...</div>
           <div className="text-gray-500 text-[10px]">{`>> Preparing "${username.trim()}" <<`}</div>
         </div>
       )}
@@ -185,7 +185,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
               <KeyHint keyName="ESC" />CANCEL
             </button>
           </div>
-          <div className="text-cyan-400 text-[10px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
+          <div data-live className="text-cyan-400 text-[10px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
         </div>
       )}
 

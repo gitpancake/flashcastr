@@ -38,7 +38,7 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
 
   if (statsError || flashesError) {
     return (
-      <div className="flex flex-col justify-center items-center w-full min-h-screen bg-black">
+      <div className="flex flex-col justify-center items-center w-full min-h-dvh bg-black">
         <ErrorPanel
           message="Could not load this profile"
           onRetry={() => {
@@ -72,7 +72,7 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
   };
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-black font-mono">
+    <div className="flex flex-col w-full min-h-dvh bg-black font-mono">
       {/* FLASHCASTR Header */}
       <div className="w-full bg-black border-b-2 border-green-400">
         <div className="text-center py-4 border-b border-gray-700">

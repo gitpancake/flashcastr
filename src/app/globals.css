@@ -16,17 +16,41 @@ body {
   color: #00ff00;
 }
 
-* {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+html {
+  color-scheme: dark;
 }
 
-*::-webkit-scrollbar {
-  display: none;
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+button:not(:disabled):active,
+[role="button"]:active,
+a:active,
+summary:active {
+  transform: translate(0, 1px);
+}
+
+:focus-visible {
+  outline: 2px solid #00ff00;
+  outline-offset: 2px;
 }
 
 @layer base {
   :root {
     --radius: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not([data-live]),
+  *:not([data-live])::before,
+  *:not([data-live])::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

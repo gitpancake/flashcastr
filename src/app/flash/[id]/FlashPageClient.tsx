@@ -1,5 +1,6 @@
 "use client";
 
+import { activateOnKey } from "~/lib/help/activateOnKey";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { getImageUrl } from "~/lib/help/getImageUrl";
@@ -36,6 +37,13 @@ interface FlashPageClientProps {
 
 export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps) {
   const router = useRouter();
+  const openPlayerProfile = () => {
+    router.push(
+      flash.farcaster_fid
+        ? `/profile/${flash.farcaster_fid}`
+        : `/?search=${encodeURIComponent(flash.player)}`
+    );
+  };
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -51,7 +59,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
     : `#${flash.flash_id.toLocaleString()}`;
 
   return (
-    <div className="w-full max-w-2xl mx-auto p-4 font-mono bg-black min-h-screen">
+    <div className="w-full max-w-2xl mx-auto p-4 font-mono bg-black min-h-dvh">
       {/* Action Bar */}
       <div className="mb-4 flex items-center gap-2">
         <button
@@ -99,13 +107,10 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
           {/* Clickable User Info - Match Feed Design */}
           <div
             className="flex items-center gap-2 cursor-pointer hover:bg-gray-800 p-2 -mx-2 rounded transition-colors duration-200"
-            onClick={() => {
-              router.push(
-                flash.farcaster_fid
-                  ? `/profile/${flash.farcaster_fid}`
-                  : `/?search=${encodeURIComponent(flash.player)}`
-              );
-            }}
+            role="button"
+            tabIndex={0}
+            onClick={openPlayerProfile}
+            onKeyDown={activateOnKey(openPlayerProfile)}
           >
             {flash.farcaster_pfp && (
               <Image

@@ -1,5 +1,6 @@
 "use client";
 
+import { activateOnKey } from "~/lib/help/activateOnKey";
 import { useState } from "react";
 import { Badge as BadgeType, Achievement, calculateProgress } from "~/lib/badges";
 import { ShareAchievement } from "./ShareAchievement";
@@ -46,7 +47,10 @@ export function Badge({
             }
             ${isLocked ? 'filter grayscale opacity-60' : ''}
           `}
+          role="button"
+          tabIndex={0}
           onClick={() => earned && allowSharing && setShowShareModal(true)}
+          onKeyDown={activateOnKey(() => earned && allowSharing && setShowShareModal(true))}
         >
         {/* Icon */}
         <div className="text-xl sm:text-3xl mb-1 sm:mb-2 text-center font-bold">

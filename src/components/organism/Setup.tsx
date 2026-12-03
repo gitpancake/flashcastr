@@ -156,7 +156,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
   });
 
   return (
-    <div className="w-full max-w-2xl mx-auto p-2 sm:p-6 font-mono bg-black min-h-screen flex items-center justify-center">
+    <div className="w-full max-w-2xl mx-auto p-2 sm:p-6 font-mono bg-black min-h-dvh flex items-center justify-center">
       <div className="w-full max-w-md bg-black border-2 border-green-400 p-4 relative">
         {/* ASCII Header */}
         <div className="text-center mb-4">
@@ -236,7 +236,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               <div className="text-green-400 text-xs font-bold mb-2">USERNAME</div>
               <input
                 type="text"
-                className="w-full bg-gray-900 border border-gray-600 text-white px-3 py-2 text-sm font-mono focus:border-green-400 outline-none placeholder-gray-500"
+                className="w-full bg-gray-900 border border-gray-600 text-white px-3 py-2 text-base font-mono focus:border-green-400 outline-none placeholder-gray-500"
                 placeholder="your.username"
                 value={username}
                 onChange={(e) => {
@@ -265,7 +265,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
             )}
             {signupProgress === "username_search_loading" && (
               <div className="text-center py-4">
-                <div className="text-green-400 text-xs animate-pulse">SEARCHING...</div>
+                <div data-live className="text-green-400 text-xs animate-pulse">SEARCHING...</div>
                 <div className="text-gray-500 text-[10px] mt-1">{`>> "${searchedUsername}" <<`}</div>
               </div>
             )}
@@ -337,7 +337,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
 
         {(signupProgress === "initiating_signup" || isInitiatingSignup) && (
           <div className="text-center py-8">
-            <div className="text-green-400 text-xs animate-pulse mb-2">CONNECTING...</div>
+            <div data-live className="text-green-400 text-xs animate-pulse mb-2">CONNECTING...</div>
             <div className="text-gray-500 text-[10px]">{`>> Preparing "${searchedUsername}" <<`}</div>
           </div>
         )}
@@ -371,7 +371,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               </button>
             </div>
             
-            <div className="text-cyan-400 text-[10px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
+            <div data-live className="text-cyan-400 text-[10px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
           </div>
         )}
 

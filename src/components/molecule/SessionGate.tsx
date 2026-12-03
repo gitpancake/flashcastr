@@ -26,7 +26,7 @@ export function SessionGate({ expectedFid, children, fullScreen = false }: Sessi
   if (status === "authenticated" && !isMismatched) return <>{children}</>;
 
   return (
-    <div className={`flex flex-col justify-center items-center w-full bg-black text-white p-4 font-mono ${fullScreen ? "min-h-screen" : ""}`}>
+    <div className={`flex flex-col justify-center items-center w-full bg-black text-white p-4 font-mono ${fullScreen ? "min-h-dvh" : ""}`}>
       <div className="text-center max-w-md">
         <h1 className="text-green-400 text-xl mb-4">SIGN IN REQUIRED</h1>
         <p className="text-gray-300 mb-4">Sign in with Farcaster to change settings for this account.</p>

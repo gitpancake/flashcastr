@@ -1,5 +1,6 @@
 "use client";
 
+import { activateOnKey } from "~/lib/help/activateOnKey";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -122,7 +123,10 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
           return (
             <div
               key={user.username}
+              role="button"
+              tabIndex={0}
               onClick={() => (onSelectPlayer ?? goToPlayerSearch)(user.username)}
+              onKeyDown={activateOnKey(() => (onSelectPlayer ?? goToPlayerSearch)(user.username))}
               className={`
                 grid grid-cols-3 gap-1 sm:gap-2 p-2 sm:p-3 border transition-all duration-200 text-xs sm:text-sm cursor-pointer
                 ${isCurrentUser

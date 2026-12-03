@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Toaster } from "react-hot-toast";
 import "~/app/globals.css";
 import { Providers } from "~/app/providers";
@@ -32,6 +32,12 @@ export const metadata: Metadata = {
     creator: "@flashcastr",
     site: "@flashcastr",
   },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#000000",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
