@@ -28,7 +28,7 @@ export function Progress({ userProgress }: ProgressProps) {
   const [rangeParam, setTimeRange] = useUrlParam<number>('range', 30);
   const timeRange: TimeRange = TIME_RANGES.includes(rangeParam as TimeRange) ? (rangeParam as TimeRange) : 30;
 
-  const { data: progressData, isLoading, error, refetch, isFetching } = useGetProgress(
+  const { data: progressData, isLoading, isPlaceholderData, error, refetch, isFetching } = useGetProgress(
     userProgress?.fid,
     timeRange,
     'DESC'
@@ -68,7 +68,11 @@ export function Progress({ userProgress }: ProgressProps) {
       </div>
 
       {/* Content */}
-      <div className="flex-1">
+      <div
+        data-testid="progress-content"
+        aria-busy={isPlaceholderData || undefined}
+        className={`flex-1 transition-opacity duration-base${isPlaceholderData ? " opacity-50" : ""}`}
+      >
         {isLoading ? (
           <LoadingState />
         ) : error ? (
@@ -76,7 +80,7 @@ export function Progress({ userProgress }: ProgressProps) {
         ) : progressData && progressData.length > 0 ? (
           <>
             <ListView data={progressData} />
-            <SummaryStats data={progressData} timeRange={timeRange} />
+            <SummaryStats data={progressData} />
           </>
         ) : (
           <EmptyState />
@@ -130,7 +134,7 @@ function ListItem({ day }: { day: DailyProgress }) {
   );
 }
 
-function SummaryStats({ data, timeRange }: { data: DailyProgress[]; timeRange: number }) {
+function SummaryStats({ data }: { data: DailyProgress[] }) {
   const stats = useMemo(() => {
     const totalFlashes = data.reduce((sum, day) => sum + day.count, 0);
     const activeDays = data.filter(day => day.count > 0).length;
@@ -144,7 +148,7 @@ function SummaryStats({ data, timeRange }: { data: DailyProgress[]; timeRange: n
   return (
     <div className="border-2 border-foreground bg-surface p-4">
       <div className="text-center mb-4 text-sm font-bold">
-        {">>> STATISTICS <<<"} ({timeRange} DAYS)
+        {">>> STATISTICS <<<"} ({data.length} DAYS)
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">

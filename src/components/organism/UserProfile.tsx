@@ -91,7 +91,11 @@ export default function UserProfile({ user }: { user?: User }) {
       </div>
 
       {/* User Feed */}
-      {flashesLoading && <FlashGridSkeleton />}
+      {flashesLoading && (
+        <div className="w-full max-w-6xl mx-auto p-2 sm:p-6">
+          <FlashGridSkeleton />
+        </div>
+      )}
       {flashesError && <ErrorPanel message="Could not load flashes" onRetry={() => refetchFlashes()} />}
       {!flashesLoading && !flashesError && flashes && Array.isArray(flashes) && flashes.length > 0 && (
         <Feed initialFlashes={flashes} fid={user?.fid} showHeader={false} />

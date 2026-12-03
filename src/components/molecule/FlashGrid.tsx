@@ -6,7 +6,7 @@ import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { AlienLoader } from "~/components/atom/AlienLoader";
 import { FadeInImage } from "~/components/atom/FadeInImage";
-import { FlashGridSkeleton } from "~/components/atom/FlashGridSkeleton";
+import { FLASH_GRID_CLASSES, FlashGridSkeleton } from "~/components/atom/FlashGridSkeleton";
 import { FETCH } from "~/lib/constants";
 import type { FlashCardData } from "~/lib/flash";
 import formatTimeAgo from "~/lib/help/formatTimeAgo";
@@ -14,6 +14,7 @@ import formatTimeAgo from "~/lib/help/formatTimeAgo";
 export interface FlashGridProps {
   items: FlashCardData[];
   isLoading?: boolean;
+  isStale?: boolean;
   loadingSkeletonTiles?: number;
   isError?: boolean;
   onRetry?: () => void;
@@ -120,6 +121,7 @@ function uniqueById(items: FlashCardData[]): FlashCardData[] {
 export function FlashGrid({
   items: rawItems,
   isLoading,
+  isStale,
   loadingSkeletonTiles,
   isError,
   onRetry,
@@ -167,7 +169,10 @@ export function FlashGrid({
       {isLoading ? (
         <FlashGridSkeleton tiles={loadingSkeletonTiles ?? 12} />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-4">
+        <div
+          className={`${FLASH_GRID_CLASSES} transition-opacity duration-base${isStale ? " opacity-50" : ""}`}
+          aria-busy={isStale || undefined}
+        >
           {items.map((item, index) => {
             const isSentinel = hasNextPage !== undefined && index === sentinelIndex;
             const sentinelRef = isSentinel ? lastItemRef : noop;

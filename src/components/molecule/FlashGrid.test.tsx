@@ -197,4 +197,14 @@ describe("FlashGrid", () => {
     expect(fetchNextPage).toHaveBeenCalledTimes(1);
     expect(onRetry).not.toHaveBeenCalled();
   });
+
+  it("dims the grid and marks it busy while it shows stale items", () => {
+    const { container, rerender } = render(<FlashGrid items={[buildItem()]} isStale />);
+    const grid = container.querySelector(".grid");
+    expect(grid?.className).toContain("opacity-50");
+    expect(grid?.getAttribute("aria-busy")).toBe("true");
+
+    rerender(<FlashGrid items={[buildItem()]} />);
+    expect(container.querySelector(".grid")?.className).not.toContain("opacity-50");
+  });
 });

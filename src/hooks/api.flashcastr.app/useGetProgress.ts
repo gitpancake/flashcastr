@@ -12,6 +12,7 @@ export const useGetProgress = (fid: number | undefined, days: number = 7, order:
 
       return await flashesApi.getProgress(fid, days, order, timezone);
     },
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === fid ? previous : undefined),
     enabled: !!fid, // Only run query if fid is provided
     staleTime: 1000 * 60 * 5, // 5 minutes
     gcTime: 1000 * 60 * 10, // 10 minutes

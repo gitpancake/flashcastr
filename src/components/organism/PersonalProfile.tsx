@@ -8,7 +8,7 @@ import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
 import { User } from "~/lib/api.flashcastr.app/users";
 import { UserProgress } from "~/lib/badges";
 import { ErrorPanel } from "../atom/ErrorPanel";
-import { Loading } from "../atom/Loading";
+import { ProfileSkeleton } from "../atom/ProfileSkeleton";
 import Feed from "../molecule/Feed";
 import { Achievements } from "../molecule/Achievements";
 import { DeleteProfile } from "../molecule/DeleteProfile";
@@ -33,7 +33,7 @@ export default function PersonalProfile({ user, viewer }: PersonalProfileProps) 
   const { data: flashes, isLoading: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useGetFidFlashes(fidToUse);
 
   if (statsLoading || flashesLoading) {
-    return <Loading />;
+    return <ProfileSkeleton hasViewSwitcher />;
   }
 
   if (statsError || flashesError) {

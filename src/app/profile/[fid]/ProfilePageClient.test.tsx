@@ -35,4 +35,12 @@ describe("ProfilePageClient", () => {
 
     expect(screen.getByText("profile")).not.toBeNull();
   });
+
+  it("shows the profile skeleton, not the logo, while the user loads", () => {
+    mockUser({ isLoading: true });
+    const { container } = render(<ProfilePageClient fid={1} />);
+
+    expect(screen.queryByText("loading")).toBeNull();
+    expect(container.querySelector("[data-profile-skeleton]")).not.toBeNull();
+  });
 });
