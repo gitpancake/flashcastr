@@ -264,14 +264,8 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
             {searchStatus === "not_found" && (
               <div className="text-center mb-4">
                 <div className="text-yellow-400 text-xs mb-2">? NOT FOUND: &quot;{searchedUsername}&quot;</div>
-                <div className="text-gray-400 text-[11px] mb-3">Check spelling or make profile public</div>
+                <div className="text-gray-400 text-[11px] mb-3">Check spelling, or make your profile public in the Flash Invaders app</div>
                 <div className="space-y-2">
-                  <button type="button" 
-                    onClick={handleProceedToInitiateSignup} 
-                    className="min-h-[44px] w-full p-2 border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black transition-all duration-200 font-bold text-xs"
-                  >
-                    PROCEED ANYWAY
-                  </button>
                   <button type="button" 
                     onClick={resetKeepingUsername} 
                     className="min-h-[44px] w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
