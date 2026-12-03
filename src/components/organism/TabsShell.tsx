@@ -89,16 +89,6 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="hidden md:flex justify-end px-6 pt-2">
-        <button
-          type="button"
-          onClick={() => setShowSearch(true)}
-          className="min-h-[44px] px-3 py-2 text-xs border border-foreground text-foreground hover:bg-foreground hover:text-background transition-colors duration-base"
-        >
-          [🔍] SEARCH
-        </button>
-      </div>
-
       <div className="flex-1">
         <Suspense fallback={<Loading />}>{children}</Suspense>
       </div>

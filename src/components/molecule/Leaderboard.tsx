@@ -78,7 +78,7 @@ export function Leaderboard({ users, currentFid, onSelectPlayer, isLoading, isEr
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 ">
+    <div className="w-full max-w-6xl mx-auto p-2 sm:p-6 ">
       {currentUserRank && (
         <div className="bg-surface border-2 border-foreground p-4 mb-6 text-center">
           <div className="text-foreground text-sm">YOUR RANK</div>

@@ -55,6 +55,18 @@ describe("FlashGrid", () => {
     expect(screen.getByRole("link", { name: "View flash #202" }).getAttribute("href")).toBe("/flash/202");
   });
 
+  it("hides a caption that only repeats the city and player", () => {
+    render(<FlashGrid items={[buildItem({ city: "Lyon", player: "POLARIS44", text: "Lyon, polaris44" })]} />);
+
+    expect(screen.queryByText("Lyon, polaris44")).toBeNull();
+  });
+
+  it("shows a caption that says something else", () => {
+    render(<FlashGrid items={[buildItem({ city: "Lyon", player: "polaris44", text: "Found it at dawn" })]} />);
+
+    expect(screen.getByText("Found it at dawn")).not.toBeNull();
+  });
+
   it("links the player row to the player's page", () => {
     const items = [buildItem({ player: "carol", playerHref: "/profile/9" })];
 

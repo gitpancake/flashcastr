@@ -42,7 +42,7 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
   );
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 ">
+    <div className="w-full max-w-6xl mx-auto p-2 sm:p-6 ">
       {/* ASCII Header - Mobile Responsive - Only show if showHeader is true */}
       {showHeader && (
         <div className="text-center mb-4 sm:mb-8">
