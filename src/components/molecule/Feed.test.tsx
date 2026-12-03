@@ -88,4 +88,20 @@ describe("Feed search filter", () => {
     fireEvent.click(await screen.findByText(/NOFID/));
     expect(push).toHaveBeenCalledWith("/?search=NOFID");
   });
+
+  it("fetches the feed itself when the server handed over an empty list", async () => {
+    getFlashes.mockResolvedValue([flashBy("RECOVERED", 3)]);
+    renderFeed({ initialFlashes: [] });
+
+    expect(screen.queryByText(/NO FLASHES FOUND/)).toBeNull();
+    expect(await screen.findByText(/RECOVERED/)).not.toBeNull();
+    expect(getFlashes).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not refetch when the server handed over flashes", async () => {
+    renderFeed({ initialFlashes: [flashBy("SERVED", 3)] });
+
+    expect(await screen.findByText(/SERVED/)).not.toBeNull();
+    expect(getFlashes).not.toHaveBeenCalled();
+  });
 });

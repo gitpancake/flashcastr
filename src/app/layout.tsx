@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import "~/app/globals.css";
 import { Providers } from "~/app/providers";
-import { getSession } from "~/auth";
 import { Footer } from "~/components/atom/Footer";
 import { Header } from "~/components/atom/Header";
 
@@ -35,13 +34,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getSession();
-
   return (
     <html lang="en">
       <head>
@@ -49,7 +46,7 @@ export default async function RootLayout({
       </head>
 
       <body>
-        <Providers session={session}>
+        <Providers>
           <Header />
           {children}
           <Footer />
