@@ -1,0 +1,107 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const sdkActions = vi.hoisted(() => ({
+  openUrl: vi.fn(),
+  composeCast: vi.fn(),
+  signIn: vi.fn(),
+}));
+vi.mock("@farcaster/frame-sdk", () => {
+  class RejectedByUser extends Error {}
+  return { default: { actions: sdkActions }, SignIn: { RejectedByUser } };
+});
+
+const authClient = vi.hoisted(() => ({
+  createChannel: vi.fn(),
+  watchStatus: vi.fn(),
+}));
+vi.mock("@farcaster/auth-client", () => ({
+  createAppClient: () => authClient,
+  viemConnector: () => ({}),
+}));
+
+import { SignIn } from "@farcaster/frame-sdk";
+import { SignInRejectedError, browserFrameHost, miniAppFrameHost } from "./frameHost";
+
+describe("miniAppFrameHost", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("opens urls through the sdk", async () => {
+    await miniAppFrameHost.openUrl("https://a.test");
+    expect(sdkActions.openUrl).toHaveBeenCalledWith("https://a.test");
+  });
+
+  it("composes casts through the sdk", async () => {
+    await miniAppFrameHost.composeCast({ text: "hi", embeds: ["https://a.test"] });
+    expect(sdkActions.composeCast).toHaveBeenCalledWith({ text: "hi", embeds: ["https://a.test"] });
+  });
+
+  it("signs in with the nonce and returns message and signature", async () => {
+    sdkActions.signIn.mockResolvedValue({ message: "m", signature: "s" });
+    await expect(miniAppFrameHost.signIn("n")).resolves.toEqual({ message: "m", signature: "s" });
+    expect(sdkActions.signIn).toHaveBeenCalledWith({ nonce: "n" });
+  });
+
+  it("maps a sdk rejection to SignInRejectedError", async () => {
+    sdkActions.signIn.mockRejectedValue(new SignIn.RejectedByUser());
+    await expect(miniAppFrameHost.signIn("n")).rejects.toBeInstanceOf(SignInRejectedError);
+  });
+});
+
+describe("browserFrameHost", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(window, "open").mockReturnValue(null);
+  });
+
+  it("opens urls in a new tab", async () => {
+    await browserFrameHost.openUrl("https://a.test");
+    expect(window.open).toHaveBeenCalledWith("https://a.test", "_blank", "noopener,noreferrer");
+  });
+
+  it("composes a cast through the warpcast compose url", async () => {
+    await browserFrameHost.composeCast({ text: "hi there", embeds: ["https://a.test"] });
+    const url = vi.mocked(window.open).mock.calls[0][0] as string;
+    expect(url).toContain("https://warpcast.com/~/compose?");
+    expect(url).toContain("text=hi+there");
+    expect(url).toContain("embeds%5B%5D=https%3A%2F%2Fa.test");
+  });
+
+  it("signs in through a relay channel and returns the completed message and signature", async () => {
+    authClient.createChannel.mockResolvedValue({ data: { channelToken: "t", url: "https://connect.test" }, isError: false });
+    authClient.watchStatus.mockResolvedValue({ data: { state: "completed", message: "m", signature: "s" }, isError: false });
+    await expect(browserFrameHost.signIn("n")).resolves.toEqual({ message: "m", signature: "s" });
+    expect(authClient.createChannel).toHaveBeenCalledWith(expect.objectContaining({ nonce: "n", domain: window.location.hostname }));
+    expect(window.open).toHaveBeenCalledWith("https://connect.test", "_blank", "noopener,noreferrer");
+  });
+
+  it("opens the approval tab synchronously so browsers keep it as a user-initiated popup", async () => {
+    const tab = { location: { href: "" }, close: vi.fn() } as unknown as Window;
+    vi.mocked(window.open).mockReturnValue(tab);
+    authClient.createChannel.mockResolvedValue({ data: { channelToken: "t", url: "https://connect.test" }, isError: false });
+    authClient.watchStatus.mockResolvedValue({ data: { state: "completed", message: "m", signature: "s" }, isError: false });
+    const pending = browserFrameHost.signIn("n");
+    expect(window.open).toHaveBeenCalledTimes(1);
+    await pending;
+    expect(tab.location.href).toBe("https://connect.test");
+  });
+
+  it("closes the approval tab when sign-in fails", async () => {
+    const tab = { location: { href: "" }, close: vi.fn() } as unknown as Window;
+    vi.mocked(window.open).mockReturnValue(tab);
+    authClient.createChannel.mockResolvedValue({ isError: true });
+    await expect(browserFrameHost.signIn("n")).rejects.toThrow();
+    expect(tab.close).toHaveBeenCalled();
+  });
+
+  it("fails sign-in when the channel cannot be created", async () => {
+    authClient.createChannel.mockResolvedValue({ isError: true, error: new Error("down") });
+    await expect(browserFrameHost.signIn("n")).rejects.toThrow();
+  });
+
+  it("fails sign-in when the channel never completes", async () => {
+    authClient.createChannel.mockResolvedValue({ data: { channelToken: "t", url: "u" }, isError: false });
+    authClient.watchStatus.mockResolvedValue({ data: { state: "pending" }, isError: false });
+    await expect(browserFrameHost.signIn("n")).rejects.toThrow();
+  });
+});

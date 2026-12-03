@@ -1,12 +1,12 @@
 import { useMemo } from "react";
-import { useFrame } from "~/components/providers/FrameProvider";
+import { useViewer } from "~/hooks/useViewer";
 import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
 import type { UserProgress } from "~/lib/badges";
 
 export function useUserProgress() {
-  const { context } = useFrame();
-  const farcasterFid = context?.user?.fid;
-  const username = context?.user?.username;
+  const viewer = useViewer();
+  const farcasterFid = viewer.fid;
+  const username = viewer.username;
   const stats = useGetFlashStats(farcasterFid);
   const flashCount = stats.data?.flashCount;
   const cities = stats.data?.cities;

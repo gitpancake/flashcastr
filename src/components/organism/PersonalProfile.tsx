@@ -1,6 +1,5 @@
 "use client";
 
-import { type Context } from "@farcaster/frame-sdk";
 import { useState } from "react";
 import Image from "next/image";
 import { FiSettings } from "react-icons/fi";
@@ -17,17 +16,18 @@ import { SessionGate } from "../molecule/SessionGate";
 import { RefreshSigner } from "../molecule/RefreshSigner";
 import { SignerStatus } from "../molecule/SignerStatus";
 import { ToggleAutoCast } from "../molecule/ToggleAutoCast";
+import type { Viewer } from "~/hooks/useViewer";
 
 interface PersonalProfileProps {
   user?: User;
-  farcasterUserContext?: Context.FrameContext["user"];
+  viewer?: Pick<Viewer, "fid" | "username" | "avatarUrl">;
 }
 
-export default function PersonalProfile({ user, farcasterUserContext }: PersonalProfileProps) {
+export default function PersonalProfile({ user, viewer }: PersonalProfileProps) {
   const [activeView, setActiveView] = useState<'feed' | 'achievements'>('feed');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   
-  const fidToUse = user?.fid || farcasterUserContext?.fid;
+  const fidToUse = user?.fid || viewer?.fid;
 
   const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useGetFlashStats(fidToUse);
   const { data: flashes, isLoading: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useGetFidFlashes(fidToUse);
@@ -58,13 +58,13 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
     );
   }
 
-  const displayName = farcasterUserContext?.displayName || user?.username || "User";
-  const pfpUrl = farcasterUserContext?.pfpUrl ?? "/splash.png";
+  const displayName = viewer?.username || user?.username || "User";
+  const pfpUrl = viewer?.avatarUrl ?? "/splash.png";
 
   // Get user progress for achievements
   const userProgress: UserProgress = {
     fid: fidToUse || 0,
-    username: farcasterUserContext?.username || displayName,
+    username: viewer?.username || displayName,
     totalFlashes: stats?.flashCount || 0,
     citiesVisited: Array.isArray(stats?.cities) ? stats.cities : [],
     badges: [],

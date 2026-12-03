@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { KeyHint } from "~/components/atom/KeyHint";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
-import sdk from "@farcaster/frame-sdk";
+import { useFrameHost } from "~/hooks/useFrameHost";
 import { Badge as BadgeType, Achievement } from "~/lib/badges";
 
 interface ShareAchievementProps {
@@ -15,6 +15,7 @@ interface ShareAchievementProps {
 
 export function ShareAchievement({ badge, achievement, username, onClose }: ShareAchievementProps) {
   useKeyboardShortcuts({ onEscape: onClose });
+  const frameHost = useFrameHost();
   const [isSharing, setIsSharing] = useState(false);
   
   const item = badge || achievement;
@@ -28,8 +29,7 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
     setIsSharing(true);
     
     try {
-      // Use Farcaster Mini App SDK to compose cast directly
-      await sdk.actions.composeCast({
+      await frameHost.composeCast({
         text: shareText,
         embeds: ["https://flashcastr.app"]
       });

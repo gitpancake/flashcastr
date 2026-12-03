@@ -1,8 +1,8 @@
 "use client";
 
-import sdk from "@farcaster/frame-sdk";
 import { QRCodeSVG } from "qrcode.react";
 import { KeyHint } from "~/components/atom/KeyHint";
+import { useFrameHost } from "~/hooks/useFrameHost";
 
 type SignerApprovalVariant = "setup" | "refresh";
 
@@ -51,6 +51,7 @@ interface SignerApprovalProps {
 
 export const SignerApproval = ({ variant, title, approvalUrl, onCancel }: SignerApprovalProps) => {
   const styles = STYLES[variant];
+  const frameHost = useFrameHost();
 
   return (
     <div className="text-center">
@@ -67,7 +68,7 @@ export const SignerApproval = ({ variant, title, approvalUrl, onCancel }: Signer
       )}
       <div className={styles.actions}>
         {approvalUrl && (
-          <button onClick={() => sdk.actions.openUrl(approvalUrl)} className={styles.approveButton}>
+          <button onClick={() => frameHost.openUrl(approvalUrl)} className={styles.approveButton}>
             APPROVE IN FARCASTER
           </button>
         )}

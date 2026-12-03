@@ -5,20 +5,20 @@ import { Loading } from "~/components/atom/Loading";
 import PersonalProfile from "~/components/organism/PersonalProfile";
 import Setup from "~/components/organism/Setup";
 import Link from "next/link";
-import { useFrame } from "~/components/providers/FrameProvider";
+import { SignInPrompt } from "~/components/molecule/SignInPrompt";
+import { useViewer } from "~/hooks/useViewer";
 import { useSetupFlow } from "~/hooks/useSetupFlow";
 import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 
 export default function ProfilePage() {
-  const { context, status } = useFrame();
-  const farcasterFid = context?.user?.fid;
+  const viewer = useViewer();
 
-  const { data: appUserArray, isLoading: userLoading, isError: userError, refetch: refetchAppUser } = useGetUser(farcasterFid);
+  const { data: appUserArray, isLoading: userLoading, isError: userError, refetch: refetchAppUser } = useGetUser(viewer.fid);
   const setupFlow = useSetupFlow(() => {
     refetchAppUser();
   });
 
-  if (status === "loading" || userLoading) {
+  if (viewer.status === "loading" || userLoading) {
     return <Loading />;
   }
 
@@ -27,16 +27,13 @@ export default function ProfilePage() {
     return <Setup onSetupComplete={setupFlow.complete} onSkip={setupFlow.skip} />;
   }
 
-  // If no Farcaster context, show sign-in prompt
-  if (!context?.user) {
+  if (viewer.status === "anonymous") {
     return (
       <div className="flex flex-col justify-center items-center w-full min-h-dvh bg-black text-white p-4 font-mono">
         <div className="text-center max-w-md">
           <h1 className="text-green-400 text-2xl mb-4">PROFILE ACCESS</h1>
           <p className="text-gray-300 mb-4">Sign in with Farcaster to view your profile and link your Flash Invaders account.</p>
-          <div className="text-gray-400 text-sm">
-            <p>Please sign in through your Farcaster client (like Warpcast)</p>
-          </div>
+          <SignInPrompt />
         </div>
       </div>
     );
@@ -72,5 +69,5 @@ export default function ProfilePage() {
     );
   }
 
-  return <PersonalProfile user={appUser} farcasterUserContext={context?.user} />;
+  return <PersonalProfile user={appUser} viewer={viewer} />;
 }

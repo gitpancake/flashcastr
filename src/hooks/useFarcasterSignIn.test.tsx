@@ -3,17 +3,16 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sdkSignIn = vi.fn();
-vi.mock("@farcaster/frame-sdk", () => {
-  class RejectedByUser extends Error {}
-  return { default: { actions: { signIn: (...a: unknown[]) => sdkSignIn(...a) } }, SignIn: { RejectedByUser } };
-});
+vi.mock("~/hooks/useFrameHost", () => ({
+  useFrameHost: () => ({ signIn: (...a: unknown[]) => sdkSignIn(...a) }),
+}));
 const nextAuthSignIn = vi.fn();
 vi.mock("next-auth/react", () => ({
   getCsrfToken: vi.fn(async () => "nonce"),
   signIn: (...a: unknown[]) => nextAuthSignIn(...a),
 }));
 
-import { SignIn } from "@farcaster/frame-sdk";
+import { SignInRejectedError } from "~/lib/frameHost";
 import { useFarcasterSignIn } from "./useFarcasterSignIn";
 
 describe("useFarcasterSignIn", () => {
@@ -46,7 +45,7 @@ describe("useFarcasterSignIn", () => {
   });
 
   it("stays silent when the user rejects the prompt", async () => {
-    sdkSignIn.mockRejectedValue(new SignIn.RejectedByUser());
+    sdkSignIn.mockRejectedValue(new SignInRejectedError());
     const { result } = renderHook(() => useFarcasterSignIn());
     await act(() => result.current.signIn());
     expect(result.current.errorMessage).toBeNull();

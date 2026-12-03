@@ -6,8 +6,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => "/global",
 }));
-vi.mock("~/components/providers/FrameProvider", () => ({
-  useFrame: () => ({ context: undefined, status: "absent" }),
+vi.mock("~/hooks/useViewer", () => ({
+  useViewer: () => ({ status: "anonymous", fid: undefined, username: undefined }),
 }));
 vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: () => ({ data: [], refetch: vi.fn(), isLoading: false, isError: false }),

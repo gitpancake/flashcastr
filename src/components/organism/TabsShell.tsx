@@ -7,7 +7,7 @@ import { Loading } from "~/components/atom/Loading";
 import { RetroNav } from "~/components/molecule/RetroNav";
 import { KeyboardHelp } from "~/components/molecule/KeyboardHelp";
 import SearchBar from "~/components/molecule/SearchBar";
-import { useFrame } from "~/components/providers/FrameProvider";
+import { useViewer } from "~/hooks/useViewer";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import { useSetupFlow } from "~/hooks/useSetupFlow";
 import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
@@ -15,10 +15,10 @@ import { TAB_DEFINITIONS } from "~/lib/tabs";
 import Setup from "./Setup";
 
 export default function TabsShell({ children }: { children: React.ReactNode }) {
-  const { context } = useFrame();
+  const viewer = useViewer();
   const router = useRouter();
-  const farcasterFid = context?.user?.fid;
-  const hasUserContext = !!(context?.user?.fid && context?.user?.username);
+  const farcasterFid = viewer.fid;
+  const hasUserContext = !!(viewer.fid && viewer.username);
 
   const { data: appUserArray, refetch: refetchAppUser, isLoading: isLoadingUser, isError: isUserError } = useGetUser(farcasterFid);
   const appUser = appUserArray && appUserArray.length > 0 ? appUserArray[0] : undefined;

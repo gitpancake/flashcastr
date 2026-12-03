@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({ value: { user: { name: "a" } } as unknown }));
 vi.mock("next-auth/react", () => ({ useSession: () => ({ data: session.value }) }));
-vi.mock("@farcaster/frame-sdk", () => ({ default: { actions: { openUrl: vi.fn() } } }));
+vi.mock("~/hooks/useFrameHost", () => ({ useFrameHost: () => ({ openUrl: vi.fn() }) }));
 vi.mock("qrcode.react", () => ({ QRCodeSVG: () => <svg data-testid="qr" /> }));
 vi.mock("react-hot-toast", () => ({ default: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("~/hooks/useFarcasterSignIn", () => ({

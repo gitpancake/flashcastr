@@ -3,13 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { Loading } from "~/components/atom/Loading";
-import { useFrame } from "~/components/providers/FrameProvider";
+import { useViewer } from "~/hooks/useViewer";
 
 export function RequireUser({ children }: { children: ReactNode }) {
-  const { context, status } = useFrame();
+  const viewer = useViewer();
   const router = useRouter();
-  const hasUserContext = !!(context?.user?.fid && context?.user?.username);
-  const isResolved = status !== "loading";
+  const hasUserContext = !!(viewer.fid && viewer.username);
+  const isResolved = viewer.status !== "loading";
 
   useEffect(() => {
     if (isResolved && !hasUserContext) router.replace("/");
