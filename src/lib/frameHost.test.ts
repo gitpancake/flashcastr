@@ -160,3 +160,24 @@ describe("browserFrameHost", () => {
     await expect(browserFrameHost.signIn("n")).rejects.toThrow();
   });
 });
+
+describe("composeCast result", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(window, "open").mockReturnValue(null);
+  });
+
+  it("reports true when the host composed a cast", async () => {
+    sdkActions.composeCast.mockResolvedValue({ cast: { hash: "0x1" } });
+    await expect(miniAppFrameHost.composeCast({ text: "hi" })).resolves.toBe(true);
+  });
+
+  it("reports false when the user cancelled the composer", async () => {
+    sdkActions.composeCast.mockResolvedValue({ cast: null });
+    await expect(miniAppFrameHost.composeCast({ text: "hi" })).resolves.toBe(false);
+  });
+
+  it("reports true after opening the browser composer", async () => {
+    await expect(browserFrameHost.composeCast({ text: "hi" })).resolves.toBe(true);
+  });
+});

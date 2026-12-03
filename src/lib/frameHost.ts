@@ -17,7 +17,7 @@ export interface FrameHost {
   openUrl(url: string): Promise<void>;
   viewCast(hash: string, authorUsername?: string | null): Promise<void>;
   haptic(kind: HapticKind): Promise<void>;
-  composeCast(draft: CastDraft): Promise<void>;
+  composeCast(draft: CastDraft): Promise<boolean>;
   signIn(nonce: string): Promise<SignInProof>;
   ready(): void;
 }
@@ -61,7 +61,8 @@ export const miniAppFrameHost: FrameHost = {
     }
   },
   async composeCast(draft) {
-    await sdk.actions.composeCast(draft as Parameters<typeof sdk.actions.composeCast>[0]);
+    const result = await sdk.actions.composeCast(draft as Parameters<typeof sdk.actions.composeCast>[0]);
+    return Boolean(result?.cast);
   },
   async signIn(nonce) {
     try {
@@ -91,6 +92,7 @@ export const browserFrameHost: FrameHost = {
     const params = new URLSearchParams({ text });
     embeds.forEach((embed) => params.append("embeds[]", embed));
     openInNewTab(`${COMPOSE_URL}?${params.toString()}`);
+    return true;
   },
   async signIn(nonce) {
     const approvalTab = window.open("about:blank", "_blank");
