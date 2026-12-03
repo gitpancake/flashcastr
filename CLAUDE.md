@@ -48,7 +48,7 @@ src/
 | `src/components/molecule/GlobalFlashes.tsx` | Global flash feed with infinite scroll + city filtering |
 | `src/components/molecule/Feed.tsx` | Personal flash feed (authed user) |
 | `src/components/molecule/Leaderboard.tsx` | Player leaderboard (sortable by flashes/cities) |
-| `src/components/molecule/Progress.tsx` | User progress by time range (7/14/30 days) |
+| `src/components/molecule/Progress.tsx` | User progress: 365-day heatmap (`HeatmapCalendar`, grid math in `src/lib/heatmap.ts`), day list by range (7/14/30), stepped count-up stats (`useCountUp`) |
 | `src/app/(tabs)/layout.tsx` + `src/components/organism/TabsShell.tsx` | Shared nav, banners, search, shortcuts; each tab is a route under `(tabs)` |
 | `src/lib/tabs.ts` | Single nav table (id, href, key, requiresUser); feeds tab bar, key bindings and palette hints |
 | `src/components/organism/CommandPalette.tsx` | Cmd/Ctrl+K palette: tabs, cities, players (`searchFlashesPlayers`), actions; scoring in `src/lib/fuzzy.ts` |
