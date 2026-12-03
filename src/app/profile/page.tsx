@@ -1,42 +1,30 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
 import { ErrorPanel } from "~/components/atom/ErrorPanel";
 import { Loading } from "~/components/atom/Loading";
 import PersonalProfile from "~/components/organism/PersonalProfile";
 import Setup from "~/components/organism/Setup";
+import Link from "next/link";
 import { useFrame } from "~/components/providers/FrameProvider";
-import { useSetupSkipped } from "~/hooks/useSetupSkipped";
+import { useSetupFlow } from "~/hooks/useSetupFlow";
 import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 
 export default function ProfilePage() {
   const { context, status } = useFrame();
-  const [showSetupFlow, setShowSetupFlow] = useState<boolean>(false);
-  const { skip: skipSetup, clearSkip: clearSetupSkip } = useSetupSkipped();
-
   const farcasterFid = context?.user?.fid;
 
   const { data: appUserArray, isLoading: userLoading, isError: userError, refetch: refetchAppUser } = useGetUser(farcasterFid);
+  const setupFlow = useSetupFlow(() => {
+    refetchAppUser();
+  });
 
   if (status === "loading" || userLoading) {
     return <Loading />;
   }
 
-  const handleSetupComplete = () => {
-    // eslint-disable-line @typescript-eslint/no-unused-vars
-    refetchAppUser();
-    setShowSetupFlow(false);
-  };
-
-  const handleSkipSetup = () => {
-    skipSetup();
-    setShowSetupFlow(false);
-  };
-
   // If showing setup flow, render Setup component
-  if (showSetupFlow) {
-    return <Setup onSetupComplete={handleSetupComplete} onSkip={handleSkipSetup} />;
+  if (setupFlow.isOpen) {
+    return <Setup onSetupComplete={setupFlow.complete} onSkip={setupFlow.skip} />;
   }
 
   // If no Farcaster context, show sign-in prompt
@@ -71,10 +59,7 @@ export default function ProfilePage() {
         <div className="text-center max-w-md">
           <h1 className="text-green-400 text-2xl mb-4">LINK FLASH INVADERS</h1>
           <p className="text-gray-300 mb-6">Connect your Flash Invaders account to see your full profile with stats and enable auto-casting.</p>
-          <button onClick={() => {
-              clearSetupSkip();
-              setShowSetupFlow(true);
-            }} className="min-h-[44px] bg-green-400 text-black px-6 py-3 font-bold hover:bg-green-300 transition-colors mb-4">
+          <button onClick={setupFlow.open} className="min-h-[44px] bg-green-400 text-black px-6 py-3 font-bold hover:bg-green-300 transition-colors mb-4">
             LINK ACCOUNT
           </button>
           <div className="text-gray-400 text-sm">
