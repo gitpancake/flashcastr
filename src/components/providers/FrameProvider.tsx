@@ -1,7 +1,6 @@
 "use client";
 
 import sdk, { type Context, type FrameNotificationDetails } from "@farcaster/frame-sdk";
-import { createStore } from "mipd";
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import { Loading } from "~/components/atom/Loading";
 
@@ -84,12 +83,7 @@ function useFrameBootstrap(): FrameContextType {
         setLastEvent("Primary button clicked");
       });
 
-      // Call ready action
       sdk.actions.ready({});
-
-      // Set up MIPD Store
-      const store = createStore();
-      store.subscribe(() => {});
     };
 
     if (sdk && !isSDKLoaded) {

@@ -20,12 +20,6 @@ vi.mock("@farcaster/frame-sdk", () => ({
   },
 }));
 
-vi.mock("mipd", () => ({
-  createStore: () => ({
-    subscribe: vi.fn(),
-  }),
-}));
-
 import { FrameProvider, useFrame } from "./FrameProvider";
 
 function Consumer({ testId }: { testId: string }) {
