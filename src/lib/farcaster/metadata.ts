@@ -66,7 +66,7 @@ export async function getFarcasterMetadata(): Promise<FrameMetadata> {
       type: "custody",
       key: custodyAddress,
     };
-    const encodedHeader = Buffer.from(JSON.stringify(header), "utf-8").toString("base64");
+    const encodedHeader = Buffer.from(JSON.stringify(header), "utf-8").toString("base64url");
 
     const payload = {
       domain,

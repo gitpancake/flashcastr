@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@farcaster/frame-node", () => ({
+vi.mock("@farcaster/miniapp-node", () => ({
   parseWebhookEvent: vi.fn(),
   verifyAppKeyWithNeynar: vi.fn(),
 }));

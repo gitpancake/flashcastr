@@ -1,9 +1,9 @@
-import { FrameNotificationDetails } from "@farcaster/frame-sdk";
+import { MiniAppNotificationDetails } from "@farcaster/miniapp-sdk";
 import { Redis } from "@upstash/redis";
 
 interface NotificationStore {
-  get(key: string): Promise<FrameNotificationDetails | null>;
-  set(key: string, notificationDetails: FrameNotificationDetails): Promise<void>;
+  get(key: string): Promise<MiniAppNotificationDetails | null>;
+  set(key: string, notificationDetails: MiniAppNotificationDetails): Promise<void>;
   delete(key: string): Promise<void>;
 }
 
@@ -14,11 +14,11 @@ class RedisNotificationStore implements NotificationStore {
     this.redis = new Redis({ url, token });
   }
 
-  async get(key: string): Promise<FrameNotificationDetails | null> {
-    return await this.redis.get<FrameNotificationDetails>(key);
+  async get(key: string): Promise<MiniAppNotificationDetails | null> {
+    return await this.redis.get<MiniAppNotificationDetails>(key);
   }
 
-  async set(key: string, notificationDetails: FrameNotificationDetails): Promise<void> {
+  async set(key: string, notificationDetails: MiniAppNotificationDetails): Promise<void> {
     await this.redis.set(key, notificationDetails);
   }
 
@@ -28,13 +28,13 @@ class RedisNotificationStore implements NotificationStore {
 }
 
 class InMemoryNotificationStore implements NotificationStore {
-  private readonly store = new Map<string, FrameNotificationDetails>();
+  private readonly store = new Map<string, MiniAppNotificationDetails>();
 
-  async get(key: string): Promise<FrameNotificationDetails | null> {
+  async get(key: string): Promise<MiniAppNotificationDetails | null> {
     return this.store.get(key) ?? null;
   }
 
-  async set(key: string, notificationDetails: FrameNotificationDetails): Promise<void> {
+  async set(key: string, notificationDetails: MiniAppNotificationDetails): Promise<void> {
     this.store.set(key, notificationDetails);
   }
 
@@ -57,11 +57,11 @@ function getUserNotificationDetailsKey(fid: number): string {
   return `${process.env.NEXT_PUBLIC_FRAME_NAME}:user:${fid}`;
 }
 
-export async function getUserNotificationDetails(fid: number): Promise<FrameNotificationDetails | null> {
+export async function getUserNotificationDetails(fid: number): Promise<MiniAppNotificationDetails | null> {
   return await notificationStore.get(getUserNotificationDetailsKey(fid));
 }
 
-export async function setUserNotificationDetails(fid: number, notificationDetails: FrameNotificationDetails): Promise<void> {
+export async function setUserNotificationDetails(fid: number, notificationDetails: MiniAppNotificationDetails): Promise<void> {
   await notificationStore.set(getUserNotificationDetailsKey(fid), notificationDetails);
 }
 

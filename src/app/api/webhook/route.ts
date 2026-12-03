@@ -1,4 +1,4 @@
-import { ParseWebhookEvent, parseWebhookEvent, verifyAppKeyWithNeynar } from "@farcaster/frame-node";
+import { ParseWebhookEvent, parseWebhookEvent, verifyAppKeyWithNeynar } from "@farcaster/miniapp-node";
 import { NextRequest } from "next/server";
 import { deleteUserNotificationDetails, setUserNotificationDetails } from "~/lib/kv";
 import { sendFrameNotification } from "~/lib/notifs";
