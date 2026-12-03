@@ -13,7 +13,7 @@ Flashcastr is the frontend web app for the Flash Invaders broadcasting system. U
 - **Farcaster Frames**: @farcaster/frame-node, frame-sdk, frame-wagmi-connector
 - **Caching**: @upstash/redis (optional)
 - **Dates**: date-fns
-- **Deployment**: Vercel (`vercel.json` runs `next build`)
+- **Deployment**: Vercel (`vercel.json` runs `next build`). Only `main` deploys (`git.deploymentEnabled`: `main` true, `**` false). PRs get no Vercel preview or check, so a missing Vercel check is not a build failure. Build verdict = the production deploy after merge, plus a local `next build` in the cockpit when wanted. Lanes do not run `next build`. Don't use an Ignored Build Step: cancelled builds still count toward the Hobby 100/day limit.
 
 ## Project Structure
 
