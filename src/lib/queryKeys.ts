@@ -4,11 +4,12 @@ export const queryKeys = {
   userFlashesFeed: (fid?: number, search?: string) => ["flashes", "feed", fid, search],
   flashStats: (fid?: number) => ["flashStats", fid],
   leaderboard: (limit?: number) => ["leaderboard", limit],
-  progress: (fid?: number, days?: number, order?: "ASC" | "DESC") => [
+  progress: (fid?: number, days?: number, order?: "ASC" | "DESC", timezone?: string) => [
     "progress",
     fid,
     days,
     order,
+    timezone,
   ],
   globalFlashes: (city?: string) => ["global-flashes", city],
 };

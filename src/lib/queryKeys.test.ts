@@ -38,7 +38,17 @@ describe("queryKeys.leaderboard", () => {
 
 describe("queryKeys.progress", () => {
   it("returns the progress key for fid, days, and order", () => {
-    expect(queryKeys.progress(123, 7, "ASC")).toEqual(["progress", 123, 7, "ASC"]);
+    expect(queryKeys.progress(123, 7, "ASC")).toEqual(["progress", 123, 7, "ASC", undefined]);
+  });
+
+  it("includes the timezone so a zone change refetches", () => {
+    expect(queryKeys.progress(123, 7, "DESC", "Asia/Tokyo")).toEqual([
+      "progress",
+      123,
+      7,
+      "DESC",
+      "Asia/Tokyo",
+    ]);
   });
 });
 
