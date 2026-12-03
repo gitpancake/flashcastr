@@ -18,5 +18,6 @@ describe("StepIndicator", () => {
     const bar = screen.getByRole("progressbar");
     expect(bar.getAttribute("aria-valuenow")).toBe("3");
     expect(bar.getAttribute("aria-valuemax")).toBe("4");
+    expect(bar.getAttribute("aria-valuetext")).toBe("Step 3 of 4: APPROVE");
   });
 });

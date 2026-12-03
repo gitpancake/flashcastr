@@ -34,14 +34,14 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
   const [linkedUser, setLinkedUser] = useState<User | null>(null);
   const hasFinishedRef = useRef(false);
 
-  const finish = useCallback(
-    (user: User) => {
-      if (hasFinishedRef.current) return;
-      hasFinishedRef.current = true;
-      onSetupComplete(user);
-    },
-    [onSetupComplete],
-  );
+  const onSetupCompleteRef = useRef(onSetupComplete);
+  onSetupCompleteRef.current = onSetupComplete;
+
+  const finish = useCallback((user: User) => {
+    if (hasFinishedRef.current) return;
+    hasFinishedRef.current = true;
+    onSetupCompleteRef.current(user);
+  }, []);
 
   useEffect(() => {
     if (!linkedUser) return;
@@ -131,7 +131,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
         <StepIndicator current={stage} labels={STEP_LABELS} />
 
         {/* Show Farcaster Sign-in first if not authenticated */}
-        {!session ? (
+        {!session && !linkedUser ? (
           <div className="text-center">
             <div className="bg-gray-900 border border-gray-600 p-3 mb-4 text-xs text-gray-300 leading-relaxed">
               <p>Sign in with Farcaster to connect your Flash Invaders account.</p>

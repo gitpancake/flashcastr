@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSetupSkipped } from "./useSetupSkipped";
 
 describe("useSetupSkipped", () => {
@@ -27,5 +27,24 @@ describe("useSetupSkipped", () => {
 
     expect(result.current.isSkipped).toBe(false);
     expect(renderHook(() => useSetupSkipped()).result.current.isSkipped).toBe(false);
+  });
+
+  describe("when storage throws", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it("still skips in memory and does not crash", () => {
+      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+        throw new Error("blocked");
+      });
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("blocked");
+      });
+      const { result } = renderHook(() => useSetupSkipped());
+      expect(result.current.isSkipped).toBe(false);
+
+      act(() => result.current.skip());
+
+      expect(result.current.isSkipped).toBe(true);
+    });
   });
 });

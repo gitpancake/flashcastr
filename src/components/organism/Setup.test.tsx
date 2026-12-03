@@ -170,4 +170,49 @@ describe("Setup", () => {
 
     expect(onSetupComplete).toHaveBeenCalledTimes(1);
   });
+
+  it("calls onSetupComplete once when Continue is clicked and the timer then fires", () => {
+    vi.useFakeTimers();
+    const onSetupComplete = vi.fn();
+    renderSetup({ onSetupComplete });
+
+    act(() => flow.onComplete?.({ fid: 1 }));
+    fireEvent.click(screen.getByRole("button", { name: /CONTINUE/ }));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+
+    expect(onSetupComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the success state if the session drops while it shows", () => {
+    const onSetupComplete = vi.fn();
+    const ui = () => <Setup onSetupComplete={onSetupComplete} onSkip={vi.fn()} />;
+    const { rerender } = render(ui());
+    act(() => flow.onComplete?.({ fid: 1 }));
+
+    session.value = null;
+    rerender(ui());
+
+    expect(screen.getByText(/ACCOUNT LINKED/)).toBeTruthy();
+  });
+
+  it("ignores Escape on the success state", () => {
+    const onSkip = vi.fn();
+    renderSetup({ onSkip });
+    act(() => flow.onComplete?.({ fid: 1 }));
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(onSkip).not.toHaveBeenCalled();
+  });
+
+  it("resets the flow on Escape while approving", () => {
+    flow.state = { phase: "pending", username: "alice", signerUuid: "u", approvalUrl: "https://a.test" };
+    renderSetup();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(flow.reset).toHaveBeenCalled();
+  });
 });

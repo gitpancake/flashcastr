@@ -134,9 +134,10 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
   });
 
   const handleSetupComplete = useCallback((_user: User) => {
+    clearSetupSkip();
     refetchAppUser();
     setShowSetupFlow(false);
-  }, [refetchAppUser]);
+  }, [refetchAppUser, clearSetupSkip]);
 
   const handleSkipSetup = useCallback(() => {
     skipSetup();

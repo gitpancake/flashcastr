@@ -13,6 +13,7 @@ export const StepIndicator = ({ current, labels }: StepIndicatorProps) => {
         aria-valuemin={1}
         aria-valuenow={current}
         aria-valuemax={total}
+        aria-valuetext={`Step ${current} of ${total}: ${labels[current - 1]}`}
         aria-label="Setup progress"
         className="flex gap-1 mb-2"
       >
