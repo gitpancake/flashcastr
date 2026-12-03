@@ -8,14 +8,14 @@ import { useFrame } from "~/components/providers/FrameProvider";
 import { useGetUser } from "~/hooks/api.flashcastrs.app/useGetUser";
 
 export default function ProfilePage() {
-  const { context } = useFrame();
+  const { context, status } = useFrame();
   const [showSetupFlow, setShowSetupFlow] = useState<boolean>(false);
 
   const farcasterFid = context?.user?.fid;
 
   const { data: appUserArray, isLoading: userLoading, refetch: refetchAppUser } = useGetUser(farcasterFid);
 
-  if (userLoading) {
+  if (status === "loading" || userLoading) {
     return <Loading />;
   }
 

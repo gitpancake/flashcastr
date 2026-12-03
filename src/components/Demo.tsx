@@ -16,7 +16,7 @@ import { Label } from "~/components/ui/label";
 import { truncateAddress } from "~/lib/truncateAddress";
 
 export default function Demo({ title }: { title?: string } = { title: "Frames v2 Demo" }) {
-  const { isSDKLoaded, context, added, notificationDetails, lastEvent, addFrame, addFrameResult } = useFrame();
+  const { status, context, added, notificationDetails, lastEvent, addFrame, addFrameResult } = useFrame();
   const [isContextOpen, setIsContextOpen] = useState(false);
   const [txHash, setTxHash] = useState<string | null>(null);
 
@@ -136,7 +136,7 @@ export default function Demo({ title }: { title?: string } = { title: "Frames v2
     setIsContextOpen((prev) => !prev);
   }, []);
 
-  if (!isSDKLoaded) {
+  if (status === "loading") {
     return <div>Loading...</div>;
   }
 
