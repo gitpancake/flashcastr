@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { AvatarImage } from "~/components/atom/AvatarImage";
-import SearchBar from "./SearchBar";
 
 interface SearchUser {
   fid: number;
@@ -172,10 +171,16 @@ export function AdminPanel() {
         
         <div className="flex gap-2 mb-4">
           <div className="flex-1">
-            <SearchBar
+            <input
+              type="text"
+              aria-label="Search users"
+              placeholder="SEARCH USERNAME..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              onSubmit={searchUsers}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") searchUsers(searchQuery);
+              }}
+              className="w-full bg-surface border border-foreground text-foreground px-3 py-2 text-base tracking-wide outline-none placeholder-muted focus:bg-background transition-colors duration-base"
             />
           </div>
           <button

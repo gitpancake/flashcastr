@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { Suspense, useCallback, useState } from "react";
+import React, { Suspense, useCallback, useRef, useState } from "react";
 import { Loading } from "~/components/atom/Loading";
 import { RetroNav } from "~/components/molecule/RetroNav";
-import { KeyboardHelp } from "~/components/molecule/KeyboardHelp";
-import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
-import SearchBar from "~/components/molecule/SearchBar";
+import { CommandPalette } from "./CommandPalette";
 import { useViewer } from "~/hooks/useViewer";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import { useSetupFlow } from "~/hooks/useSetupFlow";
@@ -28,15 +26,12 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
     refetchAppUser();
   }, [refetchAppUser]);
   const setupFlow = useSetupFlow(refetchUser);
-  const [showSearch, setShowSearch] = useState<boolean>(false);
-  const [showHelp, setShowHelp] = useState<boolean>(false);
-  const [searchTerm, setSearchTerm] = useState<string>("");
-
-  const handleSearchSubmit = useCallback((username: string) => {
-    setShowSearch(false);
-    setSearchTerm("");
-    router.push(`/?search=${encodeURIComponent(username)}`);
-  }, [router]);
+  const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
+  const paletteTriggerRef = useRef<HTMLElement | null>(null);
+  const openPalette = useCallback((trigger?: HTMLElement) => {
+    paletteTriggerRef.current = trigger ?? (document.activeElement as HTMLElement | null);
+    setIsPaletteOpen(true);
+  }, []);
 
   const tabKeys = Object.fromEntries(
     TAB_DEFINITIONS.map((tab) => [
@@ -47,8 +42,8 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
 
   useKeyboardShortcuts({
     keys: setupFlow.isOpen ? undefined : tabKeys,
-    onSearch: setupFlow.isOpen ? undefined : () => setShowSearch(true),
-    onHelp: setupFlow.isOpen ? undefined : () => setShowHelp(true),
+    onSearch: setupFlow.isOpen ? undefined : () => openPalette(),
+    onHelp: setupFlow.isOpen ? undefined : () => openPalette(),
   });
 
   if (setupFlow.isOpen) {
@@ -57,7 +52,7 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex flex-col w-full min-h-dvh bg-background pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0">
-      <RetroNav hasUserContext={hasUserContext} currentUserFid={farcasterFid} onSearch={() => setShowSearch(true)} />
+      <RetroNav hasUserContext={hasUserContext} currentUserFid={farcasterFid} onSearch={openPalette} />
 
       {farcasterFid && isUserError && (
         <div className="bg-surface border-b border-danger p-3 text-center text-danger text-sm ">
@@ -93,21 +88,14 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
         <Suspense fallback={<Loading />}>{children}</Suspense>
       </div>
 
-      <Dialog open={showSearch} onOpenChange={setShowSearch}>
-        <DialogContent placement="top" aria-describedby={undefined} className="bg-transparent border-0 p-0 overflow-visible">
-          <DialogTitle className="sr-only">Search players</DialogTitle>
-          <SearchBar
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onSubmit={handleSearchSubmit}
-            autoFocus={true}
-          />
-          <div className="mt-2 text-center text-xs text-muted">
-            TYPE TO SEARCH • ENTER TO GO<span className="[@media(hover:none)]:hidden"> • ESC TO CLOSE</span>
-          </div>
-        </DialogContent>
-      </Dialog>
-      {showHelp && <KeyboardHelp hasUserContext={hasUserContext} onClose={() => setShowHelp(false)} />}
+      <CommandPalette
+        open={isPaletteOpen}
+        onOpenChange={setIsPaletteOpen}
+        returnFocusRef={paletteTriggerRef}
+        hasUserContext={hasUserContext}
+        hasAppUser={!!appUser}
+        onLinkAccount={setupFlow.open}
+      />
     </div>
   );
 }

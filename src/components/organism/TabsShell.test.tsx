@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
@@ -13,6 +13,10 @@ vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: () => ({ data: [], refetch: vi.fn(), isLoading: false, isError: false }),
 }));
 vi.mock("~/hooks/useKeyboardShortcuts", () => ({ useKeyboardShortcuts: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useGetGlobalCities", () => ({ useGetGlobalCities: () => ({ data: [] }) }));
+vi.mock("~/lib/api.flashcastr.app/flashes", () => ({ flashesApi: { searchPlayers: vi.fn().mockResolvedValue([]) } }));
+
+import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 
 import TabsShell from "./TabsShell";
 
@@ -35,5 +39,30 @@ describe("TabsShell", () => {
   it("renders the active tab's content", () => {
     render(<TabsShell>TAB_BODY</TabsShell>);
     expect(screen.getByText("TAB_BODY")).not.toBeNull();
+  });
+
+  it("opens the command palette from the search shortcut and from the nav search button", () => {
+    render(<TabsShell>BODY</TabsShell>);
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    const { onSearch } = vi.mocked(useKeyboardShortcuts).mock.calls.at(-1)![0]!;
+    act(() => onSearch?.());
+    expect(screen.getByRole("dialog")).not.toBeNull();
+
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Search", hidden: true })[0]);
+    expect(screen.getByRole("dialog")).not.toBeNull();
+  });
+
+  it("returns focus to the search button that opened the palette", async () => {
+    render(<TabsShell>BODY</TabsShell>);
+    const button = screen.getAllByRole("button", { name: "Search", hidden: true })[0];
+
+    fireEvent.click(button);
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
+
+    await waitFor(() => expect(document.activeElement).toBe(button));
   });
 });
