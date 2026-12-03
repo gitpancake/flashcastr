@@ -1,5 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "~/auth";
+import { FEATURES } from "~/lib/constants";
+
+class InvalidJsonBodyError extends Error {}
+
+export async function readJsonBody(request: Request): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    throw new InvalidJsonBodyError("Invalid JSON body");
+  }
+}
+
+export function invalidJsonResponse(): NextResponse {
+  return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+}
 
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
@@ -25,7 +40,7 @@ export async function getSessionFid(): Promise<number | null> {
 
 export function withApiGuard(
   handler: (request: NextRequest, ctx: { fid: number }) => Promise<NextResponse>,
-  options?: { unauthorized?: () => NextResponse }
+  options?: { unauthorized?: () => NextResponse; admin?: boolean }
 ) {
   return async (request: NextRequest): Promise<NextResponse> => {
     if (!isSameOrigin(request)) {
@@ -46,6 +61,16 @@ export function withApiGuard(
         : NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    return handler(request, { fid });
+    if (options?.admin && fid !== FEATURES.ADMIN_FID) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    }
+
+    try {
+      return await handler(request, { fid });
+    } catch (error) {
+      if (error instanceof InvalidJsonBodyError) return invalidJsonResponse();
+      console.error("Error handling request:", error);
+      return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    }
   };
 }

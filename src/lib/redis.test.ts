@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockClient = vi.hoisted(() => ({
+  isOpen: true,
   get: vi.fn(),
   set: vi.fn(),
   sMembers: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock("redis", () => ({
 process.env.REDIS_URL = "redis://localhost:6379";
 
 import {
+  getRedisClient,
   addExperimentalUserRedis,
   getExperimentalUsersRedis,
   removeExperimentalUserRedis,
@@ -26,6 +28,32 @@ import {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockClient.connect.mockResolvedValue(undefined);
+  mockClient.isOpen = true;
+});
+
+describe("getRedisClient", () => {
+  it("retries connecting on the next call after a failed connect", async () => {
+    mockClient.connect.mockRejectedValueOnce(new Error("refused"));
+    await expect(getRedisClient()).rejects.toThrow("refused");
+    await expect(getRedisClient()).resolves.toBe(mockClient);
+    expect(mockClient.connect).toHaveBeenCalledTimes(2);
+  });
+
+  it("reuses the connected client", async () => {
+    await getRedisClient();
+    mockClient.connect.mockClear();
+    await getRedisClient();
+    expect(mockClient.connect).not.toHaveBeenCalled();
+  });
+
+  it("reconnects when the cached client has closed", async () => {
+    await getRedisClient();
+    mockClient.connect.mockClear();
+    mockClient.isOpen = false;
+    await getRedisClient();
+    expect(mockClient.connect).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("experimental users (Set-backed)", () => {
@@ -43,10 +71,9 @@ describe("experimental users (Set-backed)", () => {
       expect(result).toEqual([1, 3]);
     });
 
-    it("returns an empty array on error", async () => {
+    it("propagates errors", async () => {
       mockClient.sMembers.mockRejectedValue(new Error("boom"));
-      const result = await getExperimentalUsersRedis();
-      expect(result).toEqual([]);
+      await expect(getExperimentalUsersRedis()).rejects.toThrow("boom");
     });
   });
 
@@ -63,9 +90,9 @@ describe("experimental users (Set-backed)", () => {
       expect(await addExperimentalUserRedis(42)).toBe(false);
     });
 
-    it("returns false on error", async () => {
+    it("propagates errors", async () => {
       mockClient.sAdd.mockRejectedValue(new Error("boom"));
-      expect(await addExperimentalUserRedis(42)).toBe(false);
+      await expect(addExperimentalUserRedis(42)).rejects.toThrow("boom");
     });
   });
 
@@ -82,9 +109,9 @@ describe("experimental users (Set-backed)", () => {
       expect(await removeExperimentalUserRedis(42)).toBe(false);
     });
 
-    it("returns false on error", async () => {
+    it("propagates errors", async () => {
       mockClient.sRem.mockRejectedValue(new Error("boom"));
-      expect(await removeExperimentalUserRedis(42)).toBe(false);
+      await expect(removeExperimentalUserRedis(42)).rejects.toThrow("boom");
     });
   });
 });

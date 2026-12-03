@@ -1,63 +1,60 @@
 import { createClient } from 'redis';
 
-let client: ReturnType<typeof createClient> | null = null;
+type RedisClient = ReturnType<typeof createClient>;
 
-export async function getRedisClient() {
-  if (!client) {
-    if (!process.env.REDIS_URL) {
-      console.error('[DEBUG] REDIS_URL environment variable is not set');
-      throw new Error('REDIS_URL environment variable is not set');
-    }
+const CONNECT_TIMEOUT_MS = 3000;
 
-    client = createClient({
-      url: process.env.REDIS_URL,
-    });
+let client: RedisClient | null = null;
+let pendingConnect: Promise<RedisClient> | null = null;
 
-    client.on('error', (err) => {
-      console.error('Redis Client Error:', err);
-    });
-
-    await client.connect();
+async function connectNewClient(): Promise<RedisClient> {
+  if (!process.env.REDIS_URL) {
+    throw new Error('REDIS_URL environment variable is not set');
   }
 
+  const newClient = createClient({
+    url: process.env.REDIS_URL,
+    socket: {
+      connectTimeout: CONNECT_TIMEOUT_MS,
+      reconnectStrategy: false,
+    },
+  });
+
+  newClient.on('error', (err) => {
+    console.error('Redis Client Error:', err);
+  });
+
+  await newClient.connect();
+  return newClient;
+}
+
+export async function getRedisClient(): Promise<RedisClient> {
+  if (client && client.isOpen !== false) return client;
+  client = null;
+
+  pendingConnect ??= connectNewClient().finally(() => {
+    pendingConnect = null;
+  });
+  client = await pendingConnect;
   return client;
 }
 
 const EXPERIMENTAL_USERS_KEY = 'experimental_users';
 
-async function withExperimentalUserFallback<T>(
-  action: () => Promise<T>,
-  fallback: T,
-  errorLabel: string
-): Promise<T> {
-  try {
-    return await action();
-  } catch (error) {
-    console.error(errorLabel, error);
-    return fallback;
-  }
-}
-
 export async function getExperimentalUsersRedis(): Promise<number[]> {
-  return withExperimentalUserFallback(async () => {
-    const redis = await getRedisClient();
-    const users = await redis.sMembers(EXPERIMENTAL_USERS_KEY);
-    return Array.isArray(users) ? users.map(fid => parseInt(fid as string, 10)).filter(fid => !isNaN(fid)) : [];
-  }, [], 'Error getting experimental users:');
+  const redis = await getRedisClient();
+  const users = await redis.sMembers(EXPERIMENTAL_USERS_KEY);
+  return Array.isArray(users) ? users.map(fid => parseInt(fid as string, 10)).filter(fid => !isNaN(fid)) : [];
 }
 
 export async function addExperimentalUserRedis(fid: number): Promise<boolean> {
-  return withExperimentalUserFallback(async () => {
-    const redis = await getRedisClient();
-    const result = await redis.sAdd(EXPERIMENTAL_USERS_KEY, fid.toString());
-    return result === 1;
-  }, false, 'Error adding experimental user:');
+  const redis = await getRedisClient();
+  const result = await redis.sAdd(EXPERIMENTAL_USERS_KEY, fid.toString());
+  return result === 1;
 }
 
 export async function removeExperimentalUserRedis(fid: number): Promise<boolean> {
-  return withExperimentalUserFallback(async () => {
-    const redis = await getRedisClient();
-    const result = await redis.sRem(EXPERIMENTAL_USERS_KEY, fid.toString());
-    return result === 1;
-  }, false, 'Error removing experimental user:');
+  const redis = await getRedisClient();
+  const result = await redis.sRem(EXPERIMENTAL_USERS_KEY, fid.toString());
+  return result === 1;
 }

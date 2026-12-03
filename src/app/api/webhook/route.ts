@@ -11,7 +11,12 @@ export async function POST(request: NextRequest) {
     return Response.json({ success: true });
   }
 
-  const requestJson = await request.json();
+  let requestJson;
+  try {
+    requestJson = await request.json();
+  } catch {
+    return Response.json({ success: false, error: "Invalid JSON body" }, { status: 400 });
+  }
 
   let data;
   try {
