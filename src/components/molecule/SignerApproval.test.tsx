@@ -4,7 +4,7 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const openUrl = vi.fn();
-vi.mock("@farcaster/frame-sdk", () => ({ default: { actions: { openUrl: (url: string) => openUrl(url) } } }));
+vi.mock("~/hooks/useFrameHost", () => ({ useFrameHost: () => ({ openUrl: (url: string) => openUrl(url) }) }));
 vi.mock("qrcode.react", () => ({
   QRCodeSVG: ({ value, size }: { value: string; size: number }) => (
     <svg data-testid="qr" data-value={value} data-size={size} />

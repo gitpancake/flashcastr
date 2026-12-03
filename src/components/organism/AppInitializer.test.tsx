@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("~/components/providers/FrameProvider", () => ({
-  useFrame: vi.fn(),
+vi.mock("~/hooks/useViewer", () => ({
+  useViewer: vi.fn(),
 }));
 vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: vi.fn(),
@@ -55,24 +55,22 @@ vi.mock("~/components/molecule/Achievements", () => ({
 }));
 
 import AppInitializer from "./AppInitializer";
-import { useFrame } from "~/components/providers/FrameProvider";
+import { useViewer } from "~/hooks/useViewer";
 import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 import { useGetLeaderboard } from "~/hooks/api.flashcastr.app/useGetLeaderboard";
 import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
 
-const mockedUseFrame = vi.mocked(useFrame);
+const mockedUseViewer = vi.mocked(useViewer);
 const mockedUseGetUser = vi.mocked(useGetUser);
 const mockedUseGetLeaderboard = vi.mocked(useGetLeaderboard);
 const mockedUseGetFlashStats = vi.mocked(useGetFlashStats);
 
 function mockUnauthenticated() {
-  mockedUseFrame.mockReturnValue({ context: undefined } as ReturnType<typeof useFrame>);
+  mockedUseViewer.mockReturnValue({ status: "anonymous", fid: undefined, username: undefined } as ReturnType<typeof useViewer>);
 }
 
 function mockAuthenticated() {
-  mockedUseFrame.mockReturnValue({
-    context: { user: { fid: 123, username: "alice" } },
-  } as ReturnType<typeof useFrame>);
+  mockedUseViewer.mockReturnValue({ status: "ready", fid: 123, username: "alice" } as ReturnType<typeof useViewer>);
 }
 
 describe("AppInitializer tab dispatch", () => {

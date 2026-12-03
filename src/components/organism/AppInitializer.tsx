@@ -11,7 +11,7 @@ import { Achievements } from "~/components/molecule/Achievements";
 import { Progress } from "~/components/molecule/Progress";
 import { KeyboardHelp } from "~/components/molecule/KeyboardHelp";
 import SearchBar from "~/components/molecule/SearchBar";
-import { useFrame } from "~/components/providers/FrameProvider";
+import { useViewer } from "~/hooks/useViewer";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 import { useGetLeaderboard } from "~/hooks/api.flashcastr.app/useGetLeaderboard";
@@ -29,10 +29,10 @@ interface AppInitializerProps {
 }
 
 export default function AppInitializer({ initialFlashes }: AppInitializerProps) {
-  const { context } = useFrame();
+  const viewer = useViewer();
   const router = useRouter();
-  const farcasterFid = context?.user?.fid;
-  const hasUserContext = !!(context?.user?.fid && context?.user?.username);
+  const farcasterFid = viewer.fid;
+  const hasUserContext = !!(viewer.fid && viewer.username);
 
   const { data: appUserArray, refetch: refetchAppUser, isLoading: isLoadingUser, isError: isUserError } = useGetUser(farcasterFid);
   const appUser = appUserArray && appUserArray.length > 0 ? appUserArray[0] : undefined;
@@ -59,12 +59,12 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
   // Get real user stats for the current user with safe defaults
   const userProgress: UserProgress = useMemo(() => ({
     fid: farcasterFid || 0,
-    username: context?.user?.username || 'anonymous',
+    username: viewer.username || 'anonymous',
     totalFlashes: flashStats?.flashCount || 0,
     citiesVisited: Array.isArray(flashStats?.cities) ? flashStats.cities : [],
     badges: [],
     achievements: [],
-  }), [farcasterFid, context?.user?.username, flashStats?.flashCount, flashStats?.cities]);
+  }), [farcasterFid, viewer.username, flashStats?.flashCount, flashStats?.cities]);
 
   const handleSearchSubmit = useCallback((username: string) => {
     setShowSearch(false);

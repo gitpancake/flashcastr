@@ -3,19 +3,16 @@
 import { Loading } from "~/components/atom/Loading";
 import { SessionGate } from "~/components/molecule/SessionGate";
 import { AdminPanel } from "~/components/molecule/AdminPanel";
-import { useFrame } from "~/components/providers/FrameProvider";
-import { FEATURES } from "~/lib/constants";
+import { useViewer } from "~/hooks/useViewer";
 
 export default function AdminPage() {
-  const { context, status } = useFrame();
-  const farcasterFid = context?.user?.fid;
+  const viewer = useViewer();
 
-  if (status === "loading") {
+  if (viewer.status === "loading") {
     return <Loading />;
   }
 
-  // Check if user is admin
-  if (!farcasterFid || farcasterFid !== FEATURES.ADMIN_FID) {
+  if (!viewer.isAdmin || viewer.fid === undefined) {
     return (
       <div className="flex flex-col justify-center items-center w-full min-h-dvh bg-black text-white p-4 font-mono">
         <div className="text-center max-w-md">
@@ -30,8 +27,8 @@ export default function AdminPage() {
   }
 
   return (
-    <SessionGate expectedFid={farcasterFid} fullScreen>
-      <AdminPanel adminFid={farcasterFid} />
+    <SessionGate expectedFid={viewer.fid} fullScreen>
+      <AdminPanel />
     </SessionGate>
   );
 }

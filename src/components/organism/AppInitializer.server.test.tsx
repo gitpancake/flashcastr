@@ -1,8 +1,8 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("~/components/providers/FrameProvider", () => ({
-  useFrame: () => ({ context: undefined }),
+vi.mock("~/hooks/useViewer", () => ({
+  useViewer: () => ({ status: "anonymous", fid: undefined, username: undefined }),
 }));
 vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: () => ({ data: [], refetch: vi.fn(), isLoading: false }),

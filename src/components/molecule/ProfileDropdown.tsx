@@ -2,15 +2,18 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { useFrame } from "../providers/FrameProvider";
-import { FEATURES } from "~/lib/constants";
+import { useRouter } from "next/navigation";
+import { useViewer } from "~/hooks/useViewer";
+import { useFarcasterSignIn } from "~/hooks/useFarcasterSignIn";
 
 interface ProfileDropdownProps {
   className?: string;
 }
 
 export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
-  const { context } = useFrame();
+  const viewer = useViewer();
+  const router = useRouter();
+  const { signIn, isSigningIn } = useFarcasterSignIn();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -25,18 +28,29 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  if (!context) return null;
+  if (viewer.status === "loading") return null;
+
+  if (viewer.status === "anonymous") {
+    return (
+      <button
+        type="button"
+        onClick={signIn}
+        disabled={isSigningIn}
+        className={`min-h-[44px] px-3 text-xs font-mono text-green-400 border border-green-400 hover:bg-green-400 hover:text-black transition-colors disabled:opacity-50 ${className}`}
+      >
+        {isSigningIn ? "SIGNING IN..." : "SIGN IN"}
+      </button>
+    );
+  }
 
   const handleNavigation = (path: string) => {
     setIsOpen(false);
-    window.location.href = path;
+    router.push(path);
   };
-
-  const isAdmin = context.user.fid === FEATURES.ADMIN_FID;
 
   const menuItems = [
     { id: 'profile', label: 'PROFILE', key: 'P', path: '/profile' },
-    ...(isAdmin ? [{ id: 'admin', label: 'ADMIN', key: 'A', path: '/admin' }] : []),
+    ...(viewer.isAdmin ? [{ id: 'admin', label: 'ADMIN', key: 'A', path: '/admin' }] : []),
   ];
 
   return (
@@ -49,7 +63,7 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
         className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:opacity-80 transition-opacity"
       >
         <Image 
-          src={context.user.pfpUrl ?? `/splash.png`} 
+          src={viewer.avatarUrl ?? `/splash.png`} 
           width={32} 
           height={32} 
           alt="" 

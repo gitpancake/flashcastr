@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("~/components/providers/FrameProvider", () => ({ useFrame: vi.fn() }));
+vi.mock("~/hooks/useViewer", () => ({ useViewer: vi.fn() }));
+vi.mock("~/components/molecule/SignInPrompt", () => ({ SignInPrompt: () => <button>sign-in-prompt</button> }));
 vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: vi.fn(),
 }));
@@ -10,11 +11,11 @@ vi.mock("~/components/organism/PersonalProfile", () => ({ default: () => <div>pe
 vi.mock("~/components/organism/Setup", () => ({ default: () => <div>setup</div> }));
 vi.mock("~/components/atom/Loading", () => ({ Loading: () => <div>loading</div> }));
 
-import { useFrame } from "~/components/providers/FrameProvider";
+import { useViewer } from "~/hooks/useViewer";
 import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 import ProfilePage from "./page";
 
-const mockedUseFrame = vi.mocked(useFrame);
+const mockedUseViewer = vi.mocked(useViewer);
 const mockedUseGetUser = vi.mocked(useGetUser);
 
 function mockUser(result: object) {
@@ -26,22 +27,23 @@ describe("ProfilePage", () => {
   afterEach(cleanup);
 
   it("shows the loader, not the sign-in prompt, while the frame context is loading", () => {
-    mockedUseFrame.mockReturnValue({ status: "loading", context: undefined } as ReturnType<typeof useFrame>);
+    mockedUseViewer.mockReturnValue({ status: "loading", fid: undefined } as ReturnType<typeof useViewer>);
     render(<ProfilePage />);
     expect(screen.getByText("loading")).toBeTruthy();
     expect(screen.queryByText("PROFILE ACCESS")).toBeNull();
   });
 
-  it("shows the sign-in prompt when there is no frame context", () => {
-    mockedUseFrame.mockReturnValue({ status: "absent", context: undefined } as ReturnType<typeof useFrame>);
+  it("shows a sign-in button when the viewer is anonymous", () => {
+    mockedUseViewer.mockReturnValue({ status: "anonymous", fid: undefined } as ReturnType<typeof useViewer>);
     render(<ProfilePage />);
     expect(screen.getByText("PROFILE ACCESS")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "sign-in-prompt" })).toBeTruthy();
   });
 
   it("shows an error with retry, not the link prompt, when the user lookup fails", () => {
     const refetch = vi.fn();
     mockUser({ isError: true, refetch });
-    mockedUseFrame.mockReturnValue({ status: "ready", context: { user: { fid: 1, username: "a" } } } as ReturnType<typeof useFrame>);
+    mockedUseViewer.mockReturnValue({ status: "ready", fid: 1, username: "a" } as ReturnType<typeof useViewer>);
     render(<ProfilePage />);
 
     expect(screen.queryByText("LINK FLASH INVADERS")).toBeNull();
@@ -51,7 +53,7 @@ describe("ProfilePage", () => {
 
   it("shows the link prompt when the lookup succeeds with no linked user", () => {
     mockUser({ data: [] });
-    mockedUseFrame.mockReturnValue({ status: "ready", context: { user: { fid: 1, username: "a" } } } as ReturnType<typeof useFrame>);
+    mockedUseViewer.mockReturnValue({ status: "ready", fid: 1, username: "a" } as ReturnType<typeof useViewer>);
     render(<ProfilePage />);
 
     expect(screen.getByText("LINK FLASH INVADERS")).toBeTruthy();

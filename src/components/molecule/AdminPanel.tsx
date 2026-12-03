@@ -20,11 +20,7 @@ interface SearchResponse {
   error?: string;
 }
 
-interface AdminPanelProps {
-  adminFid: number;
-}
-
-export function AdminPanel({ adminFid }: AdminPanelProps) {
+export function AdminPanel() {
   const [experimentalUsers, setExperimentalUsers] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchUser[]>([]);
@@ -35,7 +31,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
   const loadExperimentalUsers = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/admin/experimental-users?adminFid=${adminFid}`);
+      const response = await fetch(`/api/admin/experimental-users`);
       const data = await response.json();
 
       if (data.success) {
@@ -50,7 +46,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
     } finally {
       setLoading(false);
     }
-  }, [adminFid]);
+  }, []);
 
   // Load experimental users on mount
   useEffect(() => {
@@ -66,7 +62,7 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
 
     try {
       setSearchLoading(true);
-      const response = await fetch(`/api/admin/search-users?q=${encodeURIComponent(trimmedQuery)}&adminFid=${adminFid}`);
+      const response = await fetch(`/api/admin/search-users?q=${encodeURIComponent(trimmedQuery)}`);
       const data: SearchResponse = await response.json();
 
       if (data.success) {
@@ -91,7 +87,6 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          adminFid,
           userFid,
         }),
       });
@@ -120,7 +115,6 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          adminFid,
           userFid,
         }),
       });
@@ -271,7 +265,6 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
       {/* Footer */}
       <div className="mt-6 text-center text-xs text-gray-400">
         <div>EXPERIMENTAL USERS GET ACCESS TO MAP AND OTHER BETA FEATURES</div>
-        <div className="mt-1">ADMIN FID: {adminFid}</div>
       </div>
     </div>
   );

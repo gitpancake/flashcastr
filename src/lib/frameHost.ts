@@ -15,6 +15,7 @@ export interface FrameHost {
   openUrl(url: string): Promise<void>;
   composeCast(draft: CastDraft): Promise<void>;
   signIn(nonce: string): Promise<SignInProof>;
+  ready(): void;
 }
 
 export class SignInRejectedError extends Error {}
@@ -24,6 +25,9 @@ const RELAY_URL = "https://relay.farcaster.xyz";
 const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
 
 export const miniAppFrameHost: FrameHost = {
+  ready() {
+    void sdk.actions.ready({});
+  },
   async openUrl(url) {
     await sdk.actions.openUrl(url);
   },
@@ -46,6 +50,7 @@ function openInNewTab(url: string) {
 }
 
 export const browserFrameHost: FrameHost = {
+  ready() {},
   async openUrl(url) {
     openInNewTab(url);
   },
