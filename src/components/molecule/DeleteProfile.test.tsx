@@ -8,14 +8,14 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 const deleteAppUser = vi.fn();
-vi.mock("~/hooks/useDeleteAppUser", () => ({
+vi.mock("~/hooks/api.flashcastr.app/useDeleteAppUser", () => ({
   useDeleteAppUser: () => ({ mutateAsync: deleteAppUser }),
 }));
 vi.mock("react-hot-toast", () => ({
   default: { loading: vi.fn(() => "toast"), success: vi.fn(), error: vi.fn() },
 }));
 
-import { DeleteProfile } from "./Delete";
+import { DeleteProfile } from "./DeleteProfile";
 
 describe("DeleteProfile", () => {
   beforeEach(() => {
