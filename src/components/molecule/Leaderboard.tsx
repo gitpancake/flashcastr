@@ -1,8 +1,7 @@
 "use client";
 
-import { activateOnKey } from "~/lib/help/activateOnKey";
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
 import { formatFlashCount } from "~/lib/badges";
 import { ErrorPanel } from "~/components/atom/ErrorPanel";
@@ -50,8 +49,6 @@ const SORT_MODES: Record<SortMode, SortModeConfig> = {
 
 export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading, isError, onRetry }: LeaderboardProps) {
   const [sortBy, setSortBy] = useState<SortMode>('flashes');
-  const router = useRouter();
-  const goToPlayerSearch = (username: string) => router.push(`/?search=${encodeURIComponent(username)}`);
 
   const sortedUsers = useMemo(() => {
     const sorted = [...users].sort(SORT_MODES[sortBy].comparator);
@@ -121,14 +118,16 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
           const primaryStat = SORT_MODES[sortBy].statFor(user);
 
           return (
-            <div
+            <Link
               key={user.username}
-              role="button"
-              tabIndex={0}
-              onClick={() => (onSelectPlayer ?? goToPlayerSearch)(user.username)}
-              onKeyDown={activateOnKey(() => (onSelectPlayer ?? goToPlayerSearch)(user.username))}
+              href={`/?search=${encodeURIComponent(user.username)}`}
+              onClick={(event) => {
+                if (!onSelectPlayer) return;
+                event.preventDefault();
+                onSelectPlayer(user.username);
+              }}
               className={`
-                grid grid-cols-3 gap-1 sm:gap-2 p-2 sm:p-3 border transition-all duration-200 text-xs sm:text-sm cursor-pointer
+                grid grid-cols-3 gap-1 sm:gap-2 p-2 sm:p-3 border transition-all duration-200 text-xs sm:text-sm min-h-[44px] items-center
                 ${isCurrentUser
                   ? 'bg-green-900/50 border-green-400 text-green-400 hover:bg-green-800/50'
                   : 'bg-gray-900 border-gray-700 text-gray-300 hover:border-gray-500 hover:bg-gray-800'
@@ -172,7 +171,7 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
               <div className="col-span-1 text-center font-bold">
                 {formatFlashCount(primaryStat)}
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>

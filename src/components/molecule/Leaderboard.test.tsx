@@ -68,6 +68,12 @@ describe("Leaderboard", () => {
     expect(onSelectPlayer).toHaveBeenCalledWith("bob");
   });
 
+  it("links each player to their filtered feed", () => {
+    render(<Leaderboard onRetry={vi.fn()} users={users} />);
+
+    expect(screen.getByRole("link", { name: /bob/ }).getAttribute("href")).toBe("/?search=bob");
+  });
+
   it("shows loading, not zero totals, while the leaderboard loads", () => {
     render(<Leaderboard users={[]} isLoading onRetry={vi.fn()} />);
 

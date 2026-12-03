@@ -77,4 +77,30 @@ describe("SearchBar", () => {
     expect(onSubmit).toHaveBeenCalledWith("bob");
     expect(push).not.toHaveBeenCalled();
   });
+
+  it("keeps suggestions open as buttons when keyboard focus moves onto one", async () => {
+    getAllPlayers.mockResolvedValue(["alice"]);
+    render(<Harness />);
+    const input = screen.getByPlaceholderText(/SEARCH USERNAME/);
+    await typeQuery(input, "al");
+
+    const suggestion = screen.getByRole("button", { name: /alice/ });
+    fireEvent.blur(input, { relatedTarget: suggestion });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+
+    expect(screen.getByRole("button", { name: /alice/ })).not.toBeNull();
+  });
+
+  it("submits the suggestion when its button is activated", async () => {
+    getAllPlayers.mockResolvedValue(["alice"]);
+    const onSubmit = vi.fn();
+    render(<Harness onSubmit={onSubmit} />);
+    await typeQuery(screen.getByPlaceholderText(/SEARCH USERNAME/), "al");
+
+    fireEvent.click(screen.getByRole("button", { name: /alice/ }));
+
+    expect(onSubmit).toHaveBeenCalledWith("alice");
+  });
 });
