@@ -174,18 +174,18 @@ export class FlashesApi extends BaseApi {
     return data.getLeaderboard || [];
   }
 
-  public async getProgress(fid: number, days: number = 7, order: 'ASC' | 'DESC' = 'ASC'): Promise<DailyProgress[]> {
+  public async getProgress(fid: number, days: number = 7, order: 'ASC' | 'DESC' = 'ASC', timezone?: string): Promise<DailyProgress[]> {
     try {
       const data = await this.graphql<{ progress: DailyProgress[] }>(
         `
-          query GetProgress($fid: Int!, $days: Int!, $order: String) {
-            progress(fid: $fid, days: $days, order: $order) {
+          query GetProgress($fid: Int!, $days: Int!, $order: String, $timezone: String) {
+            progress(fid: $fid, days: $days, order: $order, timezone: $timezone) {
               date
               count
             }
           }
         `,
-        { fid, days, order }
+        { fid, days, order, timezone }
       );
 
       return data?.progress || [];

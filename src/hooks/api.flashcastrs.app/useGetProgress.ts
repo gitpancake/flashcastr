@@ -3,12 +3,14 @@ import { flashesApi, DailyProgress } from "~/lib/api.flashcastr.app/flashes";
 import { queryKeys } from "~/lib/queryKeys";
 
 export const useGetProgress = (fid: number | undefined, days: number = 7, order: 'ASC' | 'DESC' = 'ASC') => {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
   return useQuery<DailyProgress[]>({
-    queryKey: queryKeys.progress(fid, days, order),
+    queryKey: queryKeys.progress(fid, days, order, timezone),
     queryFn: async () => {
       if (!fid) return [];
 
-      return await flashesApi.getProgress(fid, days, order);
+      return await flashesApi.getProgress(fid, days, order, timezone);
     },
     enabled: !!fid, // Only run query if fid is provided
     staleTime: 1000 * 60 * 5, // 5 minutes
