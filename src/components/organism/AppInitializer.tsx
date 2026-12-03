@@ -22,6 +22,7 @@ import { UserProgress } from "~/lib/badges";
 import { ErrorPanel } from "~/components/atom/ErrorPanel";
 import { Loading } from "~/components/atom/Loading";
 import Setup from "./Setup";
+import { useSetupSkipped } from "~/hooks/useSetupSkipped";
 
 
 interface AppInitializerProps {
@@ -52,6 +53,7 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
     refetch: refetchStats,
   } = useGetFlashStats(farcasterFid);
   const [showSetupFlow, setShowSetupFlow] = useState<boolean>(false);
+  const { isSkipped: isSetupSkipped, skip: skipSetup, clearSkip: clearSetupSkip } = useSetupSkipped();
   const [showSearch, setShowSearch] = useState<boolean>(false);
   const [showHelp, setShowHelp] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -137,8 +139,9 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
   }, [refetchAppUser]);
 
   const handleSkipSetup = useCallback(() => {
+    skipSetup();
     setShowSetupFlow(false);
-  }, []);
+  }, [skipSetup]);
 
 
   if (showSetupFlow) {
@@ -162,7 +165,7 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
         </div>
       )}
 
-      {farcasterFid && !isLoadingUser && !isUserError && !appUser && (
+      {farcasterFid && !isLoadingUser && !isUserError && !appUser && !isSetupSkipped && (
         <div className="bg-gray-900 border-b border-green-400 p-3 text-center text-green-400 text-sm font-mono">
           <p>
             {">>> CONNECT FLASH INVADERS ACCOUNT <<<"}{" "}
@@ -170,6 +173,7 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
               href="#"
               onClick={(e) => {
                 e.preventDefault();
+                clearSetupSkip();
                 setShowSetupFlow(true);
               }}
               className="font-bold underline hover:text-white animate-pulse"
