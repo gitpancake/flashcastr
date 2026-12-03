@@ -75,6 +75,25 @@ describe("browserFrameHost", () => {
     expect(window.open).toHaveBeenCalledWith("https://connect.test", "_blank", "noopener,noreferrer");
   });
 
+  it("opens the approval tab synchronously so browsers keep it as a user-initiated popup", async () => {
+    const tab = { location: { href: "" }, close: vi.fn() } as unknown as Window;
+    vi.mocked(window.open).mockReturnValue(tab);
+    authClient.createChannel.mockResolvedValue({ data: { channelToken: "t", url: "https://connect.test" }, isError: false });
+    authClient.watchStatus.mockResolvedValue({ data: { state: "completed", message: "m", signature: "s" }, isError: false });
+    const pending = browserFrameHost.signIn("n");
+    expect(window.open).toHaveBeenCalledTimes(1);
+    await pending;
+    expect(tab.location.href).toBe("https://connect.test");
+  });
+
+  it("closes the approval tab when sign-in fails", async () => {
+    const tab = { location: { href: "" }, close: vi.fn() } as unknown as Window;
+    vi.mocked(window.open).mockReturnValue(tab);
+    authClient.createChannel.mockResolvedValue({ isError: true });
+    await expect(browserFrameHost.signIn("n")).rejects.toThrow();
+    expect(tab.close).toHaveBeenCalled();
+  });
+
   it("fails sign-in when the channel cannot be created", async () => {
     authClient.createChannel.mockResolvedValue({ isError: true, error: new Error("down") });
     await expect(browserFrameHost.signIn("n")).rejects.toThrow();

@@ -60,24 +60,31 @@ export const browserFrameHost: FrameHost = {
     openInNewTab(`${COMPOSE_URL}?${params.toString()}`);
   },
   async signIn(nonce) {
-    const client = createAppClient({ relay: RELAY_URL, ethereum: viemConnector() });
-    const channel = await client.createChannel({
-      siweUri: window.location.origin,
-      domain: window.location.hostname,
-      nonce,
-    });
-    if (channel.isError || !channel.data) throw new Error("Could not start Farcaster sign-in");
+    const approvalTab = window.open("about:blank", "_blank");
+    try {
+      const client = createAppClient({ relay: RELAY_URL, ethereum: viemConnector() });
+      const channel = await client.createChannel({
+        siweUri: window.location.origin,
+        domain: window.location.hostname,
+        nonce,
+      });
+      if (channel.isError || !channel.data) throw new Error("Could not start Farcaster sign-in");
 
-    openInNewTab(channel.data.url);
+      if (approvalTab) approvalTab.location.href = channel.data.url;
+      else openInNewTab(channel.data.url);
 
-    const status = await client.watchStatus({
-      channelToken: channel.data.channelToken,
-      timeout: SIGN_IN_TIMEOUT_MS,
-    });
-    const isCompleted = !status.isError && status.data?.state === "completed";
-    if (!isCompleted || !status.data.message || !status.data.signature) {
-      throw new Error("Farcaster sign-in was not completed");
+      const status = await client.watchStatus({
+        channelToken: channel.data.channelToken,
+        timeout: SIGN_IN_TIMEOUT_MS,
+      });
+      const isCompleted = !status.isError && status.data?.state === "completed";
+      if (!isCompleted || !status.data.message || !status.data.signature) {
+        throw new Error("Farcaster sign-in was not completed");
+      }
+      return { message: status.data.message, signature: status.data.signature };
+    } catch (error) {
+      approvalTab?.close();
+      throw error;
     }
-    return { message: status.data.message, signature: status.data.signature };
   },
 };
