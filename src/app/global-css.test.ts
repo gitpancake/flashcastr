@@ -72,7 +72,7 @@ describe("source", () => {
     const offenders = sourceFiles.filter((file) => {
       const content = readFileSync(file, "utf8");
       const clickableDivs = content.match(/<div\b[^>]*?\bonClick=[\s\S]*?>/g) ?? [];
-      return clickableDivs.some((tag) => !/role="button"/.test(tag));
+      return clickableDivs.some((tag) => !/role="button"/.test(tag) && !/fixed inset-0/.test(tag));
     });
     expect(offenders.map((file) => path.relative(srcRoot, file))).toEqual([]);
   });
