@@ -3,6 +3,7 @@ import { flashesApi, LeaderboardEntry as ApiLeaderboardEntry } from "~/lib/api.f
 import { queryKeys } from "~/lib/queryKeys";
 
 interface LeaderboardEntry {
+  fid: number;
   username: string;
   pfp_url: string | null;
   flashCount: number;
@@ -17,6 +18,7 @@ export const useGetLeaderboard = (limit: number = 100, enabled: boolean = true) 
 
       // Map API response to our internal format
       return entries.map((entry: ApiLeaderboardEntry) => ({
+        fid: entry.fid,
         username: entry.username,
         pfp_url: entry.pfp_url,
         flashCount: entry.flash_count,

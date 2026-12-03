@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
+import { AvatarImage } from "~/components/atom/AvatarImage";
 import SearchBar from "./SearchBar";
 
 interface SearchUser {
@@ -196,7 +196,7 @@ export function AdminPanel() {
                 key={user.fid}
                 className="flex items-center gap-3 p-3 bg-black border border-gray-600 hover:border-green-400 transition-colors"
               >
-                <Image
+                <AvatarImage
                   src={user.pfpUrl}
                   alt={`${user.username} avatar`}
                   width={40}

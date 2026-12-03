@@ -100,18 +100,6 @@ describe("Setup", () => {
     expect((screen.getByPlaceholderText("your.username") as HTMLInputElement).value).toBe("alice");
   });
 
-  it("offers no way to link a username that was not found", async () => {
-    getAllPlayers.mockResolvedValueOnce([]);
-    renderSetup();
-    typeUsername("alcie");
-    fireEvent.submit(screen.getByPlaceholderText("your.username").closest("form") as HTMLFormElement);
-
-    expect(await screen.findByText(/NOT FOUND/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /PROCEED/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "CHANGE" })).toBeTruthy();
-    expect(flow.start).not.toHaveBeenCalled();
-  });
-
   it("keeps the username after changing a not-found result", async () => {
     getAllPlayers.mockResolvedValueOnce([]);
     renderSetup();

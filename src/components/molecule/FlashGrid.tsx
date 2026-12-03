@@ -1,7 +1,7 @@
 "use client";
 
 import { fromUnixTime } from "date-fns";
-import Image from "next/image";
+import { AvatarImage } from "~/components/atom/AvatarImage";
 import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { AlienLoader } from "~/components/atom/AlienLoader";
@@ -50,7 +50,7 @@ function FlashCardContent({ item }: { item: FlashCardData }) {
       <div className="text-green-400 text-[11px] sm:text-xs font-bold">#{item.flashId.toLocaleString()}</div>
       <div className="text-gray-400 text-[11px] sm:text-xs flex items-center gap-1">
         {item.avatarUrl ? (
-          <Image
+          <AvatarImage
             src={item.avatarUrl}
             alt={`${item.player} avatar`}
             width={12}
