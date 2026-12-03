@@ -1,0 +1,26 @@
+interface StepIndicatorProps {
+  current: number;
+  labels: string[];
+}
+
+export const StepIndicator = ({ current, labels }: StepIndicatorProps) => {
+  const total = labels.length;
+
+  return (
+    <div className="mb-4">
+      <div
+        role="progressbar"
+        aria-valuemin={1}
+        aria-valuenow={current}
+        aria-valuemax={total}
+        aria-label="Setup progress"
+        className="flex gap-1 mb-2"
+      >
+        {labels.map((label, index) => (
+          <div key={label} className={`h-1 flex-1 ${index < current ? "bg-green-400" : "bg-gray-700"}`} />
+        ))}
+      </div>
+      <div className="text-green-400 text-xs font-bold">{`STEP ${current} OF ${total}: ${labels[current - 1]}`}</div>
+    </div>
+  );
+};
