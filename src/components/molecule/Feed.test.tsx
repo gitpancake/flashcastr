@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
+}));
+vi.mock("~/lib/api.flashcastr.app/flashes", () => ({
+  flashesApi: { getFlashes: vi.fn() },
+}));
+
+vi.mock("~/lib/api.flashcastr.app/globalFlashes", () => ({
+  globalFlashesApi: { getGlobalFlashes: vi.fn() },
+}));
+
+import Feed from "./Feed";
+import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
+import { flashesApi, type FlashResponse } from "~/lib/api.flashcastr.app/flashes";
+
+const getFlashes = vi.mocked(flashesApi.getFlashes);
+const getGlobalFlashes = vi.mocked(globalFlashesApi.getGlobalFlashes);
+
+function flashBy(player: string, userFid: number): FlashResponse {
+  return {
+    user_fid: userFid,
+    user_pfp_url: "",
+    user_username: userFid ? player : "",
+    cast_hash: "",
+    flash: { flash_id: 1, player, city: "PA", timestamp: 1700000000, img: "", image_url: null },
+  };
+}
+
+function renderFeed(props: React.ComponentProps<typeof Feed>) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <Feed {...props} />
+    </QueryClientProvider>
+  );
+}
+
+describe("Feed search filter", () => {
+  beforeEach(() => {
+    push.mockReset();
+    getFlashes.mockReset();
+    getGlobalFlashes.mockReset();
+  });
+  afterEach(cleanup);
+
+  it("queries flashes by player name and ignores the unfiltered initial data", async () => {
+    getGlobalFlashes.mockResolvedValue({
+      items: [{ flash_id: 7, player: "INVADER_X", city: "PA", text: "", img: "", timestamp: 1700000000, image_url: null }],
+      hasNext: false,
+    });
+    renderFeed({ initialFlashes: [flashBy("someone_else", 9)], search: "INVADER_X" });
+
+    expect(await screen.findByText(/INVADER_X/, { selector: "span, div, a, p" })).not.toBeNull();
+    expect(getGlobalFlashes).toHaveBeenCalledWith(1, expect.any(Number), null, "INVADER_X");
+    expect(screen.queryByText(/someone_else/)).toBeNull();
+  });
+
+  it("falls back to the Farcaster username when no player matches", async () => {
+    getGlobalFlashes.mockResolvedValue({ items: [], hasNext: false });
+    getFlashes.mockResolvedValue([flashBy("farcaster_name", 5)]);
+    renderFeed({ initialFlashes: [], search: "farcaster_name" });
+
+    await waitFor(() => expect(getFlashes).toHaveBeenCalledWith(1, expect.any(Number), undefined, "farcaster_name"));
+  });
+
+  it("shows the active filter with a control that clears it", async () => {
+    getGlobalFlashes.mockResolvedValue({ items: [], hasNext: false });
+    getFlashes.mockResolvedValue([]);
+    const onClearSearch = vi.fn();
+    renderFeed({ initialFlashes: [], search: "INVADER_X", onClearSearch });
+
+    fireEvent.click(await screen.findByRole("button", { name: /clear/i }));
+    expect(screen.getByText(/INVADER_X/)).not.toBeNull();
+    expect(onClearSearch).toHaveBeenCalled();
+  });
+
+  it("sends a player without a Farcaster account to the filtered feed", async () => {
+    getFlashes.mockResolvedValue([flashBy("NOFID", 0)]);
+    renderFeed({ initialFlashes: [flashBy("NOFID", 0)] });
+
+    fireEvent.click(await screen.findByText(/NOFID/));
+    expect(push).toHaveBeenCalledWith("/?search=NOFID");
+  });
+});

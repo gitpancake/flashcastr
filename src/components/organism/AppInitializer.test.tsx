@@ -18,14 +18,34 @@ vi.mock("~/hooks/api.flashcastrs.app/useGetFlashStats", () => ({
 vi.mock("~/hooks/useKeyboardShortcuts", () => ({
   useKeyboardShortcuts: vi.fn(),
 }));
+const push = vi.fn();
+let currentSearchParams = new URLSearchParams();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
+  useSearchParams: () => currentSearchParams,
+}));
+vi.mock("~/lib/api.flashcastr.app/flashes", () => ({
+  flashesApi: { getAllPlayers: vi.fn().mockResolvedValue([]) },
+}));
 vi.mock("~/components/molecule/Feed", () => ({
-  default: () => <div>FEED_CONTENT</div>,
+  default: ({ search, onClearSearch }: { search?: string; onClearSearch?: () => void }) => (
+    <div>
+      FEED_CONTENT
+      <span data-testid="feed-search">{search ?? ""}</span>
+      <button onClick={onClearSearch}>CLEAR_STUB</button>
+    </div>
+  ),
 }));
 vi.mock("~/components/molecule/GlobalFlashes", () => ({
   GlobalFlashes: () => <div>GLOBAL_CONTENT</div>,
 }));
 vi.mock("~/components/molecule/Leaderboard", () => ({
-  Leaderboard: () => <div>LEADERBOARD_CONTENT</div>,
+  Leaderboard: ({ onSelectPlayer }: { onSelectPlayer?: (username: string) => void }) => (
+    <div>
+      LEADERBOARD_CONTENT
+      <button onClick={() => onSelectPlayer?.("bob")}>PICK_BOB</button>
+    </div>
+  ),
 }));
 vi.mock("~/components/molecule/Progress", () => ({
   Progress: () => <div>PROGRESS_CONTENT</div>,
@@ -65,6 +85,7 @@ describe("AppInitializer tab dispatch", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    currentSearchParams = new URLSearchParams();
   });
 
   it("hides gated tabs and renders public tab content when unauthenticated", () => {
@@ -113,5 +134,60 @@ describe("AppInitializer tab dispatch", () => {
     rerender(<AppInitializer initialFlashes={[]} />);
 
     expect(screen.getByText("FEED_CONTENT")).not.toBeNull();
+  });
+
+  it("passes the search param to the feed", () => {
+    mockUnauthenticated();
+    currentSearchParams = new URLSearchParams("search=INVADER_X");
+    render(<AppInitializer initialFlashes={[]} />);
+
+    expect(screen.getByTestId("feed-search").textContent).toBe("INVADER_X");
+  });
+
+  it("switches from the leaderboard to the feed when the search param appears", () => {
+    mockUnauthenticated();
+    const { rerender } = render(<AppInitializer initialFlashes={[]} />);
+    fireEvent.click(screen.getByText("BOARD"));
+    expect(screen.getByText("LEADERBOARD_CONTENT")).not.toBeNull();
+
+    currentSearchParams = new URLSearchParams("search=bob");
+    rerender(<AppInitializer initialFlashes={[]} />);
+
+    expect(screen.getByTestId("feed-search").textContent).toBe("bob");
+  });
+
+  it("shows the feed when the already-filtered player is tapped on the leaderboard", () => {
+    mockUnauthenticated();
+    currentSearchParams = new URLSearchParams("search=bob");
+    render(<AppInitializer initialFlashes={[]} />);
+    fireEvent.click(screen.getByText("BOARD"));
+    expect(screen.getByText("PICK_BOB")).not.toBeNull();
+
+    fireEvent.click(screen.getByText("PICK_BOB"));
+
+    expect(screen.getByTestId("feed-search").textContent).toBe("bob");
+    expect(push).toHaveBeenCalledWith("/?search=bob");
+  });
+
+  it("clears the filter by navigating home", () => {
+    mockUnauthenticated();
+    currentSearchParams = new URLSearchParams("search=bob");
+    render(<AppInitializer initialFlashes={[]} />);
+
+    fireEvent.click(screen.getByText("CLEAR_STUB"));
+    expect(push).toHaveBeenCalledWith("/");
+  });
+
+  it("opens search from a visible button and navigates on Enter", () => {
+    mockUnauthenticated();
+    render(<AppInitializer initialFlashes={[]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+    const input = screen.getByPlaceholderText(/SEARCH USERNAME/);
+    fireEvent.change(input, { target: { value: "bob" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(push).toHaveBeenCalledWith("/?search=bob");
+    expect(screen.queryByPlaceholderText(/SEARCH USERNAME/)).toBeNull();
   });
 });

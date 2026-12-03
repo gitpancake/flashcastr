@@ -58,4 +58,13 @@ describe("Leaderboard", () => {
     expect(flashesButton.className).not.toContain("bg-green-400");
     expect(flashesButton.className).toContain("text-green-400");
   });
+
+  it("hands the tapped player to onSelectPlayer", () => {
+    const onSelectPlayer = vi.fn();
+    render(<Leaderboard users={users} onSelectPlayer={onSelectPlayer} />);
+
+    fireEvent.click(screen.getByText("bob"));
+
+    expect(onSelectPlayer).toHaveBeenCalledWith("bob");
+  });
 });

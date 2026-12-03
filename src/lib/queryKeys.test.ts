@@ -19,7 +19,7 @@ describe("queryKeys.userFlashes", () => {
 
 describe("queryKeys.userFlashesFeed", () => {
   it("returns a feed-scoped key distinct from userFlashes for the same fid", () => {
-    expect(queryKeys.userFlashesFeed(123)).toEqual(["flashes", "feed", 123]);
+    expect(queryKeys.userFlashesFeed(123)).toEqual(["flashes", "feed", 123, undefined]);
     expect(queryKeys.userFlashesFeed(123)).not.toEqual(queryKeys.userFlashes(123));
   });
 });
