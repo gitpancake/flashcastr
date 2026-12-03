@@ -11,7 +11,7 @@ interface RetroNavProps {
   hasUserContext?: boolean;
   className?: string;
   currentUserFid?: number;
-  onSearch: () => void;
+  onSearch: (trigger: HTMLElement) => void;
 }
 
 export function RetroNav({ hasUserContext = true, className = "", onSearch }: RetroNavProps) {
@@ -65,7 +65,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
         </div>
         <button
           type="button"
-          onClick={onSearch}
+          onClick={(event) => onSearch(event.currentTarget)}
           aria-label="Search"
           className="lg:col-start-3 lg:justify-self-end min-h-[44px] px-3 py-2 text-xs border border-foreground text-foreground hover:bg-foreground hover:text-background transition-colors duration-base"
         >
@@ -74,7 +74,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
         </div>
       </nav>
       <p className="hidden md:block text-center py-3 text-xs text-muted ">
-        CLICK OR USE THE LETTER KEYS TO NAVIGATE • ? FOR HELP
+        CLICK OR USE THE LETTER KEYS TO NAVIGATE • CTRL+K TO SEARCH
       </p>
 
       <nav
@@ -99,7 +99,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
         <button
           type="button"
           aria-label="Search"
-          onClick={onSearch}
+          onClick={(event) => onSearch(event.currentTarget)}
           className="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-foreground"
         >
           <span aria-hidden="true" className="text-base leading-none">⌕</span>
