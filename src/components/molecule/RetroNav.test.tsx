@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { TAB_DEFINITIONS } from "~/lib/tabs";
 
 let currentPathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => currentPathname }));
@@ -12,24 +13,80 @@ afterEach(() => {
   currentPathname = "/";
 });
 
-describe("RetroNav", () => {
+const topNav = () => screen.getByRole("navigation", { name: "Sections", hidden: true });
+const bottomNav = () => screen.getByRole("navigation", { name: "Tab bar", hidden: true });
+const linksIn = (nav: HTMLElement) => within(nav).getAllByRole("link", { hidden: true });
+
+describe("RetroNav top strip", () => {
   it("renders tabs as links to their routes", () => {
-    render(<RetroNav hasUserContext />);
-    expect(screen.getByText("GLOBAL").closest("a")?.getAttribute("href")).toBe("/global");
-    expect(screen.getByText("BOARD").closest("a")?.getAttribute("href")).toBe("/leaderboard");
-    expect(screen.getByText("ACHIEVE").closest("a")?.getAttribute("href")).toBe("/achievements");
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    expect(linksIn(topNav()).map((l) => l.getAttribute("href"))).toEqual(TAB_DEFINITIONS.map((tab) => tab.href));
+  });
+
+  it("is hidden below md", () => {
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    expect(topNav().className).toMatch(/\bhidden\b/);
+    expect(topNav().className).toMatch(/\bmd:flex\b/);
   });
 
   it("marks the tab matching the pathname as current", () => {
     currentPathname = "/global";
-    render(<RetroNav hasUserContext />);
-    expect(screen.getByText("GLOBAL").closest("a")?.getAttribute("aria-current")).toBe("page");
-    expect(screen.getByText("FEED").closest("a")?.getAttribute("aria-current")).toBeNull();
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    const current = linksIn(topNav()).filter((l) => l.getAttribute("aria-current") === "page");
+    expect(current.map((l) => l.getAttribute("href"))).toEqual(["/global"]);
   });
 
   it("hides tabs that need a linked user when there is none", () => {
-    render(<RetroNav hasUserContext={false} />);
-    expect(screen.queryByText("PROGRESS")).toBeNull();
-    expect(screen.queryByText("ACHIEVE")).toBeNull();
+    render(<RetroNav hasUserContext={false} onSearch={vi.fn()} />);
+    const hrefs = linksIn(topNav()).map((l) => l.getAttribute("href"));
+    expect(hrefs).not.toContain("/progress");
+    expect(hrefs).not.toContain("/achievements");
+  });
+
+  it("does not render the ASCII logo", () => {
+    const { container } = render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    expect(container.querySelector("pre")).toBeNull();
+  });
+});
+
+describe("RetroNav bottom bar", () => {
+  it("lists the same tabs as the nav table, by accessible name", () => {
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    const links = linksIn(bottomNav());
+    expect(links.map((l) => l.getAttribute("aria-label"))).toEqual(TAB_DEFINITIONS.map((tab) => tab.label));
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(TAB_DEFINITIONS.map((tab) => tab.href));
+  });
+
+  it("omits user-only tabs without a user", () => {
+    render(<RetroNav hasUserContext={false} onSearch={vi.fn()} />);
+    expect(linksIn(bottomNav()).map((l) => l.getAttribute("aria-label"))).toEqual(["FEED", "GLOBAL", "BOARD"]);
+  });
+
+  it("marks the active tab with aria-current", () => {
+    currentPathname = "/leaderboard";
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    const current = linksIn(bottomNav()).filter((l) => l.getAttribute("aria-current") === "page");
+    expect(current.map((l) => l.getAttribute("aria-label"))).toEqual(["BOARD"]);
+  });
+
+  it("is fixed to the bottom, hidden from md, and pads for the safe area", () => {
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    const cls = bottomNav().className;
+    expect(cls).toMatch(/\bfixed\b/);
+    expect(cls).toMatch(/\bbottom-0\b/);
+    expect(cls).toMatch(/\bmd:hidden\b/);
+    expect(cls).toContain("env(safe-area-inset-bottom)");
+  });
+
+  it("has a search button that calls onSearch", () => {
+    const onSearch = vi.fn();
+    render(<RetroNav hasUserContext onSearch={onSearch} />);
+    fireEvent.click(within(bottomNav()).getByRole("button", { name: "Search", hidden: true }));
+    expect(onSearch).toHaveBeenCalledOnce();
+  });
+
+  it("never scrolls horizontally", () => {
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    expect(bottomNav().outerHTML).not.toMatch(/overflow-x/);
   });
 });

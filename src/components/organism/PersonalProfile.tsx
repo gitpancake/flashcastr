@@ -73,29 +73,6 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
 
   return (
     <div className="flex flex-col w-full min-h-dvh bg-black font-mono">
-      {/* FLASHCASTR Header */}
-      <div className="w-full bg-black border-b-2 border-green-400">
-        <div className="text-center py-4 border-b border-gray-700">
-          <pre className="text-green-400 text-xs leading-none mb-2">
-{`
-███████╗██╗      █████╗ ███████╗██╗  ██╗
-██╔════╝██║     ██╔══██╗██╔════╝██║  ██║
-█████╗  ██║     ███████║███████╗███████║
-██╔══╝  ██║     ██╔══██║╚════██║██╔══██║
-██║     ███████╗██║  ██║███████║██║  ██║
-╚═╝     ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
- ██████╗ █████╗ ███████╗████████╗██████╗ 
-██╔════╝██╔══██╗██╔════╝╚══██╔══╝██╔══██╗
-██║     ███████║███████╗   ██║   ██████╔╝
-██║     ██╔══██║╚════██║   ██║   ██╔══██╗
-╚██████╗██║  ██║███████║   ██║   ██║  ██║
- ╚═════╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝
-`}
-          </pre>
-          <div className="text-gray-400 text-xs">PERSONAL PROFILE & ACHIEVEMENT SYSTEM</div>
-        </div>
-      </div>
-
       {/* Profile Info Card */}
       <div className="w-full max-w-4xl mx-auto p-2 sm:p-6">
         <div className="bg-gray-900 border border-green-400 p-3 sm:p-4 mb-4">

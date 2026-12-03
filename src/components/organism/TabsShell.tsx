@@ -59,8 +59,8 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex flex-col w-full min-h-dvh bg-black">
-      <RetroNav hasUserContext={hasUserContext} currentUserFid={farcasterFid} />
+    <div className="flex flex-col w-full min-h-dvh bg-black pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0">
+      <RetroNav hasUserContext={hasUserContext} currentUserFid={farcasterFid} onSearch={() => setShowSearch(true)} />
 
       {farcasterFid && isUserError && (
         <div className="bg-gray-900 border-b border-red-400 p-3 text-center text-red-400 text-sm font-mono">
@@ -92,7 +92,7 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="flex justify-end px-2 pt-2 sm:px-6">
+      <div className="hidden md:flex justify-end px-6 pt-2">
         <button
           type="button"
           onClick={() => setShowSearch(true)}
