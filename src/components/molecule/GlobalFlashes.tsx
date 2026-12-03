@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useUrlParam } from "~/hooks/useUrlParam";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { FlashGrid } from "~/components/molecule/FlashGrid";
 import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
 import { toFlashCard, type Flash } from "~/lib/flash";
 import { FETCH } from "~/lib/constants";
+import { NewFlashesPill } from "~/components/atom/NewFlashesPill";
+import { useNewFlashes } from "~/hooks/useNewFlashes";
 import { queryKeys } from "~/lib/queryKeys";
 import { useGetGlobalCities } from "~/hooks/api.flashcastr.app/useGetGlobalCities";
 import { useGetTrendingCities } from "~/hooks/api.flashcastr.app/useGetTrendingCities";
@@ -50,6 +52,22 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
   });
 
   const items = (data?.pages?.flatMap((page) => page.items) || initialFlashes).flatMap((flash) => toFlashCard(flash) ?? []);
+
+  const loadedIds = useMemo(() => items.map((item) => item.flashId), [items]);
+  const { newCount } = useNewFlashes({
+    queryKey: queryKeys.globalFlashes(selectedCity ?? undefined),
+    fetchLatestIds: async () =>
+      (await globalFlashesApi.getGlobalFlashes(1, FETCH.LIMIT, selectedCity)).items.map((flash) => flash.flash_id),
+    loadedIds,
+    enabled: !isLoading && !isError,
+  });
+  const [isLoadingNew, setIsLoadingNew] = useState(false);
+  const loadNew = async () => {
+    setIsLoadingNew(true);
+    await refetch();
+    setIsLoadingNew(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="w-full max-w-6xl mx-auto p-2 sm:p-6 ">
@@ -171,6 +189,8 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
           </div>
         )}
       </div>
+
+      <NewFlashesPill count={newCount} isLoading={isLoadingNew} onClick={loadNew} />
 
       <FlashGrid
         items={items}

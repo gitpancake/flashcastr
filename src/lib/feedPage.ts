@@ -38,3 +38,8 @@ export async function fetchFeedPage(
   const items = await flashesApi.getFlashes(1, FETCH.LIMIT, fid, search);
   return { items, viaFarcasterUsername: true };
 }
+
+export async function fetchLatestFeedIds(fid?: number, search?: string): Promise<number[]> {
+  const page = await fetchFeedPage(FIRST_FEED_PAGE, fid, search);
+  return page.items.map((flash) => flash.flash_id);
+}

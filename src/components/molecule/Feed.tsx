@@ -1,10 +1,12 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { FlashGrid } from "~/components/molecule/FlashGrid";
 import { toFlashCard, type Flash } from "~/lib/flash";
-import { FIRST_FEED_PAGE, fetchFeedPage, nextFeedPageParam } from "~/lib/feedPage";
+import { FIRST_FEED_PAGE, fetchFeedPage, fetchLatestFeedIds, nextFeedPageParam } from "~/lib/feedPage";
+import { NewFlashesPill } from "~/components/atom/NewFlashesPill";
+import { useNewFlashes } from "~/hooks/useNewFlashes";
 import { queryKeys } from "~/lib/queryKeys";
 
 type Props = {
@@ -40,6 +42,21 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
       (data?.pages ?? []).flatMap((feedPage) => feedPage.items).flatMap((flash) => toFlashCard(flash) ?? []),
     [data]
   );
+
+  const loadedIds = useMemo(() => items.map((item) => item.flashId), [items]);
+  const { newCount } = useNewFlashes({
+    queryKey: queryKeys.userFlashesFeed(fid, search),
+    fetchLatestIds: () => fetchLatestFeedIds(fid, search),
+    loadedIds,
+    enabled: !isPending && !isError,
+  });
+  const [isLoadingNew, setIsLoadingNew] = useState(false);
+  const loadNew = async () => {
+    setIsLoadingNew(true);
+    await refetch();
+    setIsLoadingNew(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="w-full max-w-6xl mx-auto p-2 sm:p-6 ">
@@ -79,6 +96,8 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
           </button>
         </div>
       )}
+
+      <NewFlashesPill count={newCount} isLoading={isLoadingNew} onClick={loadNew} />
 
       <FlashGrid
         items={items}
