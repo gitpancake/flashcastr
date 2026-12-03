@@ -6,7 +6,7 @@ const sdkActions = vi.hoisted(() => ({
   composeCast: vi.fn(),
   signIn: vi.fn(),
 }));
-vi.mock("@farcaster/frame-sdk", () => {
+vi.mock("@farcaster/miniapp-sdk", () => {
   class RejectedByUser extends Error {}
   return { default: { actions: sdkActions }, SignIn: { RejectedByUser } };
 });
@@ -20,7 +20,7 @@ vi.mock("@farcaster/auth-client", () => ({
   viemConnector: () => ({}),
 }));
 
-import { SignIn } from "@farcaster/frame-sdk";
+import { SignIn } from "@farcaster/miniapp-sdk";
 import { SignInRejectedError, browserFrameHost, miniAppFrameHost } from "./frameHost";
 
 describe("miniAppFrameHost", () => {

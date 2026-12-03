@@ -1,5 +1,5 @@
 import { createAppClient, viemConnector } from "@farcaster/auth-client";
-import sdk, { SignIn as SignInCore } from "@farcaster/frame-sdk";
+import sdk, { SignIn as SignInCore } from "@farcaster/miniapp-sdk";
 
 export interface CastDraft {
   text: string;

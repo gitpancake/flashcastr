@@ -10,7 +10,7 @@ const { onMock, readyMock, removeAllListenersMock, sdkMock } = vi.hoisted(() => 
   removeAllListenersMock: vi.fn(),
 }));
 
-vi.mock("@farcaster/frame-sdk", () => ({
+vi.mock("@farcaster/miniapp-sdk", () => ({
   default: {
     get context() {
       return sdkMock.context;

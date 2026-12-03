@@ -1,6 +1,6 @@
 "use client";
 
-import sdk, { type Context } from "@farcaster/frame-sdk";
+import sdk, { type Context } from "@farcaster/miniapp-sdk";
 import { miniAppFrameHost } from "~/lib/frameHost";
 import React, { useContext, useEffect, useState } from "react";
 
@@ -8,7 +8,7 @@ export type FrameStatus = "loading" | "ready" | "absent";
 
 interface FrameContextType {
   status: FrameStatus;
-  context: Context.FrameContext | undefined;
+  context: Context.MiniAppContext | undefined;
 }
 
 function canHostMiniApp(): boolean {
@@ -21,7 +21,7 @@ const FrameContext = React.createContext<FrameContextType | undefined>(undefined
 
 function useFrameBootstrap(): FrameContextType {
   const [status, setStatus] = useState<FrameStatus>("loading");
-  const [context, setContext] = useState<Context.FrameContext>();
+  const [context, setContext] = useState<Context.MiniAppContext>();
 
   useEffect(() => {
     let isCancelled = false;
