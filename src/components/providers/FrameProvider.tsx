@@ -2,10 +2,11 @@
 
 import sdk, { type Context, type FrameNotificationDetails } from "@farcaster/frame-sdk";
 import React, { useCallback, useContext, useEffect, useState } from "react";
-import { Loading } from "~/components/atom/Loading";
+
+export type FrameStatus = "loading" | "ready" | "absent";
 
 interface FrameContextType {
-  isSDKLoaded: boolean;
+  status: FrameStatus;
   context: Context.FrameContext | undefined;
   added: boolean;
   notificationDetails: FrameNotificationDetails | null;
@@ -14,10 +15,16 @@ interface FrameContextType {
   addFrameResult: string;
 }
 
+function canHostMiniApp(): boolean {
+  const isEmbeddedFrame = window !== window.parent;
+  const isReactNativeWebView = "ReactNativeWebView" in window;
+  return isEmbeddedFrame || isReactNativeWebView;
+}
+
 const FrameContext = React.createContext<FrameContextType | undefined>(undefined);
 
 function useFrameBootstrap(): FrameContextType {
-  const [isSDKLoaded, setIsSDKLoaded] = useState(false);
+  const [status, setStatus] = useState<FrameStatus>("loading");
   const [context, setContext] = useState<Context.FrameContext>();
   const [added, setAdded] = useState(false);
   const [notificationDetails, setNotificationDetails] = useState<FrameNotificationDetails | null>(null);
@@ -47,12 +54,19 @@ function useFrameBootstrap(): FrameContextType {
   }, []);
 
   useEffect(() => {
-    const load = async () => {
-      const context = await sdk.context;
-      setContext(context);
-      setIsSDKLoaded(true);
+    let isCancelled = false;
 
-      // Set up event listeners
+    const load = async () => {
+      if (!canHostMiniApp()) {
+        setStatus("absent");
+        return;
+      }
+
+      const resolvedContext = await sdk.context;
+      if (isCancelled) return;
+      setContext(resolvedContext);
+      setStatus("ready");
+
       sdk.on("frameAdded", ({ notificationDetails }) => {
         setAdded(true);
         setNotificationDetails(notificationDetails ?? null);
@@ -86,24 +100,22 @@ function useFrameBootstrap(): FrameContextType {
       sdk.actions.ready({});
     };
 
-    if (sdk && !isSDKLoaded) {
-      setIsSDKLoaded(true);
-      load();
-      return () => {
-        sdk.removeAllListeners();
-      };
-    }
-  }, [isSDKLoaded]);
+    load().catch((error) => {
+      console.error("Frame SDK load error:", error);
+      if (!isCancelled) setStatus("absent");
+    });
 
-  return { isSDKLoaded, context, added, notificationDetails, lastEvent, addFrame, addFrameResult };
+    return () => {
+      isCancelled = true;
+      sdk.removeAllListeners();
+    };
+  }, []);
+
+  return { status, context, added, notificationDetails, lastEvent, addFrame, addFrameResult };
 }
 
 export function FrameProvider({ children }: { children: React.ReactNode }) {
   const frame = useFrameBootstrap();
-
-  if (!frame.isSDKLoaded) {
-    return <Loading fullScreen />;
-  }
 
   return <FrameContext.Provider value={frame}>{children}</FrameContext.Provider>;
 }

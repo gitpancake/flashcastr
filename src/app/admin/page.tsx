@@ -6,11 +6,10 @@ import { useFrame } from "~/components/providers/FrameProvider";
 import { FEATURES } from "~/lib/constants";
 
 export default function AdminPage() {
-  const { context } = useFrame();
+  const { context, status } = useFrame();
   const farcasterFid = context?.user?.fid;
 
-  // Show loading while checking auth
-  if (!context) {
+  if (status === "loading") {
     return <Loading />;
   }
 
