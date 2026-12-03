@@ -2,7 +2,6 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
 import { FlashCardData, FlashGrid } from "~/components/molecule/FlashGrid";
 import { FlashResponse } from "~/lib/api.flashcastr.app/flashes";
 import { FIRST_FEED_PAGE, fetchFeedPage, nextFeedPageParam } from "~/lib/feedPage";
@@ -17,7 +16,6 @@ type Props = {
 };
 
 export default function Feed({ initialFlashes, fid, showHeader = false, search, onClearSearch }: Props) {
-  const router = useRouter();
 
   const isSearching = !!search;
   const hasServerFlashes = initialFlashes.length > 0;
@@ -57,12 +55,10 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
         imageSrc: flash.image_url ?? "",
         timestampSeconds: Number(flash.timestamp),
         text: undefined,
-        onImageClick: () => router.push(`/flash/${flash.flash_id}`),
-        onPlayerClick: () => router.push(
-          user_fid ? `/profile/${user_fid}` : `/?search=${encodeURIComponent(flash.player)}`
-        ),
+        imageHref: `/flash/${flash.flash_id}`,
+        playerHref: user_fid ? `/profile/${user_fid}` : `/?search=${encodeURIComponent(flash.player)}`,
       })),
-    [flashes, router]
+    [flashes]
   );
 
   return (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { FlashGrid, type FlashCardData } from "~/components/molecule/FlashGrid";
 import { globalFlashesApi, type GlobalFlash } from "~/lib/api.flashcastr.app/globalFlashes";
@@ -15,7 +14,6 @@ interface GlobalFlashesProps {
 }
 
 export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
-  const router = useRouter();
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [showAllCities, setShowAllCities] = useState(false);
 
@@ -60,7 +58,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
     imageSrc: flash.image_url ?? "",
     timestampSeconds: flash.timestamp as number,
     text: flash.text || undefined,
-    onImageClick: () => router.push(`/flash/${flash.flash_id}`),
+    imageHref: `/flash/${flash.flash_id}`,
   }));
 
   return (

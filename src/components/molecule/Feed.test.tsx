@@ -81,12 +81,12 @@ describe("Feed search filter", () => {
     expect(onClearSearch).toHaveBeenCalled();
   });
 
-  it("sends a player without a Farcaster account to the filtered feed", async () => {
+  it("links a player without a Farcaster account to the filtered feed", async () => {
     getFlashes.mockResolvedValue([flashBy("NOFID", 0)]);
     renderFeed({ initialFlashes: [flashBy("NOFID", 0)] });
 
-    fireEvent.click(await screen.findByText(/NOFID/));
-    expect(push).toHaveBeenCalledWith("/?search=NOFID");
+    const link = await screen.findByRole("link", { name: "View profile of NOFID" });
+    expect(link.getAttribute("href")).toBe("/?search=NOFID");
   });
 
   it("fetches the feed itself when the server handed over an empty list", async () => {
