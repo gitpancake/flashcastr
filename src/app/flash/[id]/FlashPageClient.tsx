@@ -131,7 +131,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
               href={`https://warpcast.com/~/conversations/${flash.cast_hash}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-purple-400 hover:text-purple-300 text-xs underline"
+              className="inline-flex items-center min-h-[44px] text-purple-400 hover:text-purple-300 text-xs underline"
             >
               View on Farcaster &rarr;
             </a>

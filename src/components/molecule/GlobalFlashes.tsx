@@ -107,7 +107,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
             type="button"
             aria-pressed={selectedCity === null}
             onClick={() => setSelectedCity(null)}
-            className={`min-h-[44px] 
+            className={`min-h-[44px] min-w-[44px] 
               px-2 py-1 text-[11px] border transition-all duration-200
               ${selectedCity === null 
                 ? 'bg-green-400 text-black border-green-400' 
@@ -142,7 +142,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
         
         {/* All Cities Grid - Expandable */}
         {showAllCities && isLoadingCities && (
-          <div className="mt-2 pt-2 border-t border-gray-600 text-gray-400 text-[11px] animate-pulse">LOADING CITIES</div>
+          <div className="mt-2 pt-2 border-t border-gray-600 text-gray-400 text-[11px]">LOADING CITIES</div>
         )}
         {showAllCities && isCitiesError && (
           <div className="mt-2 pt-2 border-t border-gray-600 flex items-center gap-2 text-[11px] text-red-400">

@@ -62,7 +62,7 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
   const currentUserRank = sortedUsers.find(u => u.username === currentUsername)?.rank;
 
   if (isLoading) {
-    return <div className="w-full text-center py-12 text-gray-400 font-mono animate-pulse">LOADING LEADERBOARD</div>;
+    return <div className="w-full text-center py-12 text-gray-400 font-mono">LOADING LEADERBOARD</div>;
   }
 
   if (isError) {
