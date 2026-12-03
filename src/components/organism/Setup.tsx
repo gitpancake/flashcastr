@@ -195,7 +195,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                 autoCorrect="off"
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full bg-surface border border-border text-white px-3 py-2 text-base focus:border-foreground outline-none placeholder-muted"
+                className="w-full bg-surface border border-border text-white px-3 py-2 text-base focus:border-foreground outline-hidden placeholder:text-muted"
                 placeholder="your.username"
                 value={username}
                 onChange={(e) => {

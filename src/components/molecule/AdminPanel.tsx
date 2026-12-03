@@ -76,7 +76,7 @@ export function AdminPanel() {
               onKeyDown={(e) => {
                 if (e.key === "Enter") searchUsers(searchQuery);
               }}
-              className="w-full bg-surface border border-foreground text-foreground px-3 py-2 text-base tracking-wide outline-none placeholder-muted focus:bg-background transition-colors duration-base"
+              className="w-full bg-surface border border-foreground text-foreground px-3 py-2 text-base tracking-wide outline-hidden placeholder:text-muted focus:bg-background transition-colors duration-base"
             />
           </div>
           <button

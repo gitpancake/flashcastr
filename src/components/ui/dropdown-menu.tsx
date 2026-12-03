@@ -23,7 +23,7 @@ export function DropdownMenuItem({ className, ...props }: ComponentPropsWithoutR
   return (
     <DropdownMenuPrimitive.Item
       className={clsx(
-        "min-h-[44px] flex items-center w-full px-3 py-2 text-xs text-foreground outline-none cursor-pointer",
+        "min-h-[44px] flex items-center w-full px-3 py-2 text-xs text-foreground outline-hidden cursor-pointer",
         "border-b border-border last:border-b-0 transition-colors duration-fast data-[highlighted]:bg-surface-raised",
         className
       )}

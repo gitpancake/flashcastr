@@ -161,7 +161,7 @@ export function CommandPalette({ open, onOpenChange, hasUserContext, hasAppUser,
               setActiveIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            className="w-full bg-transparent py-3 text-base text-foreground outline-none placeholder-muted"
+            className="w-full bg-transparent py-3 text-base text-foreground outline-hidden placeholder:text-muted"
           />
         </div>
         <ul id="palette-listbox" role="listbox" className="max-h-[50dvh] overflow-y-auto py-1">
