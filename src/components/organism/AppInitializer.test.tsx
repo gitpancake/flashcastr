@@ -40,7 +40,12 @@ vi.mock("~/components/molecule/GlobalFlashes", () => ({
   GlobalFlashes: () => <div>GLOBAL_CONTENT</div>,
 }));
 vi.mock("~/components/molecule/Leaderboard", () => ({
-  Leaderboard: () => <div>LEADERBOARD_CONTENT</div>,
+  Leaderboard: ({ onSelectPlayer }: { onSelectPlayer?: (username: string) => void }) => (
+    <div>
+      LEADERBOARD_CONTENT
+      <button onClick={() => onSelectPlayer?.("bob")}>PICK_BOB</button>
+    </div>
+  ),
 }));
 vi.mock("~/components/molecule/Progress", () => ({
   Progress: () => <div>PROGRESS_CONTENT</div>,
@@ -149,6 +154,19 @@ describe("AppInitializer tab dispatch", () => {
     rerender(<AppInitializer initialFlashes={[]} />);
 
     expect(screen.getByTestId("feed-search").textContent).toBe("bob");
+  });
+
+  it("shows the feed when the already-filtered player is tapped on the leaderboard", () => {
+    mockUnauthenticated();
+    currentSearchParams = new URLSearchParams("search=bob");
+    render(<AppInitializer initialFlashes={[]} />);
+    fireEvent.click(screen.getByText("BOARD"));
+    expect(screen.getByText("PICK_BOB")).not.toBeNull();
+
+    fireEvent.click(screen.getByText("PICK_BOB"));
+
+    expect(screen.getByTestId("feed-search").textContent).toBe("bob");
+    expect(push).toHaveBeenCalledWith("/?search=bob");
   });
 
   it("clears the filter by navigating home", () => {
