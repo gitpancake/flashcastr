@@ -60,4 +60,17 @@ describe("Dialog", () => {
     fireEvent.keyDown(last, { key: "Tab" });
     expect(dialog.contains(document.activeElement)).toBe(true);
   });
+
+  it("fades backdrop and content together when asked", () => {
+    render(
+      <Dialog open>
+        <DialogContent hasFadeTransition>
+          <DialogTitle>TITLE</DialogTitle>
+          <DialogDescription>DESCRIPTION</DialogDescription>
+        </DialogContent>
+      </Dialog>
+    );
+    expect(screen.getByRole("dialog").className).toContain("fade-in-0");
+    expect(document.querySelector("[data-state=open].fixed.inset-0")?.className).toContain("fade-in-0");
+  });
 });
