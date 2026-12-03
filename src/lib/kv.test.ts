@@ -45,11 +45,9 @@ describe("kv notification store", () => {
       redisSet.mockReset();
       redisDel.mockReset();
       vi.doMock("@upstash/redis", () => ({
-        Redis: vi.fn().mockImplementation(() => ({
-          get: redisGet,
-          set: redisSet,
-          del: redisDel,
-        })),
+        Redis: vi.fn().mockImplementation(function () {
+          return { get: redisGet, set: redisSet, del: redisDel };
+        }),
       }));
       vi.stubEnv("KV_REST_API_URL", "https://kv.example.com");
       vi.stubEnv("KV_REST_API_TOKEN", "kv-token");
