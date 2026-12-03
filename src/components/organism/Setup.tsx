@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { getCsrfToken, signIn } from "next-auth/react";
 import { useSession } from "next-auth/react";
 import { useCreateSigner } from "~/hooks/useCreateAndStoreSigner";
-import { usePollSigner } from "~/hooks/usePollSigner";
+import { usePollSigner, type PollFailureReason } from "~/hooks/usePollSigner";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
 import { User } from "~/lib/api.flashcastr.app/users";
 import { LOCAL_STORAGE_KEYS } from "~/lib/constants";
@@ -24,6 +24,12 @@ type SignupProgressStatus =
   | "signup_error"
   | "signup_revoked"
   | "signup_timeout";
+
+const SIGNUP_PROGRESS_BY_FAILURE: Record<PollFailureReason, SignupProgressStatus> = {
+  timeout: "signup_timeout",
+  revoked: "signup_revoked",
+  error: "signup_error",
+};
 
 interface SetupProps {
   onSetupComplete: (user: User) => void;
@@ -164,19 +170,9 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
     onSuccess: (user: User) => {
       onSetupComplete(user);
     },
-    onError: (message: string) => {
-      if (message.toLowerCase().includes("timeout")) {
-        setSignupProgress("signup_timeout");
-      } else if (message.toLowerCase().includes("revoked")) {
-        setSignupProgress("signup_revoked");
-      } else {
-        setSignupProgress("signup_error");
-      }
+    onError: ({ reason, message }) => {
+      setSignupProgress(SIGNUP_PROGRESS_BY_FAILURE[reason]);
       setErrorMessage(message);
-    },
-    onSettled: () => {
-      if (signupProgress === "pending_approval") {
-      }
     },
   });
 
