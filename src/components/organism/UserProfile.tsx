@@ -71,13 +71,13 @@ export default function UserProfile({ user }: { user?: User }) {
                 {stats && (
                   <div className="grid grid-cols-2 gap-4 text-xs sm:text-sm">
                     <div className="text-center">
-                      <span className="text-white font-bold text-sm sm:text-lg block">
+                      <span className="text-white font-pixel text-sm sm:text-lg block">
                         {stats.flashCount || 0}
                       </span>
                       <div className="text-muted">FLASHES</div>
                     </div>
                     <div className="text-center">
-                      <span className="text-accent font-bold text-sm sm:text-lg block">
+                      <span className="text-accent font-pixel text-sm sm:text-lg block">
                         {stats.cities?.length || 0}
                       </span>
                       <div className="text-muted">CITIES</div>

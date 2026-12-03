@@ -25,19 +25,19 @@ export function Achievements({ userProgress }: AchievementsProps) {
       {/* Stats Grid - Mobile Optimized */}
       <div className="grid grid-cols-3 gap-2 sm:gap-8 text-xs sm:text-sm text-muted mb-4 sm:mb-6">
         <div className="text-center">
-          <span className="text-accent font-bold text-sm sm:text-lg block">
+          <span className="text-accent font-pixel text-sm sm:text-lg block">
             {formatFlashCount(userProgress.totalFlashes)}
           </span>
           <div className="text-2xs sm:text-sm">TOTAL FLASHES</div>
         </div>
         <div className="text-center">
-          <span className="text-accent font-bold text-sm sm:text-lg block">
+          <span className="text-accent font-pixel text-sm sm:text-lg block">
             {userProgress.citiesVisited?.length || 0}
           </span>
           <div className="text-2xs sm:text-sm">CITIES VISITED</div>
         </div>
         <div className="text-center">
-          <span className="text-foreground font-bold text-sm sm:text-lg block">
+          <span className="text-foreground font-pixel text-sm sm:text-lg block">
             {ALL_BADGES.filter(badge => 
               (FLASH_COUNT_BADGES.includes(badge) && (userProgress.totalFlashes || 0) >= badge.threshold) ||
               (CITY_COUNT_BADGES.includes(badge) && (userProgress.citiesVisited?.length || 0) >= badge.threshold)
