@@ -155,8 +155,11 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
           <div
             className="flex items-center gap-2 cursor-pointer hover:bg-gray-800 p-2 -mx-2 rounded transition-colors duration-200"
             onClick={() => {
-              const fid = flash.farcaster_fid || flash.player;
-              router.push(`/profile/${fid}`);
+              router.push(
+                flash.farcaster_fid
+                  ? `/profile/${flash.farcaster_fid}`
+                  : `/?search=${encodeURIComponent(flash.player)}`
+              );
             }}
           >
             {flash.farcaster_pfp && (

@@ -8,6 +8,7 @@ import useDebounce from "~/hooks/useDebounce";
 interface SearchBarProps {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onSubmit?: (username: string) => void;
   onFocus?: () => void;
   onBlur?: () => void;
   autoFocus?: boolean;
@@ -21,6 +22,7 @@ interface UserSuggestion {
 export default function SearchBar({ 
   value, 
   onChange, 
+  onSubmit,
   onFocus, 
   onBlur, 
   autoFocus = false 
@@ -31,32 +33,33 @@ export default function SearchBar({
   const debouncedValue = useDebounce(value, 300);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const submit = onSubmit ?? ((username: string) => router.push(`/?search=${encodeURIComponent(username)}`));
 
-  // Fetch user suggestions when typing
   useEffect(() => {
-    const fetchSuggestions = async () => {
-      if (!debouncedValue || debouncedValue.length < 2) {
-        setSuggestions([]);
-        return;
-      }
-
-      setIsLoading(true);
-      try {
-        const players = await flashesApi.getAllPlayers(debouncedValue);
-        setSuggestions(
-          players.slice(0, 5).map(username => ({ username }))
-        );
-      } catch (error) {
-        console.error('Error fetching suggestions:', error);
-        setSuggestions([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    if (isFocused) {
-      fetchSuggestions();
+    if (!isFocused) return;
+    if (!debouncedValue || debouncedValue.length < 2) {
+      setSuggestions([]);
+      return;
     }
+
+    let isStale = false;
+    setIsLoading(true);
+    flashesApi
+      .getAllPlayers(debouncedValue)
+      .then((players) => {
+        if (!isStale) setSuggestions(players.slice(0, 5).map((username) => ({ username })));
+      })
+      .catch((error) => {
+        console.error("Error fetching suggestions:", error);
+        if (!isStale) setSuggestions([]);
+      })
+      .finally(() => {
+        if (!isStale) setIsLoading(false);
+      });
+
+    return () => {
+      isStale = true;
+    };
   }, [debouncedValue, isFocused]);
 
   const handleFocus = () => {
@@ -77,14 +80,14 @@ export default function SearchBar({
     onChange({ target: { value: username } } as React.ChangeEvent<HTMLInputElement>);
     setIsFocused(false);
     setSuggestions([]);
-    router.push(`/?search=${encodeURIComponent(username)}`);
+    submit(username);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && value.trim()) {
       setIsFocused(false);
       setSuggestions([]);
-      router.push(`/?search=${encodeURIComponent(value.trim())}`);
+      submit(value.trim());
     }
     if (e.key === 'Escape') {
       inputRef.current?.blur();

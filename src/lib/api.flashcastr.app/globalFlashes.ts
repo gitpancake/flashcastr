@@ -77,7 +77,8 @@ export class GlobalFlashesApi extends BaseApi {
   public async getGlobalFlashes(
     page: number = 1,
     limit: number = 40,
-    city?: string | null
+    city?: string | null,
+    player?: string | null
   ): Promise<GlobalFlashResponse> {
     try {
       const variables: Record<string, unknown> = {
@@ -86,6 +87,7 @@ export class GlobalFlashesApi extends BaseApi {
       };
 
       if (city) variables.city = city;
+      if (player) variables.player = player;
 
       const data = await this.graphql<{ globalFlashes: GlobalFlashApiResponse[] }>(
         `

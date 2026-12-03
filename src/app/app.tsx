@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import AppInitializer from "~/components/organism/AppInitializer";
 import { ErrorBoundary } from "~/components/atom/ErrorBoundary";
 import { flashesApi, FlashResponse } from "~/lib/api.flashcastr.app/flashes";
@@ -15,7 +16,9 @@ export default async function App() {
 
   return (
     <ErrorBoundary>
-      <AppInitializer initialFlashes={initialFlashes} />
+      <Suspense fallback={null}>
+        <AppInitializer initialFlashes={initialFlashes} />
+      </Suspense>
     </ErrorBoundary>
   );
 }

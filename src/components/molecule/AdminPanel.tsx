@@ -57,15 +57,16 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
     loadExperimentalUsers();
   }, [loadExperimentalUsers]);
 
-  const searchUsers = async () => {
-    if (!searchQuery.trim() || searchQuery.trim().length < 2) {
+  const searchUsers = async (query: string) => {
+    const trimmedQuery = query.trim();
+    if (trimmedQuery.length < 2) {
       setSearchResults([]);
       return;
     }
 
     try {
       setSearchLoading(true);
-      const response = await fetch(`/api/admin/search-users?q=${encodeURIComponent(searchQuery.trim())}&adminFid=${adminFid}`);
+      const response = await fetch(`/api/admin/search-users?q=${encodeURIComponent(trimmedQuery)}&adminFid=${adminFid}`);
       const data: SearchResponse = await response.json();
 
       if (data.success) {
@@ -180,10 +181,11 @@ export function AdminPanel({ adminFid }: AdminPanelProps) {
             <SearchBar
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onSubmit={searchUsers}
             />
           </div>
           <button
-            onClick={searchUsers}
+            onClick={() => searchUsers(searchQuery)}
             disabled={searchLoading || searchQuery.trim().length < 2}
             className="px-4 py-2 text-xs border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Feed from "~/components/molecule/Feed";
 import { RetroNav, TAB_DEFINITIONS, type NavTab } from "~/components/molecule/RetroNav";
@@ -27,6 +28,8 @@ interface AppInitializerProps {
 
 export default function AppInitializer({ initialFlashes }: AppInitializerProps) {
   const { context } = useFrame();
+  const router = useRouter();
+  const activeSearch = useSearchParams().get("search")?.trim() || undefined;
   const farcasterFid = context?.user?.fid;
   const hasUserContext = !!(context?.user?.fid && context?.user?.username);
 
@@ -51,11 +54,22 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
     achievements: [],
   }), [farcasterFid, context?.user?.username, flashStats?.flashCount, flashStats?.cities]);
 
+  const handleSearchSubmit = useCallback((username: string) => {
+    setShowSearch(false);
+    setSearchTerm("");
+    setActiveTab('feed');
+    router.push(`/?search=${encodeURIComponent(username)}`);
+  }, [router]);
+
   const TAB_CONFIG = useMemo(() => {
     const tabRenderers: Record<NavTab, () => React.JSX.Element> = {
-      feed: () => <Feed initialFlashes={initialFlashes} />,
+      feed: () => (
+        <Feed initialFlashes={initialFlashes} search={activeSearch} onClearSearch={() => router.push("/")} />
+      ),
       global: () => <GlobalFlashes />,
-      leaderboard: () => <Leaderboard users={leaderboardUsers} currentUsername={appUser?.username} />,
+      leaderboard: () => (
+        <Leaderboard users={leaderboardUsers} currentUsername={appUser?.username} onSelectPlayer={handleSearchSubmit} />
+      ),
       progress: () => <Progress userProgress={userProgress} />,
       achievements: () => <Achievements userProgress={userProgress} />,
     };
@@ -64,7 +78,7 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
       config[tab.id] = { render: tabRenderers[tab.id], requiresUser: tab.requiresUser };
       return config;
     }, {} as Record<NavTab, { render: () => React.JSX.Element; requiresUser: boolean }>);
-  }, [initialFlashes, leaderboardUsers, appUser?.username, userProgress]);
+  }, [initialFlashes, leaderboardUsers, appUser?.username, userProgress, activeSearch, router, handleSearchSubmit]);
 
   const resolveTab = useCallback(
     (tab: NavTab): NavTab => (TAB_CONFIG[tab].requiresUser && !hasUserContext ? 'feed' : tab),
@@ -79,6 +93,10 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
   useEffect(() => {
     setActiveTab((prev) => resolveTab(prev));
   }, [hasUserContext, resolveTab]);
+
+  useEffect(() => {
+    if (activeSearch) setActiveTab('feed');
+  }, [activeSearch]);
 
   const keyboardShortcuts = useMemo(() => ({
     onHome: () => setActiveTab('feed'),
@@ -140,6 +158,16 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
         </div>
       )}
       
+      <div className="flex justify-end px-2 pt-2 sm:px-6">
+        <button
+          type="button"
+          onClick={() => setShowSearch(true)}
+          className="px-3 py-2 text-xs font-mono border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-colors duration-200"
+        >
+          [🔍] SEARCH
+        </button>
+      </div>
+
       <div className="flex-1">
         {renderTabContent()}
       </div>
@@ -151,6 +179,7 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
             <SearchBar
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              onSubmit={handleSearchSubmit}
               onBlur={() => setShowSearch(false)}
               autoFocus={true}
             />

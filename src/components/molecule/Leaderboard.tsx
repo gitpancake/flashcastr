@@ -16,6 +16,7 @@ interface LeaderboardUser {
 interface LeaderboardProps {
   users: LeaderboardUser[];
   currentUsername?: string;
+  onSelectPlayer?: (username: string) => void;
 }
 
 type SortMode = 'flashes' | 'cities';
@@ -42,9 +43,10 @@ const SORT_MODES: Record<SortMode, SortModeConfig> = {
   },
 };
 
-export function Leaderboard({ users, currentUsername }: LeaderboardProps) {
+export function Leaderboard({ users, currentUsername, onSelectPlayer }: LeaderboardProps) {
   const [sortBy, setSortBy] = useState<SortMode>('flashes');
   const router = useRouter();
+  const goToPlayerSearch = (username: string) => router.push(`/?search=${encodeURIComponent(username)}`);
 
   const sortedUsers = useMemo(() => {
     const sorted = [...users].sort(SORT_MODES[sortBy].comparator);
@@ -104,7 +106,7 @@ export function Leaderboard({ users, currentUsername }: LeaderboardProps) {
           return (
             <div
               key={user.username}
-              onClick={() => router.push(`/?search=${encodeURIComponent(user.username)}`)}
+              onClick={() => (onSelectPlayer ?? goToPlayerSearch)(user.username)}
               className={`
                 grid grid-cols-3 gap-1 sm:gap-2 p-2 sm:p-3 border transition-all duration-200 text-xs sm:text-sm cursor-pointer
                 ${isCurrentUser
