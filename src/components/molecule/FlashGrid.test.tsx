@@ -134,4 +134,53 @@ describe("FlashGrid", () => {
     observerInstance.callback([{ isIntersecting: true } as IntersectionObserverEntry], observerInstance as unknown as IntersectionObserver);
     expect(fetchNextPage).toHaveBeenCalledTimes(1);
   });
+
+  it("renders a flash once when two pages share its id", () => {
+    const items = [
+      buildItem({ id: "1", flashId: 101 }),
+      buildItem({ id: "2", flashId: 102 }),
+      buildItem({ id: "2", flashId: 102 }),
+      buildItem({ id: "3", flashId: 103 }),
+    ];
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(<FlashGrid items={items} />);
+
+    expect(screen.getAllByText("#102")).toHaveLength(1);
+    expect(screen.getByText("SHOWING 3 FLASHES")).not.toBeNull();
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("observes the last item when fewer items than the threshold remain", () => {
+    const items = Array.from({ length: 5 }, (_, index) =>
+      buildItem({ id: String(index), flashId: index })
+    );
+
+    render(<FlashGrid items={items} hasNextPage fetchNextPage={vi.fn()} />);
+
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    expect(MockIntersectionObserver.instances[0].observe).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not observe the sentinel after a failed page fetch", () => {
+    const items = Array.from({ length: 20 }, (_, index) =>
+      buildItem({ id: String(index), flashId: index })
+    );
+
+    render(<FlashGrid items={items} hasNextPage isError fetchNextPage={vi.fn()} onRetry={vi.fn()} />);
+
+    expect(MockIntersectionObserver.instances).toHaveLength(0);
+  });
+
+  it("retries the next page, not the whole feed, when a page fetch fails with items shown", () => {
+    const fetchNextPage = vi.fn();
+    const onRetry = vi.fn();
+
+    render(<FlashGrid items={[buildItem()]} hasNextPage isError fetchNextPage={fetchNextPage} onRetry={onRetry} />);
+    fireEvent.click(screen.getByText("RETRY"));
+
+    expect(fetchNextPage).toHaveBeenCalledTimes(1);
+    expect(onRetry).not.toHaveBeenCalled();
+  });
 });

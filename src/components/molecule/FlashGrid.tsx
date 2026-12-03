@@ -2,7 +2,7 @@
 
 import { fromUnixTime } from "date-fns";
 import Image from "next/image";
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { AlienLoader } from "~/components/atom/AlienLoader";
 import { FadeInImage } from "~/components/atom/FadeInImage";
 import { FlashGridSkeleton } from "~/components/atom/FlashGridSkeleton";
@@ -114,8 +114,17 @@ function DefaultFlashCard({
   );
 }
 
+function uniqueById(items: FlashCardData[]): FlashCardData[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+}
+
 export function FlashGrid({
-  items,
+  items: rawItems,
   isLoading,
   loadingSkeletonTiles,
   isError,
@@ -130,11 +139,12 @@ export function FlashGrid({
   footerNote,
   renderCard,
 }: FlashGridProps) {
+  const items = useMemo(() => uniqueById(rawItems), [rawItems]);
   const observer = useRef<IntersectionObserver | null>(null);
 
   const lastItemRef = useCallback(
     (node: HTMLDivElement | null) => {
-      if (isLoading || isFetchingNextPage || !hasNextPage) return;
+      if (isLoading || isFetchingNextPage || isError || !hasNextPage) return;
       if (observer.current) observer.current.disconnect();
 
       observer.current = new IntersectionObserver((entries) => {
@@ -145,7 +155,7 @@ export function FlashGrid({
 
       if (node) observer.current.observe(node);
     },
-    [isLoading, isFetchingNextPage, hasNextPage, fetchNextPage]
+    [isLoading, isFetchingNextPage, isError, hasNextPage, fetchNextPage]
   );
 
   useEffect(() => {
@@ -153,7 +163,8 @@ export function FlashGrid({
   }, []);
 
   const isEmpty = !isLoading && !isError && items.length === 0;
-  const threshold = sentinelOffset ?? FETCH.THRESHOLD;
+  const sentinelIndex = Math.max(0, items.length - (sentinelOffset ?? FETCH.THRESHOLD));
+  const retry = items.length > 0 && fetchNextPage ? fetchNextPage : onRetry;
 
   const noop = useCallback(() => {}, []);
 
@@ -164,7 +175,7 @@ export function FlashGrid({
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-4">
           {items.map((item, index) => {
-            const isSentinel = hasNextPage !== undefined && index === items.length - threshold;
+            const isSentinel = hasNextPage !== undefined && index === sentinelIndex;
             const sentinelRef = isSentinel ? lastItemRef : noop;
 
             if (renderCard) {
@@ -183,7 +194,7 @@ export function FlashGrid({
           <div className="text-red-400 text-lg">SIGNAL LOST</div>
           <div className="text-gray-500 text-sm mt-2">Could not reach the flash database</div>
           <button
-            onClick={onRetry}
+            onClick={() => retry?.()}
             className="mt-4 px-4 py-2 border border-green-400 text-green-400 text-xs hover:bg-green-400 hover:text-black transition-colors"
           >
             RETRY
