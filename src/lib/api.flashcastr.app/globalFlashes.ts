@@ -247,26 +247,21 @@ function mapUnifiedFlashDto(item: UnifiedFlashApiResponse): UnifiedFlash {
 
 export class UnifiedFlashesApi extends BaseApi {
   public async getUnifiedFlash(flash_id: number): Promise<UnifiedFlash | null> {
-    try {
-      const data = await this.graphql<{ unifiedFlash: UnifiedFlashApiResponse | null }>(
-        `
-          query UnifiedFlash($flash_id: String!) {
-            unifiedFlash(flash_id: $flash_id) {
-              ${FLASH_CORE_FIELDS}
-              ${UNIFIED_EXTRA_FIELDS}
-            }
+    const data = await this.graphql<{ unifiedFlash: UnifiedFlashApiResponse | null }>(
+      `
+        query UnifiedFlash($flash_id: String!) {
+          unifiedFlash(flash_id: $flash_id) {
+            ${FLASH_CORE_FIELDS}
+            ${UNIFIED_EXTRA_FIELDS}
           }
-        `,
-        { flash_id: flash_id.toString() }
-      );
+        }
+      `,
+      { flash_id: flash_id.toString() }
+    );
 
-      if (!data.unifiedFlash) return null;
+    if (!data.unifiedFlash) return null;
 
-      return mapUnifiedFlashDto(data.unifiedFlash);
-    } catch (error) {
-      console.error("Error fetching unified flash:", error);
-      return null;
-    }
+    return mapUnifiedFlashDto(data.unifiedFlash);
   }
 
   public async getUnifiedFlashes(

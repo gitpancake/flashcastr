@@ -115,4 +115,25 @@ describe("UnifiedFlashesApi.getUnifiedFlash", () => {
 
     expect(result?.image_url).toBe("https://api.flashcastr.app/i/42");
   });
+
+  it("returns null when the API has no such flash", async () => {
+    const api = new UnifiedFlashesApi();
+    withMockedPost(api, vi.fn().mockResolvedValue({ data: { data: { unifiedFlash: null } } }));
+
+    expect(await api.getUnifiedFlash(42)).toBeNull();
+  });
+
+  it("throws on a transport error instead of reporting a missing flash", async () => {
+    const api = new UnifiedFlashesApi();
+    withMockedPost(api, vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED")));
+
+    await expect(api.getUnifiedFlash(42)).rejects.toThrow("ECONNREFUSED");
+  });
+
+  it("throws on GraphQL errors", async () => {
+    const api = new UnifiedFlashesApi();
+    withMockedPost(api, vi.fn().mockResolvedValue({ data: { errors: [{ message: "boom" }] } }));
+
+    await expect(api.getUnifiedFlash(42)).rejects.toThrow("boom");
+  });
 });
