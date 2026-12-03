@@ -1,13 +1,13 @@
 "use client";
 
-import sdk, { SignIn as SignInCore } from "@farcaster/frame-sdk";
+import sdk from "@farcaster/frame-sdk";
 import { QRCodeSVG } from "qrcode.react";
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { KeyHint } from "~/components/atom/KeyHint";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import toast from "react-hot-toast";
-import { getCsrfToken, signIn } from "next-auth/react";
 import { useSession } from "next-auth/react";
+import { useFarcasterSignIn } from "~/hooks/useFarcasterSignIn";
 import { useCreateSigner } from "~/hooks/useCreateAndStoreSigner";
 import { usePollSigner, type PollFailureReason } from "~/hooks/usePollSigner";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
@@ -40,7 +40,7 @@ interface SetupProps {
 
 export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
   const { data: session } = useSession();
-  const [signingIn, setSigningIn] = useState(false);
+  const { signIn: handleSignIn, isSigningIn: signingIn, errorMessage: signInError } = useFarcasterSignIn();
   
   const [signupProgress, setSignupProgress] = useState<SignupProgressStatus>("idle");
   const [username, setUsername] = useState("");
@@ -49,37 +49,6 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
   const [signerUuid, setSignerUuid] = useState<string | null>(null);
   const [signerApprovalUrl, setSignerApprovalUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const getNonce = useCallback(async () => {
-    const nonce = await getCsrfToken();
-    if (!nonce) throw new Error("Unable to generate nonce");
-    return nonce;
-  }, []);
-
-  const handleSignIn = useCallback(async () => {
-    try {
-      setSigningIn(true);
-
-      const nonce = await getNonce();
-      const result = await sdk.actions.signIn({ nonce });
-
-      await signIn("credentials", {
-        message: result.message,
-        signature: result.signature,
-        redirect: false, // Don't redirect, stay in setup flow
-      });
-    } catch (e) {
-      if (e instanceof SignInCore.RejectedByUser) {
-        // User rejected, they can try again
-        setSigningIn(false);
-        return;
-      }
-      setSigningIn(false);
-      setErrorMessage("Failed to sign in with Farcaster");
-    } finally {
-      setSigningIn(false);
-    }
-  }, [getNonce]);
 
   const handleUsernameSearch = async () => {
     if (!username.trim()) {
@@ -244,8 +213,8 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               </button>
             </div>
             
-            {errorMessage && (
-              <div className="text-red-400 text-xs mb-2">{errorMessage}</div>
+            {(signInError ?? errorMessage) && (
+              <div className="text-red-400 text-xs mb-2">{signInError ?? errorMessage}</div>
             )}
           </div>
         ) : (

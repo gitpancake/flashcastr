@@ -1,6 +1,7 @@
 "use client";
 
 import { Loading } from "~/components/atom/Loading";
+import { SessionGate } from "~/components/molecule/SessionGate";
 import { AdminPanel } from "~/components/molecule/AdminPanel";
 import { useFrame } from "~/components/providers/FrameProvider";
 import { FEATURES } from "~/lib/constants";
@@ -28,5 +29,9 @@ export default function AdminPage() {
     );
   }
 
-  return <AdminPanel adminFid={farcasterFid} />;
+  return (
+    <SessionGate expectedFid={farcasterFid} fullScreen>
+      <AdminPanel adminFid={farcasterFid} />
+    </SessionGate>
+  );
 }
