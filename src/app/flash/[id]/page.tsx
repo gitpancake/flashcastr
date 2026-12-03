@@ -1,14 +1,9 @@
-import { cache } from "react";
 import { notFound } from "next/navigation";
-import { fromUnixTime } from "date-fns";
 import type { Metadata } from "next";
-import { unifiedFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
 import { confidentName } from "~/lib/flash";
-import formatTimeAgo from "~/lib/help/formatTimeAgo";
+import { loadFlash, loadFlashView } from "~/lib/flashView";
 import { parsePositiveId } from "~/lib/help/parsePositiveId";
 import FlashPageClient from "./FlashPageClient";
-
-const loadFlash = cache((flashId: number) => unifiedFlashesApi.getUnifiedFlash(flashId));
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -104,20 +99,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function FlashPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const flashId = parsePositiveId(id);
-  if (flashId === null) return notFound();
-
-  const flash = await loadFlash(flashId);
-  if (!flash) return notFound();
-
-  const timestamp = flash.timestamp ? fromUnixTime(flash.timestamp) : null;
-  const timeAgo = timestamp ? formatTimeAgo(timestamp) : "UNKNOWN";
-
-  return (
-    <FlashPageClient
-      flash={flash}
-      timeAgo={timeAgo}
-    />
-  );
+  const { flash, timeAgo } = await loadFlashView(params);
+  return <FlashPageClient flash={flash} timeAgo={timeAgo} />;
 }

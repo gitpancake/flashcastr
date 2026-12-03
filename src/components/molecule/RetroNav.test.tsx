@@ -34,6 +34,16 @@ describe("RetroNav haptics", () => {
   });
 });
 
+describe("RetroNav haptics on the current tab", () => {
+  it("stays quiet when the tapped tab is already active", () => {
+    frameHost.haptic.mockClear();
+    currentPathname = "/global";
+    render(<RetroNav hasUserContext onSearch={vi.fn()} />);
+    fireEvent.click(linksIn(topNav()).find((l) => l.getAttribute("aria-current") === "page")!);
+    expect(frameHost.haptic).not.toHaveBeenCalled();
+  });
+});
+
 describe("RetroNav top strip", () => {
   it("renders tabs as links to their routes", () => {
     render(<RetroNav hasUserContext onSearch={vi.fn()} />);
