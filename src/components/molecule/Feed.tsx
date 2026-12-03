@@ -2,7 +2,6 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
 import { FlashCardData, FlashGrid } from "~/components/molecule/FlashGrid";
 import { FlashResponse } from "~/lib/api.flashcastr.app/flashes";
 import { FIRST_FEED_PAGE, fetchFeedPage, nextFeedPageParam } from "~/lib/feedPage";
@@ -17,7 +16,6 @@ type Props = {
 };
 
 export default function Feed({ initialFlashes, fid, showHeader = false, search, onClearSearch }: Props) {
-  const router = useRouter();
 
   const isSearching = !!search;
   const hasServerFlashes = initialFlashes.length > 0;
@@ -57,12 +55,10 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
         imageSrc: flash.image_url ?? "",
         timestampSeconds: Number(flash.timestamp),
         text: undefined,
-        onImageClick: () => router.push(`/flash/${flash.flash_id}`),
-        onPlayerClick: () => router.push(
-          user_fid ? `/profile/${user_fid}` : `/?search=${encodeURIComponent(flash.player)}`
-        ),
+        imageHref: `/flash/${flash.flash_id}`,
+        playerHref: user_fid ? `/profile/${user_fid}` : `/?search=${encodeURIComponent(flash.player)}`,
       })),
-    [flashes, router]
+    [flashes]
   );
 
   return (
@@ -70,7 +66,7 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
       {/* ASCII Header - Mobile Responsive - Only show if showHeader is true */}
       {showHeader && (
         <div className="text-center mb-4 sm:mb-8">
-          <pre className="text-green-400 text-[6px] sm:text-xs leading-none hidden sm:block">
+          <pre aria-hidden="true" className="text-green-400 text-[6px] sm:text-xs leading-none hidden sm:block">
             {`
 ██╗   ██╗ ██████╗ ██╗   ██╗██████╗     
 ╚██╗ ██╔╝██╔═══██╗██║   ██║██╔══██╗    
@@ -87,7 +83,7 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
 `}
           </pre>
           <div className="text-green-400 text-lg sm:hidden font-mono font-bold">YOUR FEED</div>
-          <div className="text-gray-400 text-[10px] sm:text-sm mt-2">PERSONAL FLASH FEED * CONNECTED TO FARCASTER</div>
+          <div className="text-gray-400 text-[11px] sm:text-sm mt-2">PERSONAL FLASH FEED * CONNECTED TO FARCASTER</div>
         </div>
       )}
 
@@ -97,7 +93,7 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
           <button
             type="button"
             onClick={onClearSearch}
-            className="px-2 py-1 border border-green-400 hover:bg-green-400 hover:text-black"
+            className="min-h-[44px] px-2 py-1 border border-green-400 hover:bg-green-400 hover:text-black"
           >
             [X] CLEAR
           </button>

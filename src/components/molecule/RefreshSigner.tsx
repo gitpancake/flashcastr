@@ -105,7 +105,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
           </p>
           <button
             onClick={() => setOpen(true)}
-            className="grow text-cyan-400 hover:text-white text-xs border border-cyan-400 px-2 py-1"
+            className="min-h-[44px] min-w-[44px] grow text-cyan-400 hover:text-white text-xs border border-cyan-400 px-2 py-1"
           >
             REFRESH
           </button>
@@ -118,7 +118,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
     <div className="flex flex-col w-full gap-2 px-4 py-3 border border-cyan-400 bg-black">
       <div className="flex justify-between items-center">
         <p className="text-cyan-400 text-base font-bold">REFRESH NEYNAR SIGNER</p>
-        <button onClick={close} className="text-gray-400 hover:text-white text-xs">
+        <button onClick={close} className="min-h-[44px] min-w-[44px] text-gray-400 hover:text-white text-xs">
           [X]
         </button>
       </div>
@@ -134,7 +134,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
               onChange={(e) => setUsername(e.target.value.trim())}
               placeholder="your.username"
             />
-            <div className="text-gray-500 text-[10px] mt-1">
+            <div className="text-gray-400 text-[11px] mt-1">
               Flash Invaders username. Edit if you want to relink under different name.
             </div>
           </div>
@@ -144,7 +144,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
           <button
             onClick={handleStart}
             disabled={!username.trim() || isPending}
-            className={`w-full p-2 border-2 transition-all duration-200 font-bold text-xs ${
+            className={`min-h-[44px] w-full p-2 border-2 transition-all duration-200 font-bold text-xs ${
               !username.trim() || isPending
                 ? "border-gray-600 text-gray-600 cursor-not-allowed"
                 : "border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-black"
@@ -158,14 +158,14 @@ export const RefreshSigner = ({ user }: { user: User }) => {
       {(phase === "initiating" || isPending) && (
         <div className="text-center py-6">
           <div data-live className="text-cyan-400 text-xs animate-pulse mb-1">CONNECTING...</div>
-          <div className="text-gray-500 text-[10px]">{`>> Preparing "${username.trim()}" <<`}</div>
+          <div className="text-gray-400 text-[11px]">{`>> Preparing "${username.trim()}" <<`}</div>
         </div>
       )}
 
       {phase === "pending_approval" && approvalUrl && (
         <div className="text-center">
           <div className="text-cyan-400 text-xs font-bold mb-2">APPROVE NEW SIGNER</div>
-          <div className="text-gray-400 text-[10px] mb-3">Scan QR with Farcaster app</div>
+          <div className="text-gray-400 text-[11px] mb-3">Scan QR with Farcaster app</div>
           <div className="bg-white p-3 mb-3 inline-block">
             <QRCodeSVG value={approvalUrl} size={160} />
           </div>
@@ -174,18 +174,18 @@ export const RefreshSigner = ({ user }: { user: User }) => {
               onClick={async () => {
                 if (approvalUrl) await sdk.actions.openUrl(approvalUrl);
               }}
-              className="w-full p-2 border-2 border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-black transition-all duration-200 font-bold text-xs"
+              className="min-h-[44px] w-full p-2 border-2 border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-black transition-all duration-200 font-bold text-xs"
             >
               APPROVE ON MOBILE
             </button>
             <button
               onClick={reset}
-              className="w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white text-xs"
+              className="min-h-[44px] w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white text-xs"
             >
               <KeyHint keyName="ESC" />CANCEL
             </button>
           </div>
-          <div data-live className="text-cyan-400 text-[10px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
+          <div data-live className="text-cyan-400 text-[11px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
         </div>
       )}
 
@@ -194,10 +194,10 @@ export const RefreshSigner = ({ user }: { user: User }) => {
           <div className="text-red-400 text-xs font-bold mb-1">
             {phase === "timeout" ? "TIMEOUT" : "REVOKED"}
           </div>
-          <div className="text-gray-400 text-[10px] mb-3">{errorMessage}</div>
+          <div className="text-gray-400 text-[11px] mb-3">{errorMessage}</div>
           <button
             onClick={reset}
-            className="w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black font-bold text-xs"
+            className="min-h-[44px] w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black font-bold text-xs"
           >
             TRY AGAIN
           </button>

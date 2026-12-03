@@ -20,7 +20,7 @@ export function RetroNav({ hasUserContext = true, className = "" }: RetroNavProp
     <div className={`w-full bg-black border-b-2 border-green-400 ${className}`}>
       {/* ASCII Logo Header - Clean Style */}
       <div className="text-center py-4 border-b border-gray-700">
-        <pre className="text-green-400 text-xs leading-none mb-2">
+        <pre aria-hidden="true" className="text-green-400 text-xs leading-none mb-2">
 {`
 ███████╗██╗      █████╗ ███████╗██╗  ██╗
 ██╔════╝██║     ██╔══██╗██╔════╝██║  ██║
@@ -41,14 +41,14 @@ export function RetroNav({ hasUserContext = true, className = "" }: RetroNavProp
 
       {/* Navigation Tabs - Horizontally Scrollable */}
       <div className="p-2 overflow-hidden">
-        <div className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full sm:w-auto sm:max-w-fit bg-gray-900 border border-gray-700 font-mono scroll-smooth snap-x snap-mandatory mx-auto">
+        <nav aria-label="Sections" className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full sm:w-auto sm:max-w-fit bg-gray-900 border border-gray-700 font-mono scroll-smooth snap-x snap-mandatory mx-auto">
           {tabs.map((tab) => (
             <Link
               key={tab.id}
               href={tab.href}
               aria-current={activeTab === tab.id ? "page" : undefined}
               className={`
-                relative flex-1 sm:flex-shrink-0 px-4 sm:px-6 py-2 sm:py-3 text-xs sm:text-sm border-r border-gray-700 last:border-r-0
+                relative flex-1 sm:flex-shrink-0 px-4 sm:px-6 py-2 sm:py-3 min-h-[44px] text-xs sm:text-sm border-r border-gray-700 last:border-r-0
                 transition-all duration-200 snap-start
                 ${activeTab === tab.id
                   ? 'bg-green-400 text-black'
@@ -58,7 +58,7 @@ export function RetroNav({ hasUserContext = true, className = "" }: RetroNavProp
             >
               <div className="flex flex-col items-center gap-0.5 min-w-[60px] sm:min-w-[80px]">
                 <div className="text-base sm:text-lg">{tab.icon}</div>
-                <div className="font-bold whitespace-nowrap text-[10px] sm:text-sm">
+                <div className="font-bold whitespace-nowrap text-[11px] sm:text-sm">
                   <span className="hidden sm:inline"><KeyHint keyName={tab.key} /></span>
                   {tab.label}
                 </div>
@@ -70,11 +70,11 @@ export function RetroNav({ hasUserContext = true, className = "" }: RetroNavProp
               )}
             </Link>
           ))}
-        </div>
+        </nav>
       </div>
 
       {/* Command Line Hint - Hide on mobile */}
-      <div className="hidden sm:block text-center pb-2 text-xs text-gray-500 font-mono">
+      <div className="hidden sm:block text-center pb-2 text-xs text-gray-400 font-mono">
         CLICK OR USE THE LETTER KEYS TO NAVIGATE • ? FOR HELP
       </div>
     </div>

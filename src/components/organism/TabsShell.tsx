@@ -66,7 +66,7 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
         <div className="bg-gray-900 border-b border-red-400 p-3 text-center text-red-400 text-sm font-mono">
           <p>
             COULD NOT CHECK YOUR ACCOUNT{" "}
-            <button type="button" onClick={() => refetchAppUser()} className="font-bold underline hover:text-white">
+            <button type="button" onClick={() => refetchAppUser()} className="min-h-[44px] min-w-[44px] font-bold underline hover:text-white">
               RETRY
             </button>
           </p>
@@ -96,7 +96,7 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setShowSearch(true)}
-          className="px-3 py-2 text-xs font-mono border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-colors duration-200"
+          className="min-h-[44px] px-3 py-2 text-xs font-mono border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-colors duration-200"
         >
           [🔍] SEARCH
         </button>
@@ -116,7 +116,7 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
               onBlur={() => setShowSearch(false)}
               autoFocus={true}
             />
-            <div className="mt-2 text-center text-xs text-gray-500 font-mono">
+            <div className="mt-2 text-center text-xs text-gray-400 font-mono">
               TYPE TO SEARCH • ENTER TO GO<span className="[@media(hover:none)]:hidden"> • ESC TO CLOSE</span>
             </div>
           </div>

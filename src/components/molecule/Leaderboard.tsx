@@ -1,9 +1,8 @@
 "use client";
 
-import { activateOnKey } from "~/lib/help/activateOnKey";
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
 import { useUrlParam } from "~/hooks/useUrlParam";
+import Link from "next/link";
 import Image from "next/image";
 import { formatFlashCount } from "~/lib/badges";
 import { ErrorPanel } from "~/components/atom/ErrorPanel";
@@ -52,8 +51,6 @@ const SORT_MODES: Record<SortMode, SortModeConfig> = {
 export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading, isError, onRetry }: LeaderboardProps) {
   const [sortParam, setSortBy] = useUrlParam<string>('sort', 'flashes');
   const sortBy: SortMode = sortParam in SORT_MODES ? (sortParam as SortMode) : 'flashes';
-  const router = useRouter();
-  const goToPlayerSearch = (username: string) => router.push(`/?search=${encodeURIComponent(username)}`);
 
   const sortedUsers = useMemo(() => {
     const sorted = [...users].sort(SORT_MODES[sortBy].comparator);
@@ -67,7 +64,7 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
   const currentUserRank = sortedUsers.find(u => u.username === currentUsername)?.rank;
 
   if (isLoading) {
-    return <div className="w-full text-center py-12 text-gray-400 font-mono animate-pulse">LOADING LEADERBOARD</div>;
+    return <div className="w-full text-center py-12 text-gray-400 font-mono">LOADING LEADERBOARD</div>;
   }
 
   if (isError) {
@@ -95,8 +92,10 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
           {Object.entries(SORT_MODES).map(([mode, config]) => (
             <button
               key={mode}
+              type="button"
+              aria-pressed={sortBy === mode}
               onClick={() => setSortBy(mode as SortMode)}
-              className={`px-4 py-2 text-sm transition-all duration-200 ${
+              className={`min-h-[44px] px-4 py-2 text-sm transition-all duration-200 ${
                 sortBy === mode
                   ? 'bg-green-400 text-black'
                   : 'text-green-400 hover:bg-gray-800'
@@ -123,14 +122,17 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
           const primaryStat = SORT_MODES[sortBy].statFor(user);
 
           return (
-            <div
+            <Link
               key={user.username}
-              role="button"
-              tabIndex={0}
-              onClick={() => (onSelectPlayer ?? goToPlayerSearch)(user.username)}
-              onKeyDown={activateOnKey(() => (onSelectPlayer ?? goToPlayerSearch)(user.username))}
+              href={`/?search=${encodeURIComponent(user.username)}`}
+              onClick={(event) => {
+                const isModifiedClick = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+                if (!onSelectPlayer || isModifiedClick) return;
+                event.preventDefault();
+                onSelectPlayer(user.username);
+              }}
               className={`
-                grid grid-cols-3 gap-1 sm:gap-2 p-2 sm:p-3 border transition-all duration-200 text-xs sm:text-sm cursor-pointer
+                grid grid-cols-3 gap-1 sm:gap-2 p-2 sm:p-3 border transition-all duration-200 text-xs sm:text-sm min-h-[44px] items-center
                 ${isCurrentUser
                   ? 'bg-green-900/50 border-green-400 text-green-400 hover:bg-green-800/50'
                   : 'bg-gray-900 border-gray-700 text-gray-300 hover:border-gray-500 hover:bg-gray-800'
@@ -165,7 +167,7 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
                     />
                   )}
                 </div>
-                <div className="truncate font-mono text-[10px] sm:text-sm">
+                <div className="truncate font-mono text-[11px] sm:text-sm">
                   {user.username}
                 </div>
               </div>
@@ -174,13 +176,13 @@ export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading,
               <div className="col-span-1 text-center font-bold">
                 {formatFlashCount(primaryStat)}
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>
 
       {/* Footer Stats */}
-      <div className="mt-8 text-center text-xs text-gray-500 font-mono">
+      <div className="mt-8 text-center text-xs text-gray-400 font-mono">
         <div>TOTAL INVADERS: {users.length}</div>
         <div>TOTAL FLASHES: {users.reduce((sum, u) => sum + u.flashCount, 0).toLocaleString()}</div>
       </div>

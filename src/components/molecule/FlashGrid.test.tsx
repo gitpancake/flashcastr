@@ -37,34 +37,35 @@ function buildItem(overrides: Partial<FlashCardData> = {}): FlashCardData {
     player: "alice",
     imageSrc: "/img.png",
     timestampSeconds: Math.floor(Date.now() / 1000) - 30,
-    onImageClick: vi.fn(),
+    imageHref: "/flash/101",
     ...overrides,
   };
 }
 
 describe("FlashGrid", () => {
-  it("renders a default card per item and fires onImageClick", () => {
-    const onImageClick = vi.fn();
-    const items = [buildItem({ flashId: 202, city: "Berlin", player: "bob", onImageClick })];
+  it("renders a default card per item with the image as a link to the flash page", () => {
+    const items = [buildItem({ flashId: 202, city: "Berlin", player: "bob", imageHref: "/flash/202" })];
 
     render(<FlashGrid items={items} />);
 
     expect(screen.getByText("#202")).not.toBeNull();
     expect(screen.getByText("> Berlin")).not.toBeNull();
     expect(screen.getByText("@ bob")).not.toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "View flash #202" }));
-    expect(onImageClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("link", { name: "View flash #202" }).getAttribute("href")).toBe("/flash/202");
   });
 
-  it("fires onPlayerClick when the player row is clicked", () => {
-    const onPlayerClick = vi.fn();
-    const items = [buildItem({ player: "carol", onPlayerClick })];
+  it("links the player row to the player's page", () => {
+    const items = [buildItem({ player: "carol", playerHref: "/profile/9" })];
 
     render(<FlashGrid items={items} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "View profile of carol" }));
-    expect(onPlayerClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("link", { name: "View profile of carol" }).getAttribute("href")).toBe("/profile/9");
+  });
+
+  it("renders no player link when the item has no playerHref", () => {
+    render(<FlashGrid items={[buildItem({ player: "dave" })]} />);
+
+    expect(screen.queryByRole("link", { name: "View profile of dave" })).toBeNull();
   });
 
   it("shows SIGNAL LOST and calls onRetry when isError", () => {

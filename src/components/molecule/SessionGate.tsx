@@ -33,7 +33,7 @@ export function SessionGate({ expectedFid, children, fullScreen = false }: Sessi
         <button
           onClick={signIn}
           disabled={isSigningIn}
-          className="bg-green-400 text-black px-6 py-3 font-bold hover:bg-green-300 transition-colors disabled:opacity-50"
+          className="min-h-[44px] bg-green-400 text-black px-6 py-3 font-bold hover:bg-green-300 transition-colors disabled:opacity-50"
         >
           {isSigningIn ? "SIGNING IN..." : "SIGN IN WITH FARCASTER"}
         </button>

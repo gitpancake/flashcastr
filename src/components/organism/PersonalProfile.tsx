@@ -117,10 +117,13 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
                 <h1 className="text-green-400 text-lg sm:text-xl font-bold">@{displayName}</h1>
                 {user && (
                   <button 
+                    type="button"
+                    aria-label="Settings"
+                    aria-expanded={isSettingsOpen}
                     onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                    className="text-cyan-400 hover:text-white transition-colors"
+                    className="flex items-center justify-center min-w-[44px] min-h-[44px] text-cyan-400 hover:text-white transition-colors"
                   >
-                    <FiSettings size={18} />
+                    <FiSettings size={18} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -160,10 +163,13 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
         {/* View Switcher */}
         <div className="bg-gray-900 border border-green-400 p-2 mb-4">
           <div className="flex justify-center">
-            <div className="flex bg-black border border-gray-700">
+            <div role="tablist" aria-label="Profile view" className="flex bg-black border border-gray-700">
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'feed'}
                 onClick={() => setActiveView('feed')}
-                className={`
+                className={`min-h-[44px] 
                   px-4 py-2 text-xs sm:text-sm border-r border-gray-700 transition-all duration-200
                   ${activeView === 'feed' 
                     ? 'bg-green-400 text-black' 
@@ -177,8 +183,11 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
                 </div>
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'achievements'}
                 onClick={() => setActiveView('achievements')}
-                className={`
+                className={`min-h-[44px] 
                   px-4 py-2 text-xs sm:text-sm transition-all duration-200
                   ${activeView === 'achievements' 
                     ? 'bg-green-400 text-black' 
@@ -207,7 +216,7 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
               <div className="w-full max-w-4xl mx-auto p-2 sm:p-6">
                 <div className="text-center py-12">
                   <div className="text-gray-400 text-lg">NO FLASHES FOUND</div>
-                  <div className="text-gray-500 text-sm mt-2">
+                  <div className="text-gray-400 text-sm mt-2">
                     {!user ? "Link your Flash Invaders account to see your flashes and enable auto-casting." : "No flashes available for this user."}
                   </div>
                 </div>

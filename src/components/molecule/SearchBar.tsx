@@ -1,6 +1,5 @@
 "use client";
 
-import { activateOnKey } from "~/lib/help/activateOnKey";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
@@ -68,13 +67,11 @@ export default function SearchBar({
     onFocus?.();
   };
 
-  const handleBlur = () => {
-    // Delay blur to allow for suggestion clicks
-    setTimeout(() => {
-      setIsFocused(false);
-      setSuggestions([]);
-      onBlur?.();
-    }, 200);
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    setIsFocused(false);
+    setSuggestions([]);
+    onBlur?.();
   };
 
   const handleSuggestionClick = (username: string) => {
@@ -96,17 +93,16 @@ export default function SearchBar({
   };
 
   return (
-    <div className="relative">
+    <div className="relative" onBlur={handleBlur}>
       <div className="relative">
         <input
           ref={inputRef}
           type="text"
           placeholder="SEARCH USERNAME... (CTRL+K)"
-          className="w-full bg-gray-900 border border-green-400 text-green-400 px-3 py-2 font-mono text-base tracking-wide outline-none placeholder-gray-500 focus:border-green-300 focus:bg-black transition-colors duration-200"
+          className="w-full bg-gray-900 border border-green-400 text-green-400 px-3 py-2 font-mono text-base tracking-wide outline-none placeholder-gray-400 focus:border-green-300 focus:bg-black transition-colors duration-200"
           value={value}
           onChange={onChange}
           onFocus={handleFocus}
-          onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           autoFocus={autoFocus}
         />
@@ -119,25 +115,26 @@ export default function SearchBar({
 
       {/* Suggestions Dropdown */}
       {isFocused && suggestions.length > 0 && (
-        <div className="absolute top-full left-0 right-0 bg-gray-900 border border-green-400 border-t-0 z-50 max-h-48 overflow-y-auto">
+        <div
+          className="absolute top-full left-0 right-0 bg-gray-900 border border-green-400 border-t-0 z-50 max-h-60 overflow-y-auto"
+          onMouseDown={(event) => event.preventDefault()}
+        >
           {suggestions.map((suggestion) => (
-            <div
+            <button
+              type="button"
               key={suggestion.username}
-              className="px-3 py-2 text-green-400 hover:bg-gray-800 cursor-pointer text-sm font-mono transition-colors duration-200"
-              role="button"
-              tabIndex={0}
+              className="block w-full text-left px-3 py-3 min-h-[44px] text-green-400 hover:bg-gray-800 focus:bg-gray-800 text-sm font-mono transition-colors duration-200"
               onClick={() => handleSuggestionClick(suggestion.username)}
-              onKeyDown={activateOnKey(() => handleSuggestionClick(suggestion.username))}
             >
-              <div className="flex items-center justify-between">
+              <span className="flex items-center justify-between">
                 <span>@ {suggestion.username}</span>
-                <span className="text-gray-500 text-xs">[ENTER]</span>
-              </div>
-            </div>
+                <span className="text-gray-400 text-xs">[ENTER]</span>
+              </span>
+            </button>
           ))}
           
           {/* Search hint */}
-          <div className="px-3 py-2 text-gray-500 text-xs border-t border-gray-700">
+          <div className="px-3 py-2 text-gray-400 text-xs border-t border-gray-700">
             PRESS ENTER TO SEARCH • ESC TO CLOSE
           </div>
         </div>
