@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { FlashGrid, type FlashCardData } from "~/components/molecule/FlashGrid";
@@ -8,6 +8,8 @@ import { globalFlashesApi, type GlobalFlash } from "~/lib/api.flashcastr.app/glo
 import { FETCH } from "~/lib/constants";
 import { getImageUrl } from "~/lib/help/getImageUrl";
 import { queryKeys } from "~/lib/queryKeys";
+import { useGetGlobalCities } from "~/hooks/api.flashcastrs.app/useGetGlobalCities";
+import { useGetTrendingCities } from "~/hooks/api.flashcastrs.app/useGetTrendingCities";
 
 interface GlobalFlashesProps {
   initialFlashes?: GlobalFlash[];
@@ -16,27 +18,15 @@ interface GlobalFlashesProps {
 export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
   const router = useRouter();
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
-  const [trendingCities, setTrendingCities] = useState<{city: string, count: number}[]>([]);
-  const [allCities, setAllCities] = useState<string[]>([]);
   const [showAllCities, setShowAllCities] = useState(false);
-  
-  // Fetch trending cities immediately, load all cities only when needed
-  useEffect(() => {
-    const fetchTrendingData = async () => {
-      const trendingData = await globalFlashesApi.getTrendingCities(true); // Exclude Paris
-      setTrendingCities(trendingData);
-    };
-    fetchTrendingData();
-  }, []);
 
-  // Load all cities only when user requests to see them
-  const loadAllCities = async () => {
-    if (allCities.length === 0) {
-      const cities = await globalFlashesApi.getGlobalCities();
-      setAllCities(cities.sort());
-    }
-    setShowAllCities(true);
-  };
+  const { data: trendingCities = [], isError: isTrendingError, refetch: refetchTrending } = useGetTrendingCities();
+  const {
+    data: allCities,
+    isLoading: isLoadingCities,
+    isError: isCitiesError,
+    refetch: refetchCities,
+  } = useGetGlobalCities(showAllCities);
 
   const {
     data,
@@ -81,6 +71,13 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
       <div className="mb-4 bg-gray-900 border border-green-400 p-2">
         <div className="text-green-400 text-xs font-bold mb-2">FILTER</div>
         
+        {isTrendingError && (
+          <div className="mb-2 flex items-center gap-2 text-[10px] text-red-400">
+            <span>COULD NOT LOAD TRENDING</span>
+            <button type="button" onClick={() => refetchTrending()} className="underline hover:text-white">RETRY</button>
+          </div>
+        )}
+
         {/* Trending Cities - One line */}
         {trendingCities.length > 0 && (
           <div className="mb-2">
@@ -121,7 +118,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
           </button>
           
           <button
-            onClick={() => showAllCities ? setShowAllCities(false) : loadAllCities()}
+            onClick={() => setShowAllCities(!showAllCities)}
             className={`
               px-2 py-1 text-[10px] border transition-all duration-200
               ${showAllCities
@@ -141,7 +138,19 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
         </div>
         
         {/* All Cities Grid - Expandable */}
-        {showAllCities && allCities.length > 0 && (
+        {showAllCities && isLoadingCities && (
+          <div className="mt-2 pt-2 border-t border-gray-600 text-gray-400 text-[10px] animate-pulse">LOADING CITIES</div>
+        )}
+        {showAllCities && isCitiesError && (
+          <div className="mt-2 pt-2 border-t border-gray-600 flex items-center gap-2 text-[10px] text-red-400">
+            <span>COULD NOT LOAD CITIES</span>
+            <button type="button" onClick={() => refetchCities()} className="underline hover:text-white">RETRY</button>
+          </div>
+        )}
+        {showAllCities && allCities?.length === 0 && (
+          <div className="mt-2 pt-2 border-t border-gray-600 text-gray-400 text-[10px]">NO CITIES YET</div>
+        )}
+        {showAllCities && allCities && allCities.length > 0 && (
           <div className="mt-2 pt-2 border-t border-gray-600">
             <div className="text-gray-400 text-[9px] mb-1">ALL CITIES:</div>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1">

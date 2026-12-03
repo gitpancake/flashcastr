@@ -128,7 +128,7 @@ export class GlobalFlashesApi extends BaseApi {
       return data.getAllCities || [];
     } catch (error) {
       console.error("Error fetching cities:", error);
-      return [];
+      throw error;
     }
   }
 
@@ -152,7 +152,7 @@ export class GlobalFlashesApi extends BaseApi {
       return mapGlobalFlashDto(data.globalFlash);
     } catch (error) {
       console.error("Error fetching global flash:", error);
-      return null;
+      throw error;
     }
   }
 
@@ -176,7 +176,7 @@ export class GlobalFlashesApi extends BaseApi {
       return data.getTrendingCities || [];
     } catch (error) {
       console.error("Error fetching trending cities:", error);
-      return [];
+      throw error;
     }
   }
 }
@@ -293,7 +293,7 @@ export class UnifiedFlashesApi extends BaseApi {
       return { items, hasNext: items.length === limit };
     } catch (error) {
       console.error("Error fetching unified flashes:", error);
-      return { items: [], hasNext: false };
+      throw error;
     }
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ErrorPanel } from "~/components/atom/ErrorPanel";
 import { Loading } from "~/components/atom/Loading";
 import PersonalProfile from "~/components/organism/PersonalProfile";
 import Setup from "~/components/organism/Setup";
@@ -13,7 +14,7 @@ export default function ProfilePage() {
 
   const farcasterFid = context?.user?.fid;
 
-  const { data: appUserArray, isLoading: userLoading, refetch: refetchAppUser } = useGetUser(farcasterFid);
+  const { data: appUserArray, isLoading: userLoading, isError: userError, refetch: refetchAppUser } = useGetUser(farcasterFid);
 
   if (status === "loading" || userLoading) {
     return <Loading />;
@@ -45,6 +46,14 @@ export default function ProfilePage() {
             <p>Please sign in through your Farcaster client (like Warpcast)</p>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (userError) {
+    return (
+      <div className="flex flex-col justify-center items-center w-full min-h-screen bg-black">
+        <ErrorPanel message="Could not check your account" onRetry={() => refetchAppUser()} />
       </div>
     );
   }

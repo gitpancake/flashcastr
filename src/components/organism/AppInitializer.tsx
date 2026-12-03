@@ -19,6 +19,8 @@ import { useGetFlashStats } from "~/hooks/api.flashcastrs.app/useGetFlashStats";
 import { FlashResponse } from "~/lib/api.flashcastr.app/flashes";
 import { User } from "~/lib/api.flashcastr.app/users";
 import { UserProgress } from "~/lib/badges";
+import { ErrorPanel } from "~/components/atom/ErrorPanel";
+import { Loading } from "~/components/atom/Loading";
 import Setup from "./Setup";
 
 
@@ -32,13 +34,23 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
   const farcasterFid = context?.user?.fid;
   const hasUserContext = !!(context?.user?.fid && context?.user?.username);
 
-  const { data: appUserArray, refetch: refetchAppUser, isLoading: isLoadingUser } = useGetUser(farcasterFid);
+  const { data: appUserArray, refetch: refetchAppUser, isLoading: isLoadingUser, isError: isUserError } = useGetUser(farcasterFid);
   const appUser = appUserArray && appUserArray.length > 0 ? appUserArray[0] : undefined;
   
-  const { data: leaderboardUsers = [] } = useGetLeaderboard();
-  const { data: flashStats } = useGetFlashStats(farcasterFid);
-
   const [activeTab, setActiveTab] = useState<NavTab>('feed');
+
+  const {
+    data: leaderboardUsers = [],
+    isLoading: isLoadingLeaderboard,
+    isError: isLeaderboardError,
+    refetch: refetchLeaderboard,
+  } = useGetLeaderboard(100, activeTab === 'leaderboard');
+  const {
+    data: flashStats,
+    isLoading: isLoadingStats,
+    isError: isStatsError,
+    refetch: refetchStats,
+  } = useGetFlashStats(farcasterFid);
   const [showSetupFlow, setShowSetupFlow] = useState<boolean>(false);
   const [showSearch, setShowSearch] = useState<boolean>(false);
   const [showHelp, setShowHelp] = useState<boolean>(false);
@@ -66,17 +78,28 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
       feed: () => <HomeFeed initialFlashes={initialFlashes} />,
       global: () => <GlobalFlashes />,
       leaderboard: () => (
-        <Leaderboard users={leaderboardUsers} currentUsername={appUser?.username} onSelectPlayer={handleSearchSubmit} />
+        <Leaderboard
+          users={leaderboardUsers}
+          currentUsername={appUser?.username}
+          onSelectPlayer={handleSearchSubmit}
+          isLoading={isLoadingLeaderboard}
+          isError={isLeaderboardError}
+          onRetry={() => refetchLeaderboard()}
+        />
       ),
       progress: () => <Progress userProgress={userProgress} />,
-      achievements: () => <Achievements userProgress={userProgress} />,
+      achievements: () => {
+        if (isLoadingStats) return <Loading />;
+        if (isStatsError) return <ErrorPanel message="Could not load your stats" onRetry={() => refetchStats()} />;
+        return <Achievements userProgress={userProgress} />;
+      },
     };
 
     return TAB_DEFINITIONS.reduce((config, tab) => {
       config[tab.id] = { render: tabRenderers[tab.id], requiresUser: tab.requiresUser };
       return config;
     }, {} as Record<NavTab, { render: () => React.JSX.Element; requiresUser: boolean }>);
-  }, [initialFlashes, leaderboardUsers, appUser?.username, userProgress, handleSearchSubmit]);
+  }, [initialFlashes, leaderboardUsers, isLoadingLeaderboard, isLeaderboardError, refetchLeaderboard, isLoadingStats, isStatsError, refetchStats, appUser?.username, userProgress, handleSearchSubmit]);
 
   const resolveTab = useCallback(
     (tab: NavTab): NavTab => (TAB_CONFIG[tab].requiresUser && !hasUserContext ? 'feed' : tab),
@@ -128,12 +151,18 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
     <div className="flex flex-col w-full min-h-screen bg-black">
       <RetroNav activeTab={activeTab} onTabChange={handleTabChange} hasUserContext={hasUserContext} currentUserFid={farcasterFid} />
       
-      {/* Only show the banner if:
-          1. We have a farcasterFid (user is authenticated)
-          2. User data has finished loading (not in loading state)
-          3. No appUser found (account not linked)
-      */}
-      {farcasterFid && !isLoadingUser && !appUser && (
+      {farcasterFid && isUserError && (
+        <div className="bg-gray-900 border-b border-red-400 p-3 text-center text-red-400 text-sm font-mono">
+          <p>
+            COULD NOT CHECK YOUR ACCOUNT{" "}
+            <button type="button" onClick={() => refetchAppUser()} className="font-bold underline hover:text-white">
+              RETRY
+            </button>
+          </p>
+        </div>
+      )}
+
+      {farcasterFid && !isLoadingUser && !isUserError && !appUser && (
         <div className="bg-gray-900 border-b border-green-400 p-3 text-center text-green-400 text-sm font-mono">
           <p>
             {">>> CONNECT FLASH INVADERS ACCOUNT <<<"}{" "}

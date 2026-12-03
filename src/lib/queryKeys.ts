@@ -11,5 +11,7 @@ export const queryKeys = {
     order,
     timezone,
   ],
+  globalCities: () => ["global-cities"],
+  trendingCities: () => ["trending-cities"],
   globalFlashes: (city?: string) => ["global-flashes", city],
 };

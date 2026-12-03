@@ -5,13 +5,14 @@ import { useGetFidFlashes } from "~/hooks/api.flashcastrs.app/useGetFidFlashes";
 import { useGetFlashStats } from "~/hooks/api.flashcastrs.app/useGetFlashStats";
 import { useGetNeynarUser } from "~/hooks/useGetNeynarUser";
 import { User } from "~/lib/api.flashcastr.app/users";
+import { ErrorPanel } from "../atom/ErrorPanel";
 import { FlashGridSkeleton } from "../atom/FlashGridSkeleton";
 import Feed from "../molecule/Feed";
 
 export default function UserProfile({ user }: { user?: User }) {
   const { data: neynarUser, isLoading: neynarUserLoading } = useGetNeynarUser({ fid: user?.fid });
-  const { data: stats, isLoading: statsLoading } = useGetFlashStats(user?.fid);
-  const { data: flashes, isLoading: flashesLoading } = useGetFidFlashes(user?.fid);
+  const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useGetFlashStats(user?.fid);
+  const { data: flashes, isLoading: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useGetFidFlashes(user?.fid);
 
   if (!neynarUserLoading && !neynarUser) {
     return (
@@ -81,6 +82,12 @@ export default function UserProfile({ user }: { user?: User }) {
                     <div className="h-8 bg-gray-800" />
                   </div>
                 )}
+                {statsError && (
+                  <div className="flex items-center justify-center sm:justify-start gap-2 text-xs text-red-400">
+                    <span>COULD NOT LOAD STATS</span>
+                    <button type="button" onClick={() => refetchStats()} className="underline hover:text-white">RETRY</button>
+                  </div>
+                )}
                 {stats && (
                   <div className="grid grid-cols-2 gap-4 text-xs sm:text-sm">
                     <div className="text-center">
@@ -105,12 +112,13 @@ export default function UserProfile({ user }: { user?: User }) {
 
       {/* User Feed */}
       {flashesLoading && <FlashGridSkeleton />}
-      {!flashesLoading && flashes && Array.isArray(flashes) && flashes.length > 0 && (
+      {flashesError && <ErrorPanel message="Could not load flashes" onRetry={() => refetchFlashes()} />}
+      {!flashesLoading && !flashesError && flashes && Array.isArray(flashes) && flashes.length > 0 && (
         <Feed initialFlashes={flashes} fid={user?.fid} showHeader={false} />
       )}
 
       {/* No flashes message */}
-      {!flashesLoading && (!flashes || !Array.isArray(flashes) || flashes.length === 0) && (
+      {!flashesLoading && !flashesError && (!flashes || !Array.isArray(flashes) || flashes.length === 0) && (
         <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 font-mono">
           <div className="text-center py-12">
             <div className="text-gray-400 text-lg">NO FLASHES FOUND</div>

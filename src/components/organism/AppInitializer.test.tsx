@@ -190,4 +190,43 @@ describe("AppInitializer tab dispatch", () => {
     expect(push).toHaveBeenCalledWith("/?search=bob");
     expect(screen.queryByPlaceholderText(/SEARCH USERNAME/)).toBeNull();
   });
+
+  it("shows an error with retry, not the link banner, when the user lookup fails", () => {
+    mockAuthenticated();
+    const refetch = vi.fn();
+    mockedUseGetUser.mockReturnValue({ data: undefined, isError: true, isLoading: false, refetch } as unknown as ReturnType<typeof useGetUser>);
+    render(<AppInitializer initialFlashes={[]} />);
+
+    expect(screen.queryByText(/CONNECT FLASH INVADERS ACCOUNT/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "RETRY" }));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it("shows the link banner when the lookup succeeds with no linked user", () => {
+    mockAuthenticated();
+    render(<AppInitializer initialFlashes={[]} />);
+
+    expect(screen.getByText(/CONNECT FLASH INVADERS ACCOUNT/)).not.toBeNull();
+  });
+
+  it("fetches the leaderboard only once the board tab is shown", () => {
+    mockUnauthenticated();
+    render(<AppInitializer initialFlashes={[]} />);
+    expect(mockedUseGetLeaderboard).toHaveBeenLastCalledWith(100, false);
+
+    fireEvent.click(screen.getByText("BOARD"));
+    expect(mockedUseGetLeaderboard).toHaveBeenLastCalledWith(100, true);
+  });
+
+  it("shows an error with retry on the achievements tab when stats fail", () => {
+    mockAuthenticated();
+    const refetch = vi.fn();
+    mockedUseGetFlashStats.mockReturnValue({ data: undefined, isError: true, isLoading: false, refetch } as unknown as ReturnType<typeof useGetFlashStats>);
+    render(<AppInitializer initialFlashes={[]} />);
+
+    fireEvent.click(screen.getByText("ACHIEVE"));
+    expect(screen.queryByText("ACHIEVEMENTS_CONTENT")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "RETRY" }));
+    expect(refetch).toHaveBeenCalled();
+  });
 });
