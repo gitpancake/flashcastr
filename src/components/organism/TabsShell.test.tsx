@@ -12,6 +12,7 @@ vi.mock("~/hooks/useViewer", () => ({
 vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: () => ({ data: [], refetch: vi.fn(), isLoading: false, isError: false }),
 }));
+vi.mock("~/hooks/useFrameHost", () => ({ useFrameHost: () => ({ haptic: vi.fn(), viewCast: vi.fn() }) }));
 vi.mock("~/hooks/useKeyboardShortcuts", () => ({ useKeyboardShortcuts: vi.fn() }));
 vi.mock("~/hooks/api.flashcastr.app/useGetGlobalCities", () => ({ useGetGlobalCities: () => ({ data: [] }) }));
 vi.mock("~/lib/api.flashcastr.app/flashes", () => ({ flashesApi: { searchPlayers: vi.fn().mockResolvedValue([]) } }));

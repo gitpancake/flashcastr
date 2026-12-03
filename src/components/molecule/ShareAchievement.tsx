@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { KeyHint } from "~/components/atom/KeyHint";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import { useFrameHost } from "~/hooks/useFrameHost";
@@ -26,20 +27,23 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
 
   const handleShare = async () => {
     setIsSharing(true);
-    
+
     try {
-      await frameHost.composeCast({
+      const isComposed = await frameHost.composeCast({
         text: shareText,
         embeds: ["https://flashcastr.app"]
       });
-    } catch (error) {
-      console.error('Error sharing achievement:', error);
+      if (!isComposed) return;
+      toast.success("CAST COMPOSED");
+      void frameHost.haptic("success");
+      onClose();
+    } catch {
+      toast.error("COULD NOT OPEN THE CAST COMPOSER");
+      void frameHost.haptic("error");
     } finally {
       setIsSharing(false);
-      onClose(); // Close modal after sharing attempt
     }
   };
-
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>

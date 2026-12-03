@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useFrameHost } from "~/hooks/useFrameHost";
 import { SlidingMarker } from "~/components/ui/SlidingMarker";
 import { KeyHint } from "~/components/atom/KeyHint";
 import { CONTENT_COLUMN } from "~/lib/layout";
@@ -17,6 +18,10 @@ interface RetroNavProps {
 export function RetroNav({ hasUserContext = true, className = "", onSearch }: RetroNavProps) {
   const activeTab = tabFromPathname(usePathname());
   const tabs = TAB_DEFINITIONS.filter((tab) => !tab.requiresUser || hasUserContext);
+  const frameHost = useFrameHost();
+  const buzzOnTabChange = (tabId: string) => {
+    if (tabId !== activeTab) void frameHost.haptic("selection");
+  };
 
   return (
     <>
@@ -49,6 +54,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
             <Link
               key={tab.id}
               href={tab.href}
+              onClick={() => buzzOnTabChange(tab.id)}
               aria-current={activeTab === tab.id ? "page" : undefined}
               className={`relative flex flex-col items-center gap-0.5 min-h-[44px] min-w-[80px] px-3 lg:px-6 py-3 text-sm border-r border-border last:border-r-0 transition-colors duration-base ${
                 activeTab === tab.id ? "text-background" : "text-foreground hover:bg-surface-raised"
@@ -85,6 +91,7 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
           <Link
             key={tab.id}
             href={tab.href}
+            onClick={() => buzzOnTabChange(tab.id)}
             aria-label={tab.label}
             aria-current={activeTab === tab.id ? "page" : undefined}
             className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[56px] ${

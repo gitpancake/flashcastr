@@ -8,6 +8,7 @@ const back = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, back }),
 }));
+vi.mock("~/hooks/useFrameHost", () => ({ useFrameHost: () => ({ haptic: vi.fn(), viewCast: vi.fn() }) }));
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("~/components/atom/FadeInImage", () => ({ FadeInImage: () => null }));
 
