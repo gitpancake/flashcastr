@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BaseApi } from "./base";
+import axios from "axios";
+import { BaseApi, REQUEST_TIMEOUT_MS } from "./base";
 
 class TestApi extends BaseApi {
   public callGraphql<T>(query: string, variables?: Record<string, unknown>, config?: Record<string, unknown>): Promise<T> {
@@ -58,5 +59,14 @@ describe("BaseApi.graphql", () => {
     await api.callGraphql("mutation { noop }", undefined, config);
 
     expect(post).toHaveBeenCalledWith("/graphql", expect.any(Object), config);
+  });
+
+  it("creates the client with a request timeout", () => {
+    const create = vi.spyOn(axios, "create");
+    new TestApi();
+
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ timeout: REQUEST_TIMEOUT_MS }));
+    expect(REQUEST_TIMEOUT_MS).toBeGreaterThan(0);
+    create.mockRestore();
   });
 });

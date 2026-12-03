@@ -21,13 +21,14 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
   const router = useRouter();
 
   const isSearching = !!search;
+  const hasServerFlashes = initialFlashes.length > 0;
 
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isError, refetch } = useInfiniteQuery({
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isError, isPending, refetch } = useInfiniteQuery({
     queryKey: queryKeys.userFlashesFeed(fid, search),
     queryFn: ({ pageParam }) => fetchFeedPage(pageParam, fid, search),
     getNextPageParam: (lastPage, allPages) => nextFeedPageParam(lastPage, allPages.length),
     initialPageParam: FIRST_FEED_PAGE,
-    initialData: isSearching
+    initialData: isSearching || !hasServerFlashes
       ? undefined
       : {
           pages: [{ items: initialFlashes, viaFarcasterUsername: false }],
@@ -106,6 +107,7 @@ export default function Feed({ initialFlashes, fid, showHeader = false, search, 
 
       <FlashGrid
         items={items}
+        isLoading={isPending}
         isError={isError}
         onRetry={() => refetch()}
         hasNextPage={hasNextPage}

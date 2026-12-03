@@ -1,5 +1,7 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
 
+export const REQUEST_TIMEOUT_MS = 8000;
+
 export abstract class BaseApi {
   protected readonly api: AxiosInstance;
 
@@ -10,6 +12,7 @@ export abstract class BaseApi {
 
     this.api = axios.create({
       baseURL: process.env.NEXT_PUBLIC_FLASHCASTR_API_URL,
+      timeout: REQUEST_TIMEOUT_MS,
       headers: {
         "Content-Type": "application/json",
       },
