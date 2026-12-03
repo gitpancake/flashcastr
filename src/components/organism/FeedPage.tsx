@@ -1,9 +1,9 @@
-import AppInitializer from "~/components/organism/AppInitializer";
+import { HomeFeed } from "~/components/molecule/HomeFeedSearch";
 import { ErrorBoundary } from "~/components/atom/ErrorBoundary";
 import { flashesApi, FlashResponse } from "~/lib/api.flashcastr.app/flashes";
 import { FETCH } from "~/lib/constants";
 
-export default async function App() {
+export default async function FeedPage() {
   let initialFlashes: FlashResponse[] = [];
   
   try {
@@ -15,7 +15,7 @@ export default async function App() {
 
   return (
     <ErrorBoundary>
-      <AppInitializer initialFlashes={initialFlashes} />
+      <HomeFeed initialFlashes={initialFlashes} />
     </ErrorBoundary>
   );
 }

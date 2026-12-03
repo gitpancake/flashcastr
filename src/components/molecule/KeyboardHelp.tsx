@@ -1,6 +1,6 @@
 "use client";
 
-import { TAB_DEFINITIONS } from "~/components/molecule/RetroNav";
+import { TAB_DEFINITIONS } from "~/lib/tabs";
 
 interface KeyboardHelpProps {
   hasUserContext: boolean;
