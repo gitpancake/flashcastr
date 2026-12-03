@@ -160,7 +160,7 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
               >
                 <div className="flex flex-col items-center gap-1">
                   <div className="text-base">{'>'}</div>
-                  <div className="font-bold">[F] FEED</div>
+                  <div className="font-bold">FEED</div>
                 </div>
               </button>
               <button
@@ -175,7 +175,7 @@ export default function PersonalProfile({ user, farcasterUserContext }: Personal
               >
                 <div className="flex flex-col items-center gap-1">
                   <div className="text-base">+</div>
-                  <div className="font-bold">[A] ACHIEVE</div>
+                  <div className="font-bold">ACHIEVE</div>
                 </div>
               </button>
             </div>

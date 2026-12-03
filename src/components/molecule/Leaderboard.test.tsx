@@ -27,24 +27,24 @@ describe("Leaderboard", () => {
   it("defaults to sorting by flashes with FLASHES header", () => {
     render(<Leaderboard users={users} />);
 
-    expect(screen.getByText("FLASHES")).not.toBeNull();
+    expect(screen.getAllByText("FLASHES")).toHaveLength(2);
     expect(getUsernameOrder()).toEqual(["bob", "carol", "alice"]);
   });
 
   it("re-sorts by cities and updates the header when CITIES is clicked", async () => {
-    const { getByText } = render(<Leaderboard users={users} />);
+    render(<Leaderboard users={users} />);
 
-    fireEvent.click(getByText("[C] CITIES"));
+    fireEvent.click(screen.getByRole("button", { name: "CITIES" }));
 
-    expect(screen.getByText("CITIES")).not.toBeNull();
+    expect(screen.getAllByText("CITIES")).toHaveLength(2);
     expect(getUsernameOrder()).toEqual(["carol", "alice", "bob"]);
   });
 
   it("marks FLASHES active by default and CITIES active after clicking it", () => {
-    const { getByText } = render(<Leaderboard users={users} />);
+    render(<Leaderboard users={users} />);
 
-    const flashesButton = getByText("[F] FLASHES");
-    const citiesButton = getByText("[C] CITIES");
+    const flashesButton = screen.getByRole("button", { name: "FLASHES" });
+    const citiesButton = screen.getByRole("button", { name: "CITIES" });
 
     expect(flashesButton.className).toContain("bg-green-400");
     expect(flashesButton.className).toContain("text-black");

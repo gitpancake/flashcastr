@@ -3,6 +3,8 @@
 import sdk, { SignIn as SignInCore } from "@farcaster/frame-sdk";
 import { QRCodeSVG } from "qrcode.react";
 import { useState, useCallback } from "react";
+import { KeyHint } from "~/components/atom/KeyHint";
+import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import toast from "react-hot-toast";
 import { getCsrfToken, signIn } from "next-auth/react";
 import { useSession } from "next-auth/react";
@@ -178,6 +180,14 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
 
   const isLoading = signupProgress === "username_search_loading" || isInitiatingSignup || signupProgress === "initiating_signup";
 
+  useKeyboardShortcuts({
+    onEscape: () => {
+      if (isLoading || signingIn) return;
+      if (signupProgress === "pending_approval") resetStateAndStartOver();
+      else onSkip();
+    },
+  });
+
   return (
     <div className="w-full max-w-2xl mx-auto p-2 sm:p-6 font-mono bg-black min-h-screen flex items-center justify-center">
       <div className="w-full max-w-md bg-black border-2 border-green-400 p-4 relative">
@@ -223,14 +233,14 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                     : "border-green-400 text-green-400 hover:bg-green-400 hover:text-black"
                 }`}
               >
-                {signingIn ? "SIGNING IN..." : "[S] SIGN IN WITH FARCASTER"}
+                {signingIn ? "SIGNING IN..." : "SIGN IN WITH FARCASTER"}
               </button>
               
               <button
                 onClick={onSkip}
                 className="w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
               >
-                [ESC] SKIP FOR NOW
+                <KeyHint keyName="ESC" />SKIP FOR NOW
               </button>
             </div>
             
@@ -283,7 +293,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                 }`}
                 disabled={!username.trim() || isLoading}
               >
-                [S] SEARCH USERNAME
+                SEARCH USERNAME
               </button>
             )}
             {signupProgress === "username_search_loading" && (
@@ -300,7 +310,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                   onClick={resetStateAndStartOver} 
                   className="w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200 font-bold text-xs"
                 >
-                  [R] RETRY
+                  RETRY
                 </button>
               </div>
             )}
@@ -313,13 +323,13 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                     onClick={handleProceedToInitiateSignup} 
                     className="w-full p-2 border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
                   >
-                    [P] PROCEED
+                    PROCEED
                   </button>
                   <button 
                     onClick={resetStateAndStartOver} 
                     className="w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
                   >
-                    [C] CHANGE
+                    CHANGE
                   </button>
                 </div>
               </div>
@@ -334,13 +344,13 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                     onClick={handleProceedToInitiateSignup} 
                     className="w-full p-2 border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black transition-all duration-200 font-bold text-xs"
                   >
-                    [P] PROCEED ANYWAY
+                    PROCEED ANYWAY
                   </button>
                   <button 
                     onClick={resetStateAndStartOver} 
                     className="w-full p-2 border-2 border-gray-600 text-gray-400 hover:bg-gray-600 hover:text-white transition-all duration-200 font-bold text-xs"
                   >
-                    [C] CHANGE
+                    CHANGE
                   </button>
                 </div>
               </div>
@@ -352,7 +362,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                   onClick={onSkip}
                   className="w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
                 >
-                  [ESC] SKIP FOR NOW
+                  <KeyHint keyName="ESC" />SKIP FOR NOW
                 </button>
               )}
           </>
@@ -383,14 +393,14 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                 }}
                 className="w-full p-2 border-2 border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all duration-200 font-bold text-xs"
               >
-                [M] APPROVE ON MOBILE
+                APPROVE ON MOBILE
               </button>
               
               <button
                 onClick={resetStateAndStartOver}
                 className="w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white transition-all duration-200 text-xs"
               >
-                [ESC] CANCEL
+                <KeyHint keyName="ESC" />CANCEL
               </button>
             </div>
             
@@ -408,7 +418,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               onClick={resetStateAndStartOver} 
               className="w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black transition-all duration-200 font-bold text-xs"
             >
-              [R] TRY AGAIN
+              TRY AGAIN
             </button>
           </div>
         )}

@@ -3,6 +3,8 @@
 import sdk from "@farcaster/frame-sdk";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
+import { KeyHint } from "~/components/atom/KeyHint";
+import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCreateSigner } from "~/hooks/useCreateAndStoreSigner";
@@ -38,6 +40,13 @@ export const RefreshSigner = ({ user }: { user: User }) => {
     setOpen(false);
     reset();
   };
+
+  useKeyboardShortcuts({
+    onEscape: () => {
+      if (phase === "pending_approval") reset();
+      else if (open) close();
+    },
+  });
 
   const { mutateAsync: initiateSignup, isPending } = useCreateSigner((response) => {
     setSignerUuid(response.signer_uuid);
@@ -141,7 +150,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
                 : "border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-black"
             }`}
           >
-            [G] GENERATE NEW SIGNER
+            GENERATE NEW SIGNER
           </button>
         </>
       )}
@@ -167,13 +176,13 @@ export const RefreshSigner = ({ user }: { user: User }) => {
               }}
               className="w-full p-2 border-2 border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-black transition-all duration-200 font-bold text-xs"
             >
-              [M] APPROVE ON MOBILE
+              APPROVE ON MOBILE
             </button>
             <button
               onClick={reset}
               className="w-full p-2 border border-gray-600 text-gray-400 hover:border-gray-500 hover:text-white text-xs"
             >
-              [ESC] CANCEL
+              <KeyHint keyName="ESC" />CANCEL
             </button>
           </div>
           <div className="text-cyan-400 text-[10px] animate-pulse">{`>> WAITING FOR APPROVAL <<`}</div>
@@ -190,7 +199,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
             onClick={reset}
             className="w-full p-2 border-2 border-red-400 text-red-400 hover:bg-red-400 hover:text-black font-bold text-xs"
           >
-            [R] TRY AGAIN
+            TRY AGAIN
           </button>
         </div>
       )}
