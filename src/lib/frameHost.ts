@@ -11,8 +11,12 @@ export interface SignInProof {
   signature: string;
 }
 
+export type HapticKind = "selection" | "success" | "warning" | "error";
+
 export interface FrameHost {
   openUrl(url: string): Promise<void>;
+  viewCast(hash: string, authorUsername?: string | null): Promise<void>;
+  haptic(kind: HapticKind): Promise<void>;
   composeCast(draft: CastDraft): Promise<void>;
   signIn(nonce: string): Promise<SignInProof>;
   ready(): void;
@@ -22,7 +26,22 @@ export class SignInRejectedError extends Error {}
 
 const COMPOSE_URL = "https://warpcast.com/~/compose";
 const RELAY_URL = "https://relay.farcaster.xyz";
+const CAST_URL = "https://warpcast.com/~/conversations";
 const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
+
+const HAPTIC_CAPABILITY = {
+  selection: "haptics.selectionChanged",
+  success: "haptics.notificationOccurred",
+  warning: "haptics.notificationOccurred",
+  error: "haptics.notificationOccurred",
+} as const;
+
+async function fireHaptic(kind: HapticKind) {
+  const capabilities = await sdk.getCapabilities();
+  if (!capabilities.includes(HAPTIC_CAPABILITY[kind])) return;
+  if (kind === "selection") await sdk.haptics.selectionChanged();
+  else await sdk.haptics.notificationOccurred(kind);
+}
 
 export const miniAppFrameHost: FrameHost = {
   ready() {
@@ -30,6 +49,16 @@ export const miniAppFrameHost: FrameHost = {
   },
   async openUrl(url) {
     await sdk.actions.openUrl(url);
+  },
+  async viewCast(hash, authorUsername) {
+    await sdk.actions.viewCast({ hash, ...(authorUsername ? { authorUsername } : {}) });
+  },
+  async haptic(kind) {
+    try {
+      await fireHaptic(kind);
+    } catch {
+      return;
+    }
   },
   async composeCast(draft) {
     await sdk.actions.composeCast(draft as Parameters<typeof sdk.actions.composeCast>[0]);
@@ -54,6 +83,10 @@ export const browserFrameHost: FrameHost = {
   async openUrl(url) {
     openInNewTab(url);
   },
+  async viewCast(hash) {
+    openInNewTab(`${CAST_URL}/${hash}`);
+  },
+  async haptic() {},
   async composeCast({ text, embeds = [] }) {
     const params = new URLSearchParams({ text });
     embeds.forEach((embed) => params.append("embeds[]", embed));

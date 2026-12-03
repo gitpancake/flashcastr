@@ -5,10 +5,20 @@ const sdkActions = vi.hoisted(() => ({
   openUrl: vi.fn(),
   composeCast: vi.fn(),
   signIn: vi.fn(),
+  viewCast: vi.fn(),
 }));
+const sdkHaptics = vi.hoisted(() => ({
+  impactOccurred: vi.fn(),
+  notificationOccurred: vi.fn(),
+  selectionChanged: vi.fn(),
+}));
+const sdkCapabilities = vi.hoisted(() => ({ getCapabilities: vi.fn() }));
 vi.mock("@farcaster/miniapp-sdk", () => {
   class RejectedByUser extends Error {}
-  return { default: { actions: sdkActions }, SignIn: { RejectedByUser } };
+  return {
+    default: { actions: sdkActions, haptics: sdkHaptics, getCapabilities: sdkCapabilities.getCapabilities },
+    SignIn: { RejectedByUser },
+  };
 });
 
 const authClient = vi.hoisted(() => ({
@@ -48,6 +58,42 @@ describe("miniAppFrameHost", () => {
   });
 });
 
+describe("miniAppFrameHost.viewCast", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("opens the cast in the host viewer", async () => {
+    await miniAppFrameHost.viewCast("0xabc", "alice");
+    expect(sdkActions.viewCast).toHaveBeenCalledWith({ hash: "0xabc", authorUsername: "alice" });
+  });
+});
+
+describe("miniAppFrameHost.haptic", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("fires a selection haptic when the host supports it", async () => {
+    sdkCapabilities.getCapabilities.mockResolvedValue(["haptics.selectionChanged"]);
+    await miniAppFrameHost.haptic("selection");
+    expect(sdkHaptics.selectionChanged).toHaveBeenCalled();
+  });
+
+  it("fires a success notification haptic when supported", async () => {
+    sdkCapabilities.getCapabilities.mockResolvedValue(["haptics.notificationOccurred"]);
+    await miniAppFrameHost.haptic("success");
+    expect(sdkHaptics.notificationOccurred).toHaveBeenCalledWith("success");
+  });
+
+  it("does nothing when the host lacks the capability", async () => {
+    sdkCapabilities.getCapabilities.mockResolvedValue([]);
+    await miniAppFrameHost.haptic("selection");
+    expect(sdkHaptics.selectionChanged).not.toHaveBeenCalled();
+  });
+
+  it("swallows haptic failures", async () => {
+    sdkCapabilities.getCapabilities.mockRejectedValue(new Error("nope"));
+    await expect(miniAppFrameHost.haptic("selection")).resolves.toBeUndefined();
+  });
+});
+
 describe("browserFrameHost", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -57,6 +103,15 @@ describe("browserFrameHost", () => {
   it("opens urls in a new tab", async () => {
     await browserFrameHost.openUrl("https://a.test");
     expect(window.open).toHaveBeenCalledWith("https://a.test", "_blank", "noopener,noreferrer");
+  });
+
+  it("opens the cast on warpcast in a new tab", async () => {
+    await browserFrameHost.viewCast("0xabc", "alice");
+    expect(window.open).toHaveBeenCalledWith("https://warpcast.com/~/conversations/0xabc", "_blank", "noopener,noreferrer");
+  });
+
+  it("ignores haptics", async () => {
+    await expect(browserFrameHost.haptic("selection")).resolves.toBeUndefined();
   });
 
   it("composes a cast through the warpcast compose url", async () => {
