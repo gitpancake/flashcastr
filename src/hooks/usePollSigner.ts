@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { PollSignupStatusResponse, User, usersApi } from "~/lib/api.flashcastr.app/users";
-import { LOCAL_STORAGE_KEYS } from "~/lib/constants";
 
 const POLLING_INTERVAL = 2000;
 const POLLING_TIMEOUT = 300000;
@@ -69,15 +68,6 @@ const classifyResponse = (response: PollSignupStatusResponse): Outcome => {
   return { kind: "continue" };
 };
 
-const storeFid = (user: User) => {
-  if (!user.fid) return;
-  try {
-    localStorage.setItem(LOCAL_STORAGE_KEYS.FARCASTER_FID, user.fid.toString());
-  } catch (error) {
-    console.error("Failed to store fid:", error);
-  }
-};
-
 export const usePollSigner = ({
   signerUuid,
   username,
@@ -113,7 +103,6 @@ export const usePollSigner = ({
 
     const settleWithSuccess = (user: User) => {
       stop();
-      storeFid(user);
       callbacksRef.current.onSuccess(user);
       callbacksRef.current.onSettled?.();
     };

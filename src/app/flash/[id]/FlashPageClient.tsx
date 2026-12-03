@@ -1,23 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { getImageUrl } from "~/lib/help/getImageUrl";
 import { FadeInImage } from "~/components/atom/FadeInImage";
-import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
 
 interface FlashIdentificationInfo {
   id: number;
   matched_flash_id: string;
   matched_flash_name: string | null;
-  similarity: number;
-  confidence: number;
-}
-
-interface IdentifyMatch {
-  flash_id: number;
-  flash_name: string;
   similarity: number;
   confidence: number;
 }
@@ -46,13 +37,6 @@ interface FlashPageClientProps {
 export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps) {
   const router = useRouter();
 
-  const [showIdentifyModal, setShowIdentifyModal] = useState(false);
-  const [identifyLoading, setIdentifyLoading] = useState(false);
-  const [identifyMatches, setIdentifyMatches] = useState<IdentifyMatch[]>([]);
-  const [identifyError, setIdentifyError] = useState<string | null>(null);
-  const [savingId, setSavingId] = useState<number | null>(null);
-  const [currentIdentification, setCurrentIdentification] = useState(flash.identification);
-
   const handleBack = () => {
     if (window.history.length > 1) {
       router.back();
@@ -61,42 +45,9 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
     }
   };
 
-  const handleSelectMatch = async (match: IdentifyMatch) => {
-    if (!flash.ipfs_cid) return;
-
-    setSavingId(match.flash_id);
-
-    try {
-      const savedIdentification = await flashesApi.saveFlashIdentification(
-        flash.ipfs_cid,
-        match.flash_id.toString(),
-        match.flash_name,
-        match.similarity,
-        match.confidence
-      );
-
-      // Update local state with new identification
-      setCurrentIdentification({
-        id: savedIdentification.id,
-        matched_flash_id: savedIdentification.matched_flash_id,
-        matched_flash_name: savedIdentification.matched_flash_name,
-        similarity: savedIdentification.similarity,
-        confidence: savedIdentification.confidence,
-      });
-
-      setShowIdentifyModal(false);
-    } catch (error) {
-      console.error('Save identification error:', error);
-      setIdentifyError('Failed to save identification. Please try again.');
-    } finally {
-      setSavingId(null);
-    }
-  };
-
-  // Determine display name: use identification if confidence >= 80%, otherwise flash_id
-  const hasHighConfidenceId = currentIdentification?.confidence && currentIdentification.confidence >= 0.8;
-  const displayName = hasHighConfidenceId && currentIdentification?.matched_flash_name
-    ? currentIdentification.matched_flash_name
+  const hasHighConfidenceId = flash.identification?.confidence && flash.identification.confidence >= 0.8;
+  const displayName = hasHighConfidenceId && flash.identification?.matched_flash_name
+    ? flash.identification.matched_flash_name
     : `#${flash.flash_id.toLocaleString()}`;
 
   return (
@@ -132,7 +83,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
           </div>
 
           {/* Identification badge if available */}
-          {currentIdentification && (
+          {flash.identification && (
             <div className={`inline-flex items-center gap-1 px-2 py-1 text-xs rounded ${
               hasHighConfidenceId
                 ? 'bg-green-900 border border-green-400 text-green-400'
@@ -140,7 +91,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
             }`}>
               {hasHighConfidenceId ? '[ID VERIFIED]' : '[ID PENDING]'}
               <span className="opacity-70">
-                {(currentIdentification.confidence * 100).toFixed(0)}%
+                {(flash.identification.confidence * 100).toFixed(0)}%
               </span>
             </div>
           )}
@@ -193,82 +144,6 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
         <div className="absolute inset-0 border-2 border-green-400/20 animate-pulse pointer-events-none" />
       </div>
 
-      {/* Identify Modal */}
-      {showIdentifyModal && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 border-2 border-yellow-400 max-w-md w-full max-h-[80vh] overflow-y-auto">
-            <div className="p-4 border-b border-yellow-400/30">
-              <div className="flex items-center justify-between">
-                <h2 className="text-yellow-400 font-bold">IDENTIFY FLASH</h2>
-                <button
-                  onClick={() => setShowIdentifyModal(false)}
-                  className="text-yellow-400 hover:text-yellow-300"
-                >
-                  [X]
-                </button>
-              </div>
-            </div>
-
-            <div className="p-4">
-              {identifyLoading && (
-                <div className="text-center py-8">
-                  <div className="text-yellow-400 animate-pulse">Analyzing image...</div>
-                </div>
-              )}
-
-              {identifyError && (
-                <div className="text-red-400 text-sm p-2 bg-red-900/30 border border-red-400 rounded mb-4">
-                  {identifyError}
-                </div>
-              )}
-
-              {!identifyLoading && identifyMatches.length === 0 && !identifyError && (
-                <div className="text-gray-400 text-center py-8">
-                  No matches found
-                </div>
-              )}
-
-              {!identifyLoading && identifyMatches.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-gray-400 text-xs mb-4">
-                    Select the best match:
-                  </div>
-                  {identifyMatches.map((match) => (
-                    <button
-                      key={match.flash_id}
-                      onClick={() => handleSelectMatch(match)}
-                      disabled={savingId !== null}
-                      className={`w-full p-3 text-left border rounded transition-all ${
-                        savingId === match.flash_id
-                          ? 'border-green-400 bg-green-900/30'
-                          : 'border-gray-600 hover:border-yellow-400 hover:bg-gray-800'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-white font-bold">{match.flash_name}</span>
-                        <span className={`text-xs px-2 py-1 rounded ${
-                          match.confidence >= 0.8
-                            ? 'bg-green-900 text-green-400'
-                            : match.confidence >= 0.5
-                            ? 'bg-yellow-900 text-yellow-400'
-                            : 'bg-red-900 text-red-400'
-                        }`}>
-                          {(match.confidence * 100).toFixed(0)}%
-                        </span>
-                      </div>
-                      {savingId === match.flash_id && (
-                        <div className="text-green-400 text-xs mt-2 animate-pulse">
-                          Saving...
-                        </div>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

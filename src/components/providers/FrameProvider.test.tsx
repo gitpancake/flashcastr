@@ -123,7 +123,7 @@ describe("useFrame", () => {
     expect(screen.getByTestId("absent").textContent).toBe("no-context");
   });
 
-  it("registers each sdk event listener exactly once total, even with multiple consumers", async () => {
+  it("bootstraps the sdk exactly once total, even with multiple consumers", async () => {
     render(
       <FrameProvider>
         <Consumer testId="first" />
@@ -131,8 +131,9 @@ describe("useFrame", () => {
       </FrameProvider>
     );
 
-    await waitFor(() => expect(onMock).toHaveBeenCalled());
+    await waitFor(() => expect(readyMock).toHaveBeenCalled());
 
-    expect(onMock).toHaveBeenCalledTimes(6);
+    expect(readyMock).toHaveBeenCalledTimes(1);
+    expect(onMock).not.toHaveBeenCalled();
   });
 });
