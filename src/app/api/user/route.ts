@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { withApiGuard } from "~/lib/apiGuard";
+import { readJsonBody, withApiGuard } from "~/lib/apiGuard";
 import { usersApi } from "~/lib/api.flashcastr.app/users";
 
 export const PUT = withApiGuard(async (req, { fid: sessionFid }) => {
-  const { auto_cast } = await req.json();
+  const body = (await readJsonBody(req)) as { auto_cast?: unknown } | null;
+  const auto_cast = body?.auto_cast;
   if (typeof auto_cast !== "boolean") {
     return NextResponse.json({ error: "auto_cast must be a boolean" }, { status: 400 });
   }

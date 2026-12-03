@@ -1,6 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getSession } from '~/auth';
-import { FEATURES } from '~/lib/constants';
+import { NextResponse } from 'next/server';
+import { withApiGuard } from '~/lib/apiGuard';
 
 interface NeynarUser {
   fid: number;
@@ -22,13 +21,8 @@ interface NeynarSearchResponse {
 }
 
 // GET /api/admin/search-users?q=username
-export async function GET(request: NextRequest) {
+export const GET = withApiGuard(async (request) => {
   try {
-    const session = await getSession();
-    if (!session?.user?.fid || session.user.fid !== FEATURES.ADMIN_FID) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-    }
-
     const { searchParams } = new URL(request.url);
     const query = searchParams.get('q');
 
@@ -86,4 +80,4 @@ export async function GET(request: NextRequest) {
     console.error('Error searching users:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
-}
+}, { admin: true });
