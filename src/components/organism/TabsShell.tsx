@@ -73,7 +73,7 @@ export default function TabsShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {farcasterFid && !isLoadingUser && !isUserError && !appUser && (
+      {farcasterFid && !isLoadingUser && !isUserError && !appUser && !setupFlow.isSkipped && (
         <div className="bg-gray-900 border-b border-green-400 p-3 text-center text-green-400 text-sm font-mono">
           <p>
             {">>> CONNECT FLASH INVADERS ACCOUNT <<<"}{" "}
