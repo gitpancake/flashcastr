@@ -16,7 +16,13 @@ afterEach(() => {
   cleanup();
   replace.mockClear();
   currentSearchParams = new URLSearchParams();
+  window.history.replaceState(null, "", "/");
 });
+
+function setUrlQuery(query: string) {
+  currentSearchParams = new URLSearchParams(query);
+  window.history.replaceState(null, "", `/global?${query}`);
+}
 
 describe("useUrlParam", () => {
   it("returns the default when the param is absent", () => {
@@ -25,7 +31,7 @@ describe("useUrlParam", () => {
   });
 
   it("reads the value from the URL", () => {
-    currentSearchParams = new URLSearchParams("sort=cities");
+    setUrlQuery("sort=cities");
     const { result } = renderHook(() => useUrlParam<string>("sort", "flashes"));
     expect(result.current[0]).toBe("cities");
   });
@@ -37,14 +43,14 @@ describe("useUrlParam", () => {
   });
 
   it("removes the param when set back to the default", () => {
-    currentSearchParams = new URLSearchParams("sort=cities&city=Paris");
+    setUrlQuery("sort=cities&city=Paris");
     const { result } = renderHook(() => useUrlParam<string>("sort", "flashes"));
     act(() => result.current[1]("flashes"));
     expect(replace).toHaveBeenCalledWith("/global?city=Paris", { scroll: false });
   });
 
   it("keeps other params and drops the query string when none remain", () => {
-    currentSearchParams = new URLSearchParams("city=Paris");
+    setUrlQuery("city=Paris");
     const { result } = renderHook(() => useUrlParam<string | null>("city", null));
     act(() => result.current[1](null));
     expect(replace).toHaveBeenCalledWith("/global", { scroll: false });
