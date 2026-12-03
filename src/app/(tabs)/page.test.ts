@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("~/components/organism/App", () => ({ default: () => null }));
+vi.mock("~/components/organism/FeedPage", () => ({ default: () => null }));
 
 describe("home generateMetadata", () => {
   it("does not replace the layout's og:image and og:url", async () => {

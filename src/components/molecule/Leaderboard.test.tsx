@@ -7,6 +7,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
+vi.mock("~/hooks/useUrlParam", async () => {
+  const { useState } = await import("react");
+  return { useUrlParam: <T,>(_key: string, defaultValue: T) => useState<T>(defaultValue) };
+});
 import { Leaderboard } from "./Leaderboard";
 
 const users = [

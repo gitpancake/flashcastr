@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import App from "~/components/organism/App";
+import FeedPage from "~/components/organism/FeedPage";
 
 const appUrl = process.env.NEXT_PUBLIC_URL;
 
@@ -36,9 +36,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Home() {
-  return (
-    <div className="flex w-full justify-center">
-      <App />
-    </div>
-  );
+  return <FeedPage />;
 }

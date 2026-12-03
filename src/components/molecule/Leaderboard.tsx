@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { useUrlParam } from "~/hooks/useUrlParam";
 import Link from "next/link";
 import Image from "next/image";
 import { formatFlashCount } from "~/lib/badges";
@@ -48,7 +49,8 @@ const SORT_MODES: Record<SortMode, SortModeConfig> = {
 };
 
 export function Leaderboard({ users, currentUsername, onSelectPlayer, isLoading, isError, onRetry }: LeaderboardProps) {
-  const [sortBy, setSortBy] = useState<SortMode>('flashes');
+  const [sortParam, setSortBy] = useUrlParam<string>('sort', 'flashes');
+  const sortBy: SortMode = sortParam in SORT_MODES ? (sortParam as SortMode) : 'flashes';
 
   const sortedUsers = useMemo(() => {
     const sorted = [...users].sort(SORT_MODES[sortBy].comparator);

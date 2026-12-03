@@ -1,35 +1,19 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { KeyHint } from "~/components/atom/KeyHint";
-
-export type NavTab = 'feed' | 'global' | 'leaderboard' | 'achievements' | 'progress';
-
-export interface TabDefinition {
-  id: NavTab;
-  label: string;
-  icon: string;
-  key: string;
-  requiresUser: boolean;
-}
-
-export const TAB_DEFINITIONS: TabDefinition[] = [
-  { id: 'feed', label: 'FEED', icon: '>', key: 'F', requiresUser: false },
-  { id: 'global', label: 'GLOBAL', icon: '*', key: 'G', requiresUser: false },
-  { id: 'leaderboard', label: 'BOARD', icon: '#', key: 'L', requiresUser: false },
-  { id: 'progress', label: 'PROGRESS', icon: '↑', key: 'P', requiresUser: true },
-  { id: 'achievements', label: 'ACHIEVE', icon: '+', key: 'A', requiresUser: true },
-];
+import { TAB_DEFINITIONS, tabFromPathname } from "~/lib/tabs";
 
 interface RetroNavProps {
-  activeTab: NavTab;
-  onTabChange: (tab: NavTab) => void;
   hasUserContext?: boolean;
   className?: string;
   currentUserFid?: number;
 }
 
-export function RetroNav({ activeTab, onTabChange, hasUserContext = true, className = "" }: RetroNavProps) {
+export function RetroNav({ hasUserContext = true, className = "" }: RetroNavProps) {
 
+  const activeTab = tabFromPathname(usePathname());
   const tabs = TAB_DEFINITIONS.filter((tab) => !tab.requiresUser || hasUserContext);
 
   return (
@@ -57,14 +41,12 @@ export function RetroNav({ activeTab, onTabChange, hasUserContext = true, classN
 
       {/* Navigation Tabs - Horizontally Scrollable */}
       <div className="p-2 overflow-hidden">
-        <div role="tablist" aria-label="Sections" className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full sm:w-auto sm:max-w-fit bg-gray-900 border border-gray-700 font-mono scroll-smooth snap-x snap-mandatory mx-auto">
+        <nav aria-label="Sections" className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full sm:w-auto sm:max-w-fit bg-gray-900 border border-gray-700 font-mono scroll-smooth snap-x snap-mandatory mx-auto">
           {tabs.map((tab) => (
-            <button
+            <Link
               key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              onClick={() => onTabChange(tab.id)}
+              href={tab.href}
+              aria-current={activeTab === tab.id ? "page" : undefined}
               className={`
                 relative flex-1 sm:flex-shrink-0 px-4 sm:px-6 py-2 sm:py-3 min-h-[44px] text-xs sm:text-sm border-r border-gray-700 last:border-r-0
                 transition-all duration-200 snap-start
@@ -86,9 +68,9 @@ export function RetroNav({ activeTab, onTabChange, hasUserContext = true, classN
               {activeTab === tab.id && (
                 <div className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-green-400" />
               )}
-            </button>
+            </Link>
           ))}
-        </div>
+        </nav>
       </div>
 
       {/* Command Line Hint - Hide on mobile */}
