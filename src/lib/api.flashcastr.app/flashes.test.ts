@@ -76,3 +76,36 @@ describe("FlashesApi.getLeaderboard", () => {
     await expect(flashesApi.getLeaderboard(10)).rejects.toThrow(/flash_count/);
   });
 });
+
+describe("FlashesApi players lookups", () => {
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_FLASHCASTR_API_URL = "https://api.flashcastr.test";
+  });
+
+  function apiReplying(data: unknown) {
+    const flashesApi = new FlashesApi();
+    const post = vi.fn().mockResolvedValue({ data: { data } });
+    Object.assign(flashesApi, { api: { post } });
+    return { flashesApi, post };
+  }
+
+  it("searchPlayers sends searchFlashesPlayers with prefix and limit", async () => {
+    const { flashesApi, post } = apiReplying({ searchFlashesPlayers: ["SOUUNAL"] });
+
+    await expect(flashesApi.searchPlayers("sou", 5)).resolves.toEqual(["SOUUNAL"]);
+
+    const body = post.mock.calls[0][1];
+    expect(body.query).toContain("searchFlashesPlayers");
+    expect(body.variables).toEqual({ prefix: "sou", limit: 5 });
+  });
+
+  it("getAllPlayers still sends allFlashesPlayers", async () => {
+    const { flashesApi, post } = apiReplying({ allFlashesPlayers: ["alice"] });
+
+    await flashesApi.getAllPlayers("alice");
+
+    const body = post.mock.calls[0][1];
+    expect(body.query).toContain("allFlashesPlayers");
+    expect(body.variables).toEqual({ username: "alice" });
+  });
+});

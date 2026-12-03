@@ -8,13 +8,13 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 vi.mock("~/lib/api.flashcastr.app/flashes", () => ({
-  flashesApi: { getAllPlayers: vi.fn() },
+  flashesApi: { searchPlayers: vi.fn() },
 }));
 
 import SearchBar from "./SearchBar";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
 
-const getAllPlayers = vi.mocked(flashesApi.getAllPlayers);
+const searchPlayers = vi.mocked(flashesApi.searchPlayers);
 
 function Harness({ onSubmit }: { onSubmit?: (username: string) => void }) {
   const [value, setValue] = useState("");
@@ -41,7 +41,7 @@ describe("SearchBar", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     push.mockReset();
-    getAllPlayers.mockReset();
+    searchPlayers.mockReset();
   });
   afterEach(() => {
     cleanup();
@@ -50,7 +50,7 @@ describe("SearchBar", () => {
 
   it("ignores a slow reply for an older query", async () => {
     const slowOld = deferred<string[]>();
-    getAllPlayers.mockImplementation((query) =>
+    searchPlayers.mockImplementation((query) =>
       query === "al" ? slowOld.promise : Promise.resolve(["alice_new"])
     );
     render(<Harness />);
@@ -79,7 +79,7 @@ describe("SearchBar", () => {
   });
 
   it("keeps suggestions open as buttons when keyboard focus moves onto one", async () => {
-    getAllPlayers.mockResolvedValue(["alice"]);
+    searchPlayers.mockResolvedValue(["alice"]);
     render(<Harness />);
     const input = screen.getByPlaceholderText(/SEARCH USERNAME/);
     await typeQuery(input, "al");
@@ -93,8 +93,16 @@ describe("SearchBar", () => {
     expect(screen.getByRole("button", { name: /alice/ })).not.toBeNull();
   });
 
+  it("asks for prefix matches with a limit", async () => {
+    searchPlayers.mockResolvedValue(["SOUUNAL"]);
+    render(<Harness />);
+    await typeQuery(screen.getByPlaceholderText(/SEARCH USERNAME/), "sou");
+
+    expect(searchPlayers).toHaveBeenCalledWith("sou", 5);
+  });
+
   it("submits the suggestion when its button is activated", async () => {
-    getAllPlayers.mockResolvedValue(["alice"]);
+    searchPlayers.mockResolvedValue(["alice"]);
     const onSubmit = vi.fn();
     render(<Harness onSubmit={onSubmit} />);
     await typeQuery(screen.getByPlaceholderText(/SEARCH USERNAME/), "al");

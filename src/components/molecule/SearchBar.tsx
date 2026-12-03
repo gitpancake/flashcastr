@@ -45,7 +45,7 @@ export default function SearchBar({
     let isStale = false;
     setIsLoading(true);
     flashesApi
-      .getAllPlayers(debouncedValue)
+      .searchPlayers(debouncedValue, 5)
       .then((players) => {
         if (!isStale) setSuggestions(players.slice(0, 5).map((username) => ({ username })));
       })
