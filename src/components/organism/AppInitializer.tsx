@@ -148,7 +148,7 @@ export default function AppInitializer({ initialFlashes }: AppInitializerProps) 
   const renderTabContent = () => TAB_CONFIG[activeTab].render();
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-black">
+    <div className="flex flex-col w-full min-h-dvh bg-black">
       <RetroNav activeTab={activeTab} onTabChange={handleTabChange} hasUserContext={hasUserContext} currentUserFid={farcasterFid} />
       
       {farcasterFid && isUserError && (

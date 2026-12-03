@@ -51,7 +51,7 @@ export default function FlashPageClient({ flash, timeAgo }: FlashPageClientProps
     : `#${flash.flash_id.toLocaleString()}`;
 
   return (
-    <div className="w-full max-w-2xl mx-auto p-4 font-mono bg-black min-h-screen">
+    <div className="w-full max-w-2xl mx-auto p-4 font-mono bg-black min-h-dvh">
       {/* Action Bar */}
       <div className="mb-4 flex items-center gap-2">
         <button

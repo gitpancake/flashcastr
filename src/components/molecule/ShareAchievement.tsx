@@ -44,7 +44,7 @@ export function ShareAchievement({ badge, achievement, username, onClose }: Shar
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm font-mono p-2">
-      <div className="bg-black border-2 border-green-400 p-3 sm:p-4 max-w-sm w-full relative max-h-[90vh] overflow-y-auto">
+      <div className="bg-black border-2 border-green-400 p-3 sm:p-4 max-w-sm w-full relative max-h-[90dvh] overflow-y-auto">
         {/* Close button */}
         <button
           onClick={onClose}

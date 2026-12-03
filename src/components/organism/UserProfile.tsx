@@ -23,7 +23,7 @@ export default function UserProfile({ user }: { user?: User }) {
   }
 
   return (
-    <div className="w-full min-h-screen bg-black">
+    <div className="w-full min-h-dvh bg-black">
       {/* Profile Header - Consistent with ProfileSettings */}
       <div className="w-full max-w-4xl mx-auto p-2 sm:p-6 font-mono">
         {/* Small FLASHCASTR Header */}

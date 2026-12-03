@@ -42,7 +42,7 @@ export function Progress({ userProgress }: ProgressProps) {
   }
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-black text-green-400 font-mono p-4">
+    <div className="flex flex-col w-full min-h-dvh bg-black text-green-400 font-mono p-4">
       {/* Time Range Selector */}
       <div className="flex justify-center items-center gap-2 mb-4">
         <div className="flex gap-2 bg-gray-900 border border-green-400 p-1">
@@ -83,7 +83,7 @@ export function Progress({ userProgress }: ProgressProps) {
 
 function ListView({ data }: { data: DailyProgress[] }) {
   return (
-    <div className="max-h-[60vh] overflow-y-auto mb-4">
+    <div className="mb-4">
       {data.map((day) => (
         <ListItem key={day.date} day={day} />
       ))}
@@ -228,7 +228,7 @@ function EmptyState() {
 
 function NoUserState() {
   return (
-    <div className="flex items-center justify-center min-h-[60vh] p-8">
+    <div className="flex items-center justify-center min-h-[60dvh] p-8">
       <div className="border-2 border-green-400 p-8 text-center bg-gray-900">
         <pre className="text-green-400 text-xs mb-4">
 {`
