@@ -14,9 +14,11 @@ export const ToggleAutoCast = ({ auto_cast }: { auto_cast: boolean }) => {
       <p className="text-white text-base">Auto Casting</p>
       <div className="flex gap-2 items-center">
         <p className="text-white text-sm basis-10/12">When this is enabled, Flashcastr will automatically cast your flash to your Farcaster account.</p>
+        <label className="grow flex items-center justify-center min-w-[44px] min-h-[44px] cursor-pointer">
         <input
           type="checkbox"
-          className="grow"
+          aria-label="Auto cast"
+          className="w-5 h-5"
           checked={autoCast}
           onChange={async () => {
             const toastId = toast.loading("Updating auto cast...");
@@ -34,6 +36,7 @@ export const ToggleAutoCast = ({ auto_cast }: { auto_cast: boolean }) => {
             }
           }}
         />
+        </label>
       </div>
     </div>
   );

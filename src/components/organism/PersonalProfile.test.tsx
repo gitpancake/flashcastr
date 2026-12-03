@@ -63,4 +63,14 @@ describe("PersonalProfile request states", () => {
 
     expect(screen.getByText("loading")).not.toBeNull();
   });
+
+  it("labels the settings control and the view switcher", () => {
+    mockQueries({ data: { flashCount: 0, cities: [] } }, { data: [] });
+    render(<PersonalProfile user={user} />);
+
+    const settings = screen.getByRole("button", { name: "Settings" });
+    expect(settings.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByRole("tab", { name: /FEED/, selected: true })).not.toBeNull();
+    expect(screen.getByRole("tab", { name: /ACHIEVE/, selected: false })).not.toBeNull();
+  });
 });

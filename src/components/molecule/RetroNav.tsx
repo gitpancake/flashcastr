@@ -57,13 +57,16 @@ export function RetroNav({ activeTab, onTabChange, hasUserContext = true, classN
 
       {/* Navigation Tabs - Horizontally Scrollable */}
       <div className="p-2 overflow-hidden">
-        <div className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full sm:w-auto sm:max-w-fit bg-gray-900 border border-gray-700 font-mono scroll-smooth snap-x snap-mandatory mx-auto">
+        <div role="tablist" aria-label="Sections" className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full sm:w-auto sm:max-w-fit bg-gray-900 border border-gray-700 font-mono scroll-smooth snap-x snap-mandatory mx-auto">
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
               onClick={() => onTabChange(tab.id)}
               className={`
-                relative flex-1 sm:flex-shrink-0 px-4 sm:px-6 py-2 sm:py-3 text-xs sm:text-sm border-r border-gray-700 last:border-r-0
+                relative flex-1 sm:flex-shrink-0 px-4 sm:px-6 py-2 sm:py-3 min-h-[44px] text-xs sm:text-sm border-r border-gray-700 last:border-r-0
                 transition-all duration-200 snap-start
                 ${activeTab === tab.id
                   ? 'bg-green-400 text-black'
@@ -73,7 +76,7 @@ export function RetroNav({ activeTab, onTabChange, hasUserContext = true, classN
             >
               <div className="flex flex-col items-center gap-0.5 min-w-[60px] sm:min-w-[80px]">
                 <div className="text-base sm:text-lg">{tab.icon}</div>
-                <div className="font-bold whitespace-nowrap text-[10px] sm:text-sm">
+                <div className="font-bold whitespace-nowrap text-[11px] sm:text-sm">
                   <span className="hidden sm:inline"><KeyHint keyName={tab.key} /></span>
                   {tab.label}
                 </div>
