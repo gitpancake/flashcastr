@@ -1,137 +1,33 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { AvatarImage } from "~/components/atom/AvatarImage";
+import {
+  useAdminSearchUsers,
+  useExperimentalUserChange,
+  useExperimentalUsers,
+} from "~/hooks/api.flashcastr.app/useAdminExperimentalUsers";
 import SearchBar from "./SearchBar";
 
-interface SearchUser {
-  fid: number;
-  username: string;
-  displayName: string;
-  pfpUrl: string;
-  followerCount: number;
-  followingCount: number;
-}
-
-interface SearchResponse {
-  success: boolean;
-  users: SearchUser[];
-  query: string;
-  error?: string;
-}
-
 export function AdminPanel() {
-  const [experimentalUsers, setExperimentalUsers] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<SearchUser[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [submittedQuery, setSubmittedQuery] = useState("");
 
-  const loadExperimentalUsers = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`/api/admin/experimental-users`);
-      const data = await response.json();
+  const usersQuery = useExperimentalUsers();
+  const searchQueryResult = useAdminSearchUsers(submittedQuery);
+  const addUser = useExperimentalUserChange("POST");
+  const removeUser = useExperimentalUserChange("DELETE");
 
-      if (data.success) {
-        setExperimentalUsers(data.users);
-        setError(null);
-      } else {
-        setError(data.error || 'Failed to load experimental users');
-      }
-    } catch (err) {
-      console.error('Error loading experimental users:', err);
-      setError('Failed to load experimental users');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const experimentalUsers = usersQuery.data ?? [];
+  const searchResults = searchQueryResult.data ?? [];
+  const searchLoading = searchQueryResult.isFetching;
+  const loading = usersQuery.isPending;
+  const latestChange = addUser.submittedAt >= removeUser.submittedAt ? addUser : removeUser;
+  const error = [usersQuery, searchQueryResult, latestChange].find((query) => query.error)?.error?.message ?? null;
 
-  // Load experimental users on mount
-  useEffect(() => {
-    loadExperimentalUsers();
-  }, [loadExperimentalUsers]);
-
-  const searchUsers = async (query: string) => {
-    const trimmedQuery = query.trim();
-    if (trimmedQuery.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-
-    try {
-      setSearchLoading(true);
-      const response = await fetch(`/api/admin/search-users?q=${encodeURIComponent(trimmedQuery)}`);
-      const data: SearchResponse = await response.json();
-
-      if (data.success) {
-        setSearchResults(data.users);
-      } else {
-        console.error('Search error:', data.error);
-        setSearchResults([]);
-      }
-    } catch (err) {
-      console.error('Error searching users:', err);
-      setSearchResults([]);
-    } finally {
-      setSearchLoading(false);
-    }
-  };
-
-  const addExperimentalUser = async (userFid: number) => {
-    try {
-      const response = await fetch('/api/admin/experimental-users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userFid,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setExperimentalUsers(prev => [...prev, userFid]);
-        // Remove from search results to avoid confusion
-        setSearchResults(prev => prev.filter(user => user.fid !== userFid));
-        setError(null);
-      } else {
-        setError(data.message || 'Failed to add user');
-      }
-    } catch (err) {
-      console.error('Error adding user:', err);
-      setError('Failed to add user');
-    }
-  };
-
-  const removeExperimentalUser = async (userFid: number) => {
-    try {
-      const response = await fetch('/api/admin/experimental-users', {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userFid,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setExperimentalUsers(prev => prev.filter(fid => fid !== userFid));
-        setError(null);
-      } else {
-        setError(data.message || 'Failed to remove user');
-      }
-    } catch (err) {
-      console.error('Error removing user:', err);
-      setError('Failed to remove user');
-    }
-  };
+  const searchUsers = (query: string) => setSubmittedQuery(query.trim());
+  const addExperimentalUser = (userFid: number) => addUser.mutate(userFid);
+  const removeExperimentalUser = (userFid: number) => removeUser.mutate(userFid);
 
   if (loading) {
     return (
@@ -212,7 +108,7 @@ export function AdminPanel() {
                 </div>
                 <button
                   onClick={() => addExperimentalUser(user.fid)}
-                  disabled={experimentalUsers.includes(user.fid)}
+                  disabled={experimentalUsers.includes(user.fid) || addUser.isPending}
                   className="min-h-[44px] px-3 py-1 text-xs border border-foreground text-foreground hover:bg-foreground hover:text-background transition-all duration-base disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {experimentalUsers.includes(user.fid) ? '[✓] ADDED' : '[+] ADD'}
@@ -222,7 +118,7 @@ export function AdminPanel() {
           </div>
         )}
 
-        {searchQuery.trim().length >= 2 && searchResults.length === 0 && !searchLoading && (
+        {submittedQuery.length >= 2 && searchResults.length === 0 && !searchLoading && !searchQueryResult.isError && (
           <div className="text-muted text-xs mt-2">
             No users found for &quot;{searchQuery}&quot;
           </div>

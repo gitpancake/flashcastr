@@ -6,7 +6,8 @@ import { userFeedOptions } from "~/lib/queries/flashes";
 export function useUserFeed(
   fid?: number,
   search?: string,
-  initialData?: InfiniteData<FeedPage, FeedPageParam>
+  initialData?: InfiniteData<FeedPage, FeedPageParam>,
+  enabled: boolean = true
 ) {
-  return useInfiniteQuery({ ...userFeedOptions(fid, search), initialData });
+  return useInfiniteQuery({ ...userFeedOptions(fid, search), initialData, enabled });
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -18,7 +19,12 @@ const searchPlayers = vi.mocked(flashesApi.searchPlayers);
 
 function Harness({ onSubmit }: { onSubmit?: (username: string) => void }) {
   const [value, setValue] = useState("");
-  return <SearchBar value={value} onChange={(e) => setValue(e.target.value)} onSubmit={onSubmit} />;
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return (
+    <QueryClientProvider client={client}>
+      <SearchBar value={value} onChange={(e) => setValue(e.target.value)} onSubmit={onSubmit} />
+    </QueryClientProvider>
+  );
 }
 
 function deferred<T>() {
@@ -34,6 +40,9 @@ async function typeQuery(input: HTMLElement, query: string) {
   fireEvent.change(input, { target: { value: query } });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(350);
+  });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(50);
   });
 }
 

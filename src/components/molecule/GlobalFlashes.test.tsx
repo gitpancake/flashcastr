@@ -9,8 +9,8 @@ vi.mock("~/hooks/useUrlParam", async () => {
   return { useUrlParam: <T,>(_key: string, defaultValue: T) => useState<T>(defaultValue) };
 });
 const refetchFeed = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-vi.mock("@tanstack/react-query", () => ({
-  useInfiniteQuery: () => ({ data: { pages: [] }, isLoading: false, isError: false, refetch: refetchFeed }),
+vi.mock("~/hooks/api.flashcastr.app/useGlobalFlashes", () => ({
+  useGlobalFlashes: () => ({ data: { pages: [] }, isLoading: false, isError: false, refetch: refetchFeed }),
 }));
 vi.mock("~/hooks/useNewFlashes", () => ({ useNewFlashes: vi.fn(() => ({ newCount: 0 })) }));
 vi.mock("~/components/molecule/FlashGrid", () => ({ FlashGrid: () => <div>GRID</div> }));

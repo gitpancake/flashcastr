@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
+import { MIN_SEARCH_PREFIX_LENGTH, SUGGESTION_LIMIT, searchPlayersOptions } from "~/lib/queries/flashes";
 import useDebounce from "~/hooks/useDebounce";
 
 interface SearchBarProps {
@@ -28,39 +29,17 @@ export default function SearchBar({
   autoFocus = false 
 }: SearchBarProps) {
   const [isFocused, setIsFocused] = useState(false);
-  const [suggestions, setSuggestions] = useState<UserSuggestion[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const debouncedValue = useDebounce(value, 300);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const submit = onSubmit ?? ((username: string) => router.push(`/?search=${encodeURIComponent(username)}`));
 
-  useEffect(() => {
-    if (!isFocused) return;
-    if (!debouncedValue || debouncedValue.length < 2) {
-      setSuggestions([]);
-      return;
-    }
-
-    let isStale = false;
-    setIsLoading(true);
-    flashesApi
-      .searchPlayers(debouncedValue, 5)
-      .then((players) => {
-        if (!isStale) setSuggestions(players.slice(0, 5).map((username) => ({ username })));
-      })
-      .catch((error) => {
-        console.error("Error fetching suggestions:", error);
-        if (!isStale) setSuggestions([]);
-      })
-      .finally(() => {
-        if (!isStale) setIsLoading(false);
-      });
-
-    return () => {
-      isStale = true;
-    };
-  }, [debouncedValue, isFocused]);
+  const { data: players = [], isFetching: isLoading } = useQuery({
+    ...searchPlayersOptions(debouncedValue),
+    enabled: isFocused && debouncedValue.length >= MIN_SEARCH_PREFIX_LENGTH,
+    placeholderData: (previous) => (debouncedValue.length >= MIN_SEARCH_PREFIX_LENGTH ? previous : undefined),
+  });
+  const suggestions: UserSuggestion[] = isFocused ? players.slice(0, SUGGESTION_LIMIT).map((username) => ({ username })) : [];
 
   const handleFocus = () => {
     setIsFocused(true);
@@ -70,21 +49,18 @@ export default function SearchBar({
   const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
     if (event.currentTarget.contains(event.relatedTarget)) return;
     setIsFocused(false);
-    setSuggestions([]);
     onBlur?.();
   };
 
   const handleSuggestionClick = (username: string) => {
     onChange({ target: { value: username } } as React.ChangeEvent<HTMLInputElement>);
     setIsFocused(false);
-    setSuggestions([]);
     submit(username);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && value.trim()) {
       setIsFocused(false);
-      setSuggestions([]);
       submit(value.trim());
     }
     if (e.key === 'Escape') {

@@ -12,7 +12,7 @@ import Feed from "../molecule/Feed";
 export default function UserProfile({ user }: { user?: User }) {
   const { data: neynarUser, isLoading: neynarUserLoading } = useGetNeynarUser({ fid: user?.fid });
   const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useGetFlashStats(user?.fid);
-  const { data: feed, isPending: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useUserFeed(user?.fid);
+  const { data: feed, isPending: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useUserFeed(user?.fid, undefined, undefined, !!user?.fid);
   const flashes = feed?.pages[0]?.items;
 
   if (!neynarUserLoading && !neynarUser) {

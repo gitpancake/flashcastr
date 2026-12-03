@@ -1,33 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { SignerCheckStatus, SignerStatusResponse, usersApi } from "~/lib/api.flashcastr.app/users";
 
 type SignerCheckResult = Omit<SignerStatusResponse, "status"> & { status: SignerCheckStatus | "REQUEST_FAILED" };
 
 export const SignerStatus = ({ fid }: { fid: number }) => {
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<SignerCheckResult | null>(null);
+  const { mutate: checkSigner, isPending: loading, data, error, reset } = useMutation({
+    mutationFn: () => usersApi.checkSignerStatus(fid),
+    onSuccess: (response) => {
+      if (response.ok) toast.success("Signer OK");
+      else toast.error(`Signer BAD: ${response.status}`);
+    },
+    onError: (failure) => toast.error(failure.message || "Test failed"),
+  });
 
-  const handleTest = async () => {
-    setLoading(true);
-    setResult(null);
-    try {
-      const response = await usersApi.checkSignerStatus(fid);
-      setResult(response);
-      if (response.ok) {
-        toast.success("Signer OK");
-      } else {
-        toast.error(`Signer BAD: ${response.status}`);
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Test failed";
-      setResult({ ok: false, status: "REQUEST_FAILED", fid: null, message });
-      toast.error(message);
-    } finally {
-      setLoading(false);
-    }
+  const result: SignerCheckResult | null = data
+    ? data
+    : error
+      ? { ok: false, status: "REQUEST_FAILED", fid: null, message: error.message || "Test failed" }
+      : null;
+
+  const handleTest = () => {
+    reset();
+    checkSigner();
   };
 
   return (

@@ -6,8 +6,8 @@ import { FIRST_FEED_PAGE, fetchFeedPage, nextFeedPageParam } from "~/lib/feedPag
 import { queryKeys } from "~/lib/queryKeys";
 
 const ONE_HOUR_MS = 1000 * 60 * 60;
-const MIN_SEARCH_PREFIX_LENGTH = 2;
-const SUGGESTION_LIMIT = 5;
+export const MIN_SEARCH_PREFIX_LENGTH = 2;
+export const SUGGESTION_LIMIT = 5;
 
 export const userFeedOptions = (fid?: number, search?: string) =>
   infiniteQueryOptions({

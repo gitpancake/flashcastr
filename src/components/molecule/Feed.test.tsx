@@ -16,6 +16,7 @@ vi.mock("~/lib/api.flashcastr.app/globalFlashes", () => ({
   globalFlashesApi: { getGlobalFlashes: vi.fn() },
 }));
 
+import { DEFAULT_STALE_TIME_MS } from "~/lib/queryClient";
 import Feed from "./Feed";
 import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
@@ -35,7 +36,7 @@ function flashBy(player: string, userFid: number): Flash {
 }
 
 function renderFeed(props: React.ComponentProps<typeof Feed>) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: DEFAULT_STALE_TIME_MS } } });
   return render(
     <QueryClientProvider client={client}>
       <Feed {...props} />
