@@ -57,11 +57,13 @@ describe("PersonalProfile request states", () => {
     expect(screen.queryByRole("button", { name: "RETRY" })).toBeNull();
   });
 
-  it("shows a loader while loading", () => {
+  it("shows skeletons, not a full-screen logo, while loading", () => {
     mockQueries({ isLoading: true }, { isLoading: true });
-    render(<PersonalProfile user={user} />);
+    const { container } = render(<PersonalProfile user={user} />);
 
-    expect(screen.getByText("loading")).not.toBeNull();
+    expect(screen.queryByText("loading")).toBeNull();
+    expect(container.querySelectorAll("[data-skeleton-tile]").length).toBeGreaterThan(0);
+    expect(container.querySelector("[data-profile-skeleton]")).not.toBeNull();
   });
 
   it("labels the settings control and the view switcher", () => {

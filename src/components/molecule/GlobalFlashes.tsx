@@ -32,6 +32,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
   const {
     data,
     isLoading,
+    isPlaceholderData,
     isError,
     refetch,
     fetchNextPage,
@@ -47,6 +48,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
       if (!lastPage.hasNext) return undefined;
       return allPages.length + 1;
     },
+    placeholderData: (previous) => previous,
     refetchOnWindowFocus: false,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
@@ -195,6 +197,7 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
       <FlashGrid
         items={items}
         isLoading={isLoading}
+        isStale={isPlaceholderData}
         isError={isError}
         onRetry={() => refetch()}
         hasNextPage={hasNextPage}
