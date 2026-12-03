@@ -1,7 +1,7 @@
 "use client";
 
 import { AvatarImage } from "~/components/atom/AvatarImage";
-import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
+import { useUserFeed } from "~/hooks/api.flashcastr.app/useUserFeed";
 import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
 import { useGetNeynarUser } from "~/hooks/useGetNeynarUser";
 import { User } from "~/lib/api.flashcastr.app/users";
@@ -12,7 +12,8 @@ import Feed from "../molecule/Feed";
 export default function UserProfile({ user }: { user?: User }) {
   const { data: neynarUser, isLoading: neynarUserLoading } = useGetNeynarUser({ fid: user?.fid });
   const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useGetFlashStats(user?.fid);
-  const { data: flashes, isLoading: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useGetFidFlashes(user?.fid);
+  const { data: feed, isPending: flashesLoading, isError: flashesError, refetch: refetchFlashes } = useUserFeed(user?.fid);
+  const flashes = feed?.pages[0]?.items;
 
   if (!neynarUserLoading && !neynarUser) {
     return (
@@ -98,7 +99,7 @@ export default function UserProfile({ user }: { user?: User }) {
       )}
       {flashesError && <ErrorPanel message="Could not load flashes" onRetry={() => refetchFlashes()} />}
       {!flashesLoading && !flashesError && flashes && Array.isArray(flashes) && flashes.length > 0 && (
-        <Feed initialFlashes={flashes} fid={user?.fid} showHeader={false} />
+        <Feed fid={user?.fid} showHeader={false} />
       )}
 
       {/* No flashes message */}

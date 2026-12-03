@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("~/hooks/api.flashcastr.app/useGetFlashStats", () => ({ useGetFlashStats: vi.fn() }));
-vi.mock("~/hooks/api.flashcastr.app/useGetFidFlashes", () => ({ useGetFidFlashes: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useUserFeed", () => ({ useUserFeed: vi.fn() }));
 vi.mock("../atom/Loading", () => ({ Loading: () => <div>loading</div> }));
 vi.mock("../molecule/Feed", () => ({ default: () => <div>FEED_CONTENT</div> }));
 vi.mock("../molecule/Achievements", () => ({ Achievements: () => <div>ACHIEVEMENTS_CONTENT</div> }));
@@ -17,15 +17,15 @@ vi.mock("../molecule/ToggleAutoCast", () => ({ ToggleAutoCast: () => null }));
 
 import PersonalProfile from "./PersonalProfile";
 import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
-import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
+import { useUserFeed } from "~/hooks/api.flashcastr.app/useUserFeed";
 
 const mockedStats = vi.mocked(useGetFlashStats);
-const mockedFlashes = vi.mocked(useGetFidFlashes);
+const mockedFlashes = vi.mocked(useUserFeed);
 
-type Query = { data?: unknown; isLoading?: boolean; isError?: boolean; refetch?: () => void };
+type Query = { data?: unknown; isLoading?: boolean; isPending?: boolean; isError?: boolean; refetch?: () => void };
 function mockQueries(stats: Query, flashes: Query) {
   mockedStats.mockReturnValue({ isLoading: false, isError: false, refetch: vi.fn(), ...stats } as unknown as ReturnType<typeof useGetFlashStats>);
-  mockedFlashes.mockReturnValue({ isLoading: false, isError: false, refetch: vi.fn(), ...flashes } as unknown as ReturnType<typeof useGetFidFlashes>);
+  mockedFlashes.mockReturnValue({ isPending: false, isError: false, refetch: vi.fn(), ...flashes } as unknown as ReturnType<typeof useUserFeed>);
 }
 
 const user = { fid: 1, username: "alice" } as never;
@@ -50,7 +50,7 @@ describe("PersonalProfile request states", () => {
   });
 
   it("shows NO FLASHES FOUND only when the request succeeded with no flashes", () => {
-    mockQueries({ data: { flashCount: 0, cities: [] } }, { data: [] });
+    mockQueries({ data: { flashCount: 0, cities: [] } }, { data: { pages: [{ items: [] }] } });
     render(<PersonalProfile user={user} />);
 
     expect(screen.getByText("NO FLASHES FOUND")).not.toBeNull();
@@ -58,7 +58,7 @@ describe("PersonalProfile request states", () => {
   });
 
   it("shows skeletons, not a full-screen logo, while loading", () => {
-    mockQueries({ isLoading: true }, { isLoading: true });
+    mockQueries({ isLoading: true }, { isPending: true });
     const { container } = render(<PersonalProfile user={user} />);
 
     expect(screen.queryByText("loading")).toBeNull();
@@ -67,7 +67,7 @@ describe("PersonalProfile request states", () => {
   });
 
   it("labels the settings control and the view switcher", () => {
-    mockQueries({ data: { flashCount: 0, cities: [] } }, { data: [] });
+    mockQueries({ data: { flashCount: 0, cities: [] } }, { data: { pages: [{ items: [] }] } });
     render(<PersonalProfile user={user} />);
 
     const settings = screen.getByRole("button", { name: "Settings" });

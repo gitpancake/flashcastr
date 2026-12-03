@@ -1,41 +1,37 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { FlashGrid } from "~/components/molecule/FlashGrid";
 import { toFlashCard, type Flash } from "~/lib/flash";
-import { FIRST_FEED_PAGE, fetchFeedPage, fetchLatestFeedIds, nextFeedPageParam } from "~/lib/feedPage";
+import { FIRST_FEED_PAGE, fetchLatestFeedIds } from "~/lib/feedPage";
+import { useUserFeed } from "~/hooks/api.flashcastr.app/useUserFeed";
 import { NewFlashesPill } from "~/components/atom/NewFlashesPill";
 import { useNewFlashes } from "~/hooks/useNewFlashes";
 import { queryKeys } from "~/lib/queryKeys";
 
 type Props = {
-  initialFlashes: Flash[];
+  initialFlashes?: Flash[];
   fid?: number;
   showHeader?: boolean;
   search?: string;
   onClearSearch?: () => void;
 };
 
-export default function Feed({ initialFlashes, fid, showHeader = false, search, onClearSearch }: Props) {
+export default function Feed({ initialFlashes = [], fid, showHeader = false, search, onClearSearch }: Props) {
 
   const isSearching = !!search;
   const hasServerFlashes = initialFlashes.length > 0;
 
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isError, isPending, refetch } = useInfiniteQuery({
-    queryKey: queryKeys.userFlashesFeed(fid, search),
-    queryFn: ({ pageParam }) => fetchFeedPage(pageParam, fid, search),
-    getNextPageParam: (lastPage, allPages) => nextFeedPageParam(lastPage, allPages.length),
-    initialPageParam: FIRST_FEED_PAGE,
-    initialData: isSearching || !hasServerFlashes
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isError, isPending, refetch } = useUserFeed(
+    fid,
+    search,
+    isSearching || !hasServerFlashes
       ? undefined
       : {
           pages: [{ items: initialFlashes, viaFarcasterUsername: false }],
           pageParams: [FIRST_FEED_PAGE],
-        },
-    staleTime: 300_000,
-    refetchOnWindowFocus: false,
-  });
+        }
+  );
 
   const items = useMemo(
     () =>

@@ -11,16 +11,9 @@ describe("queryKeys.user", () => {
   });
 });
 
-describe("queryKeys.userFlashes", () => {
-  it("returns the single-page fetch key for a fid", () => {
-    expect(queryKeys.userFlashes(123)).toEqual(["flashes", 123]);
-  });
-});
-
 describe("queryKeys.userFlashesFeed", () => {
-  it("returns a feed-scoped key distinct from userFlashes for the same fid", () => {
+  it("returns a feed-scoped key for a fid", () => {
     expect(queryKeys.userFlashesFeed(123)).toEqual(["flashes", "feed", 123, undefined]);
-    expect(queryKeys.userFlashesFeed(123)).not.toEqual(queryKeys.userFlashes(123));
   });
 });
 

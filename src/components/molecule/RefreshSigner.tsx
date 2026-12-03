@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { isAnonymousUsername, useSignerFlow } from "~/hooks/useSignerFlow";
 import { SignerApproval } from "~/components/molecule/SignerApproval";
+import { queryKeys } from "~/lib/queryKeys";
 import { User } from "~/lib/api.flashcastr.app/users";
 
 export const RefreshSigner = ({ user }: { user: User }) => {
@@ -17,7 +18,7 @@ export const RefreshSigner = ({ user }: { user: User }) => {
     startFailureMessage: "Failed to start refresh.",
     onComplete: () => {
       toast.success("Signer refreshed.");
-      queryClient.invalidateQueries({ queryKey: ["user"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user() });
       close();
     },
   });
