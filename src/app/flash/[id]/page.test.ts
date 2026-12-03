@@ -66,6 +66,49 @@ describe("generateMetadata", () => {
   });
 });
 
+describe("generateMetadata with a missing city", () => {
+  it.each([null, ""])("never writes null into the description when city is %j", async (city) => {
+    vi.mocked(unifiedFlashesApi.getUnifiedFlash).mockResolvedValue({
+      ...baseFlash,
+      city,
+      text: "",
+      image_url: "https://api.flashcastr.app/i/42",
+    } as never);
+    const { generateMetadata } = await import("./page");
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ id: "42" }) });
+
+    expect(metadata.description).not.toMatch(/null/);
+    expect(metadata.openGraph?.description).not.toMatch(/null/);
+  });
+
+  it("never writes null into the title or description when the player is null", async () => {
+    vi.mocked(unifiedFlashesApi.getUnifiedFlash).mockResolvedValue({
+      ...baseFlash,
+      player: null,
+      image_url: "https://api.flashcastr.app/i/42",
+    } as never);
+    const { generateMetadata } = await import("./page");
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ id: "42" }) });
+
+    expect(metadata.title).not.toMatch(/null/);
+    expect(metadata.description).not.toMatch(/null/);
+  });
+
+  it("declares the 512x512 size of the flash image", async () => {
+    vi.mocked(unifiedFlashesApi.getUnifiedFlash).mockResolvedValue({
+      ...baseFlash,
+      image_url: "https://api.flashcastr.app/i/42",
+    });
+    const { generateMetadata } = await import("./page");
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ id: "42" }) });
+
+    expect(metadata.openGraph?.images).toMatchObject([{ width: 512, height: 512 }]);
+  });
+});
+
 describe("missing and failing flashes", () => {
   it.each(["abc", "1e3", "0x10"])("generateMetadata 404s on id %s without calling the API", async (id) => {
     const { generateMetadata } = await import("./page");

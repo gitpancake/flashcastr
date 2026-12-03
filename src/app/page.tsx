@@ -29,10 +29,6 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: appName,
-    openGraph: {
-      title: appName,
-      description: process.env.NEXT_PUBLIC_FRAME_DESCRIPTION,
-    },
     other: {
       "fc:frame": JSON.stringify(framePreviewMetadata),
     },
