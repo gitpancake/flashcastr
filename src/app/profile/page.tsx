@@ -1,7 +1,7 @@
 "use client";
 
 import { ErrorPanel } from "~/components/atom/ErrorPanel";
-import { Loading } from "~/components/atom/Loading";
+import { ProfileSkeleton } from "~/components/atom/ProfileSkeleton";
 import PersonalProfile from "~/components/organism/PersonalProfile";
 import Setup from "~/components/organism/Setup";
 import Link from "next/link";
@@ -19,7 +19,7 @@ export default function ProfilePage() {
   });
 
   if (viewer.status === "loading" || userLoading) {
-    return <Loading />;
+    return <ProfileSkeleton hasViewSwitcher />;
   }
 
   // If showing setup flow, render Setup component

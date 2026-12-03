@@ -26,10 +26,11 @@ describe("ProfilePage", () => {
   beforeEach(() => mockUser({}));
   afterEach(cleanup);
 
-  it("shows the loader, not the sign-in prompt, while the frame context is loading", () => {
+  it("shows the profile skeleton, not the sign-in prompt or the logo, while the frame context is loading", () => {
     mockedUseViewer.mockReturnValue({ status: "loading", fid: undefined } as ReturnType<typeof useViewer>);
-    render(<ProfilePage />);
-    expect(screen.getByText("loading")).toBeTruthy();
+    const { container } = render(<ProfilePage />);
+    expect(container.querySelector("[data-profile-skeleton]")).not.toBeNull();
+    expect(screen.queryByText("loading")).toBeNull();
     expect(screen.queryByText("PROFILE ACCESS")).toBeNull();
   });
 

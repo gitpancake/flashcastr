@@ -50,4 +50,11 @@ describe("Progress when the range changes", () => {
 
     expect(screen.getByTestId("progress-content").className).not.toContain("opacity-50");
   });
+
+  it("labels the statistics by the days it actually shows", () => {
+    mockProgress({ data: Array.from({ length: 7 }, (_, day) => ({ date: `2026-12-0${day + 1}`, count: 1 })) });
+    render(<Progress userProgress={userProgress} />);
+
+    expect(screen.getByText("(7 DAYS)", { exact: false })).not.toBeNull();
+  });
 });

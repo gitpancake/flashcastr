@@ -34,4 +34,25 @@ describe("useGetProgress when the range changes", () => {
     await waitFor(() => expect(result.current.data).toEqual([{ date: "14d", count: 2 }]));
     expect(result.current.isPlaceholderData).toBe(false);
   });
+
+  it("drops the previous data when the user changes, so one user never sees another's progress", async () => {
+    flashesApi.getProgress.mockImplementation(async (fid: number) => {
+      if (fid === 1) return [{ date: "u1", count: 1 }];
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return [{ date: "u2", count: 2 }];
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+
+    const { result, rerender } = renderHook(({ fid }) => useGetProgress(fid, 7), {
+      wrapper,
+      initialProps: { fid: 1 },
+    });
+    await waitFor(() => expect(result.current.data).toEqual([{ date: "u1", count: 1 }]));
+
+    rerender({ fid: 2 });
+    expect(result.current.data).toBeUndefined();
+  });
 });
