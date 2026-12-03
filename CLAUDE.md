@@ -10,10 +10,10 @@ Flashcastr is the frontend web app for the Flash Invaders broadcasting system. U
 - **API**: GraphQL via axios POST to `NEXT_PUBLIC_FLASHCASTR_API_URL`
 - **Auth**: next-auth with Neynar/Farcaster integration
 - **Web3**: viem + wagmi for wallet/Farcaster frame support
-- **Farcaster Frames**: @farcaster/frame-core, frame-node, frame-sdk, frame-wagmi-connector
+- **Farcaster Frames**: @farcaster/frame-node, frame-sdk, frame-wagmi-connector
 - **Caching**: @upstash/redis (optional)
 - **Dates**: date-fns
-- **Deployment**: Vercel (`npm run deploy:vercel`)
+- **Deployment**: Vercel (`vercel.json` runs `next build`)
 
 ## Project Structure
 
@@ -38,7 +38,6 @@ src/
     neynar/               # Farcaster/Neynar SDK integration
     constants.ts          # FETCH limits, feature flags
     badges.ts, favorites.ts, share.ts
-  styles/                 # Global CSS
 ```
 
 ## Key Files
@@ -50,7 +49,7 @@ src/
 | `src/components/molecule/GlobalFlashes.tsx` | Global flash feed with infinite scroll + city filtering |
 | `src/components/molecule/Feed.tsx` | Personal flash feed (authed user) |
 | `src/components/molecule/Leaderboard.tsx` | Player leaderboard (sortable by flashes/cities) |
-| `src/components/molecule/Progress.tsx` | User progress heatmap + streak tracking |
+| `src/components/molecule/Progress.tsx` | User progress by time range (7/14/30 days) |
 | `src/components/organism/AppInitializer.tsx` | Main view router (Feed/Global/Leaderboard) |
 | `src/lib/help/formatTimeAgo.ts` | Time display: "JUST NOW", "5M AGO", "3 HR AGO", "YESTERDAY", "7 DAYS AGO" |
 | `src/lib/help/getImageUrl.ts` | Pass-through of the API's `image_url` field |
@@ -63,7 +62,6 @@ npm run dev           # Start dev server
 npm run build         # Production build
 npm run build:check   # Build without linting
 npm run lint          # ESLint
-npm run deploy:vercel # Deploy to Vercel
 ```
 
 ## Environment Variables
