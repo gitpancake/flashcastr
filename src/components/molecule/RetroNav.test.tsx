@@ -23,6 +23,13 @@ describe("RetroNav top strip", () => {
     expect(linksIn(topNav()).map((l) => l.getAttribute("href"))).toEqual(TAB_DEFINITIONS.map((tab) => tab.href));
   });
 
+  it("puts the search button in the top strip and calls onSearch", () => {
+    const onSearch = vi.fn();
+    render(<RetroNav hasUserContext onSearch={onSearch} />);
+    fireEvent.click(within(topNav()).getByRole("button", { name: "Search", hidden: true }));
+    expect(onSearch).toHaveBeenCalledTimes(1);
+  });
+
   it("is hidden below md", () => {
     render(<RetroNav hasUserContext onSearch={vi.fn()} />);
     expect(topNav().className).toMatch(/\bhidden\b/);

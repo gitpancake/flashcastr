@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { KeyHint } from "~/components/atom/KeyHint";
+import { CONTENT_COLUMN } from "~/lib/layout";
 import { TAB_DEFINITIONS, tabFromPathname } from "~/lib/tabs";
 
 interface RetroNavProps {
@@ -20,15 +21,16 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
     <>
       <nav
         aria-label="Sections"
-        className={`hidden md:flex w-full justify-center bg-black border-b-2 border-green-400 p-2 font-mono ${className}`}
+        className={`hidden md:flex w-full bg-black border-b border-gray-700 py-2 font-mono ${className}`}
       >
-        <div className="flex bg-gray-900 border border-gray-700">
+        <div className={`flex items-center justify-center gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] ${CONTENT_COLUMN} px-6`}>
+        <div className="lg:col-start-2 flex bg-gray-900 border border-gray-700">
           {tabs.map((tab) => (
             <Link
               key={tab.id}
               href={tab.href}
               aria-current={activeTab === tab.id ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 min-h-[44px] min-w-[80px] px-6 py-3 text-sm border-r border-gray-700 last:border-r-0 transition-colors duration-200 ${
+              className={`flex flex-col items-center gap-0.5 min-h-[44px] min-w-[80px] px-3 lg:px-6 py-3 text-sm border-r border-gray-700 last:border-r-0 transition-colors duration-200 ${
                 activeTab === tab.id ? "bg-green-400 text-black" : "text-green-400 hover:bg-gray-800"
               }`}
             >
@@ -40,8 +42,17 @@ export function RetroNav({ hasUserContext = true, className = "", onSearch }: Re
             </Link>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={onSearch}
+          aria-label="Search"
+          className="lg:col-start-3 lg:justify-self-end min-h-[44px] px-3 py-2 text-xs font-mono border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-colors duration-200"
+        >
+          [🔍]<span className="hidden lg:inline"> SEARCH</span>
+        </button>
+        </div>
       </nav>
-      <p className="hidden md:block text-center pb-2 text-xs text-gray-400 font-mono">
+      <p className="hidden md:block text-center py-3 text-xs text-gray-400 font-mono">
         CLICK OR USE THE LETTER KEYS TO NAVIGATE • ? FOR HELP
       </p>
 

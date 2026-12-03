@@ -44,6 +44,11 @@ export interface FlashGridProps {
   ) => React.ReactNode;
 }
 
+function hasDistinctCaption({ text, city, player }: FlashCardData): boolean {
+  if (!text) return false;
+  return text.trim().toLowerCase() !== `${city}, ${player}`.toLowerCase();
+}
+
 function FlashCardContent({ item }: { item: FlashCardData }) {
   return (
     <>
@@ -61,7 +66,7 @@ function FlashCardContent({ item }: { item: FlashCardData }) {
         @ {item.player}
       </div>
       <div className="text-white text-xs sm:text-sm">{">"} {item.city}</div>
-      {item.text ? (
+      {hasDistinctCaption(item) ? (
         <div className="text-gray-300 text-[11px] sm:text-xs line-clamp-2">{item.text}</div>
       ) : null}
       <div className="text-gray-400 text-[11px] sm:text-xs">

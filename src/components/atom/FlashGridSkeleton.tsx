@@ -1,6 +1,6 @@
 export const FlashGridSkeleton = ({
   tiles = 8,
-  className = "w-full max-w-4xl mx-auto p-2 sm:p-6",
+  className = "w-full max-w-6xl mx-auto p-2 sm:p-6",
 }: {
   tiles?: number;
   className?: string;
