@@ -1,6 +1,7 @@
 "use client";
 
 import sdk, { type Context } from "@farcaster/frame-sdk";
+import { miniAppFrameHost } from "~/lib/frameHost";
 import React, { useContext, useEffect, useState } from "react";
 
 export type FrameStatus = "loading" | "ready" | "absent";
@@ -36,7 +37,7 @@ function useFrameBootstrap(): FrameContextType {
       setContext(resolvedContext);
       setStatus("ready");
 
-      sdk.actions.ready({});
+      miniAppFrameHost.ready();
     };
 
     load().catch((error) => {

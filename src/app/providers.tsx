@@ -1,15 +1,18 @@
 "use client";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
+import { useState } from "react";
 import { FrameProvider } from "~/components/providers/FrameProvider";
-import WagmiProvider from "~/components/providers/WagmiProvider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient());
+
   return (
     <SessionProvider>
-      <WagmiProvider>
+      <QueryClientProvider client={queryClient}>
         <FrameProvider>{children}</FrameProvider>
-      </WagmiProvider>
+      </QueryClientProvider>
     </SessionProvider>
   );
 }
