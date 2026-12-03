@@ -16,8 +16,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: (process.env.NEXT_PUBLIC_URL || "https://flashcastr.app") + "/frame-embed.png",
-        width: 1200,
-        height: 630,
+        width: 1320,
+        height: 881,
         alt: "Flashcastr - Space Invaders Flash Feed",
       },
     ],

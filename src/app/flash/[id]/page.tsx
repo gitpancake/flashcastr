@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!flash) return notFound();
 
   // Use Farcaster username if available, otherwise player name
-  const playerName = flash.farcaster_user?.username || flash.player;
+  const playerName = flash.farcaster_user?.username || flash.player || "unknown player";
   // Use identification name if available and confidence is high
   const flashName = flash.identification?.confidence && flash.identification.confidence >= 0.8
     ? flash.identification.matched_flash_name
@@ -38,9 +38,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = flashName
     ? `${flashName} by ${playerName} | Flashcastr`
     : `Flash #${flash.flash_id} by ${playerName} | Flashcastr`;
+  const location = flash.city ? ` from ${flash.city}` : "";
   const description = flash.text
-    ? `${flash.text} - Flash from ${flash.city} by ${playerName}`
-    : `Space Invaders flash from ${flash.city} by ${playerName}`;
+    ? `${flash.text} - Flash${location} by ${playerName}`
+    : `Space Invaders flash${location} by ${playerName}`;
 
   const baseUrl = process.env.NEXT_PUBLIC_URL || 'https://flashcastr.app';
   const url = `${baseUrl}/flash/${id}`;
@@ -76,8 +77,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
             images: [
               {
                 url: imageUrl,
-                width: 800,
-                height: 800,
+                width: 512,
+                height: 512,
                 alt: flashName ? `${flashName} by ${playerName}` : `Flash #${flash.flash_id} by ${playerName}`,
               }
             ],
