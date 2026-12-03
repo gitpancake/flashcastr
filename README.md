@@ -162,7 +162,6 @@ interface GlobalFlash {
 - `npm run build` - Build for production
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
-- `npm run deploy:vercel` - Deploy to Vercel
 
 ### Environment Setup
 
@@ -181,14 +180,7 @@ The app uses multiple environment files:
 
 ### Vercel (Recommended)
 
-```bash
-npm run deploy:vercel
-```
-
-This will:
-1. Build the application
-2. Configure environment variables
-3. Deploy to Vercel
+Connect the repo to Vercel. `vercel.json` runs `next build`, and every push to `main` deploys.
 
 ### Manual Deployment
 
@@ -236,7 +228,6 @@ All required environment variables are documented in `.env.example`. Copy it to 
 | `KV_REST_API_URL` | Vercel KV store URL | Optional |
 | `KV_REST_API_TOKEN` | Vercel KV store token | Optional |
 | `NEXT_PUBLIC_ADMIN_FID` | Admin Farcaster ID for special features | Optional |
-| `USE_TUNNEL` | Enable localtunnel for development | Optional |
 
 ## 🤝 Contributing
 

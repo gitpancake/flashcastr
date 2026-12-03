@@ -83,9 +83,7 @@ function useFrameBootstrap(): FrameContextType {
         setLastEvent("Primary button clicked");
       });
 
-      // Call ready action
       sdk.actions.ready({});
-
     };
 
     if (sdk && !isSDKLoaded) {
