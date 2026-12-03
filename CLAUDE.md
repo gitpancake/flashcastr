@@ -30,10 +30,10 @@ src/
     organism/             # AppInitializer (main view router), Setup, UserProfile
     providers/            # Context providers (Frame)
   hooks/
-    api.flashcastrs.app/  # React Query hooks for API data fetching
+    api.flashcastr.app/  # React Query hooks for API data fetching
   lib/
     api.flashcastr.app/   # API client classes (BaseApi, GlobalFlashesApi, FlashesApi, UsersApi)
-    help/                 # Utilities: formatTimeAgo, getImageUrl
+    help/                 # Utilities: formatTimeAgo
     neynar/               # Farcaster/Neynar SDK integration
     constants.ts          # FETCH limits, feature flags
     badges.ts
@@ -51,7 +51,6 @@ src/
 | `src/components/molecule/Progress.tsx` | User progress by time range (7/14/30 days) |
 | `src/components/organism/AppInitializer.tsx` | Main view router (Feed/Global/Leaderboard) |
 | `src/lib/help/formatTimeAgo.ts` | Time display: "JUST NOW", "5M AGO", "3 HR AGO", "YESTERDAY", "7 DAYS AGO" |
-| `src/lib/help/getImageUrl.ts` | Pass-through of the API's `image_url` field |
 | `src/lib/constants.ts` | FETCH.LIMIT=20, ADMIN_FID |
 
 ## Commands

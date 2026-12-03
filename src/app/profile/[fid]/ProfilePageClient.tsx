@@ -3,7 +3,7 @@
 import { ErrorPanel } from "~/components/atom/ErrorPanel";
 import { Loading } from "~/components/atom/Loading";
 import UserProfile from "~/components/organism/UserProfile";
-import { useGetUser } from "~/hooks/api.flashcastrs.app/useGetUser";
+import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 
 export default function ProfilePageClient({ fid }: { fid: number }) {
   const { data, isLoading: userLoading, isError: userError, refetch } = useGetUser(fid);

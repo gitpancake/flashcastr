@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/components/providers/FrameProvider", () => ({ useFrame: vi.fn() }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetUser", () => ({
+vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: vi.fn(),
 }));
 vi.mock("~/components/organism/PersonalProfile", () => ({ default: () => <div>personal-profile</div> }));
@@ -11,7 +11,7 @@ vi.mock("~/components/organism/Setup", () => ({ default: () => <div>setup</div> 
 vi.mock("~/components/atom/Loading", () => ({ Loading: () => <div>loading</div> }));
 
 import { useFrame } from "~/components/providers/FrameProvider";
-import { useGetUser } from "~/hooks/api.flashcastrs.app/useGetUser";
+import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
 import ProfilePage from "./page";
 
 const mockedUseFrame = vi.mocked(useFrame);

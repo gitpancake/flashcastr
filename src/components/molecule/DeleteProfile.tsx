@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FiTrash } from "react-icons/fi";
-import { useDeleteAppUser } from "~/hooks/useDeleteAppUser";
+import { useDeleteAppUser } from "~/hooks/api.flashcastr.app/useDeleteAppUser";
 
 export const DeleteProfile = () => {
   const router = useRouter();

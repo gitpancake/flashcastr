@@ -7,8 +7,8 @@ import { KeyHint } from "~/components/atom/KeyHint";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCreateSigner } from "~/hooks/useCreateAndStoreSigner";
-import { usePollSigner } from "~/hooks/usePollSigner";
+import { useCreateSigner } from "~/hooks/api.flashcastr.app/useCreateSigner";
+import { usePollSigner } from "~/hooks/api.flashcastr.app/usePollSigner";
 import { User } from "~/lib/api.flashcastr.app/users";
 
 type Phase =

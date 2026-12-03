@@ -4,15 +4,15 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: () => null }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetFlashStats", () => ({ useGetFlashStats: vi.fn() }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetFidFlashes", () => ({ useGetFidFlashes: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useGetFlashStats", () => ({ useGetFlashStats: vi.fn() }));
+vi.mock("~/hooks/api.flashcastr.app/useGetFidFlashes", () => ({ useGetFidFlashes: vi.fn() }));
 vi.mock("~/hooks/useGetNeynarUser", () => ({ useGetNeynarUser: vi.fn() }));
 vi.mock("../atom/FlashGridSkeleton", () => ({ FlashGridSkeleton: () => <div>skeleton</div> }));
 vi.mock("../molecule/Feed", () => ({ default: () => <div>FEED_CONTENT</div> }));
 
 import UserProfile from "./UserProfile";
-import { useGetFlashStats } from "~/hooks/api.flashcastrs.app/useGetFlashStats";
-import { useGetFidFlashes } from "~/hooks/api.flashcastrs.app/useGetFidFlashes";
+import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
+import { useGetFidFlashes } from "~/hooks/api.flashcastr.app/useGetFidFlashes";
 import { useGetNeynarUser } from "~/hooks/useGetNeynarUser";
 
 type Query = { data?: unknown; isLoading?: boolean; isError?: boolean; refetch?: () => void };

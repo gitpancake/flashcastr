@@ -6,13 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("~/components/providers/FrameProvider", () => ({
   useFrame: vi.fn(),
 }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetUser", () => ({
+vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({
   useGetUser: vi.fn(),
 }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetLeaderboard", () => ({
+vi.mock("~/hooks/api.flashcastr.app/useGetLeaderboard", () => ({
   useGetLeaderboard: vi.fn(),
 }));
-vi.mock("~/hooks/api.flashcastrs.app/useGetFlashStats", () => ({
+vi.mock("~/hooks/api.flashcastr.app/useGetFlashStats", () => ({
   useGetFlashStats: vi.fn(),
 }));
 vi.mock("~/hooks/useKeyboardShortcuts", () => ({
@@ -56,9 +56,9 @@ vi.mock("~/components/molecule/Achievements", () => ({
 
 import AppInitializer from "./AppInitializer";
 import { useFrame } from "~/components/providers/FrameProvider";
-import { useGetUser } from "~/hooks/api.flashcastrs.app/useGetUser";
-import { useGetLeaderboard } from "~/hooks/api.flashcastrs.app/useGetLeaderboard";
-import { useGetFlashStats } from "~/hooks/api.flashcastrs.app/useGetFlashStats";
+import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
+import { useGetLeaderboard } from "~/hooks/api.flashcastr.app/useGetLeaderboard";
+import { useGetFlashStats } from "~/hooks/api.flashcastr.app/useGetFlashStats";
 
 const mockedUseFrame = vi.mocked(useFrame);
 const mockedUseGetUser = vi.mocked(useGetUser);

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import App from "./app";
+import App from "~/components/organism/App";
 
 const appUrl = process.env.NEXT_PUBLIC_URL;
 

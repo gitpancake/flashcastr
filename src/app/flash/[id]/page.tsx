@@ -4,7 +4,6 @@ import { fromUnixTime } from "date-fns";
 import type { Metadata } from "next";
 import { unifiedFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
 import formatTimeAgo from "~/lib/help/formatTimeAgo";
-import { getImageUrl } from "~/lib/help/getImageUrl";
 import { parsePositiveId } from "~/lib/help/parsePositiveId";
 import FlashPageClient from "./FlashPageClient";
 
@@ -34,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     ? flash.identification.matched_flash_name
     : null;
 
-  const imageUrl = getImageUrl(flash);
+  const imageUrl = flash.image_url ?? "";
   const title = flashName
     ? `${flashName} by ${playerName} | Flashcastr`
     : `Flash #${flash.flash_id} by ${playerName} | Flashcastr`;
