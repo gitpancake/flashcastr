@@ -29,7 +29,7 @@ describe("TabsShell", () => {
         <SuspendingChild />
       </TabsShell>
     );
-    expect(screen.getByText("GLOBAL")).not.toBeNull();
+    expect(screen.getAllByRole("link", { name: "GLOBAL", hidden: true }).length).toBeGreaterThan(0);
   });
 
   it("renders the active tab's content", () => {
