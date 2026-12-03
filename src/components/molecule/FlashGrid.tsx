@@ -8,20 +8,8 @@ import { AlienLoader } from "~/components/atom/AlienLoader";
 import { FadeInImage } from "~/components/atom/FadeInImage";
 import { FlashGridSkeleton } from "~/components/atom/FlashGridSkeleton";
 import { FETCH } from "~/lib/constants";
+import type { FlashCardData } from "~/lib/flash";
 import formatTimeAgo from "~/lib/help/formatTimeAgo";
-
-export interface FlashCardData {
-  id: string;
-  flashId: number;
-  city: string;
-  player: string;
-  avatarUrl?: string | null;
-  imageSrc: string;
-  timestampSeconds: number;
-  text?: string | null;
-  imageHref: string;
-  playerHref?: string;
-}
 
 export interface FlashGridProps {
   items: FlashCardData[];

@@ -6,26 +6,43 @@ export type User = {
   auto_cast: boolean;
 };
 
-// Define the response type for the new initiateSignup mutation
+export type InitiateSignupStatus = "pending_approval" | "approved" | "generated" | "revoked";
+
+export type PollSignupStatus =
+  | "PENDING_APPROVAL"
+  | "APPROVED_FINALIZED"
+  | "REVOKED"
+  | "ERROR_NEYNAR_LOOKUP"
+  | "ERROR_FINALIZATION"
+  | `NEYNAR_STATUS_${string}`;
+
+export type SignerCheckStatus =
+  | "GENERATED"
+  | "APPROVED"
+  | "PENDING_APPROVAL"
+  | "REVOKED"
+  | "NO_SIGNER"
+  | "NEYNAR_LOOKUP_ERROR"
+  | "DECRYPT_ERROR";
+
 export interface InitiateSignupResponse {
   signer_uuid: string;
   public_key: string;
-  status: string; // e.g., "pending_approval", "approved"
+  status: InitiateSignupStatus;
   signer_approval_url?: string | null;
   fid?: number | null;
 }
 
-// Define the response type for the new pollSignupStatus query
 export interface PollSignupStatusResponse {
-  status: string; // "PENDING_APPROVAL", "APPROVED_FINALIZED", "REVOKED", etc.
+  status: PollSignupStatus;
   fid?: number | null;
-  user?: User | null; // Complete user object from the database
-  message?: string | null; // Optional additional information
+  user?: User | null;
+  message?: string | null;
 }
 
 export interface SignerStatusResponse {
   ok: boolean;
-  status: string; // "APPROVED", "PENDING_APPROVAL", "REVOKED", "NO_SIGNER", "NEYNAR_LOOKUP_ERROR", "DECRYPT_ERROR"
+  status: SignerCheckStatus;
   fid?: number | null;
   message?: string | null;
 }
@@ -156,21 +173,6 @@ export class UsersApi extends BaseApi {
     );
 
     return data.deleteUser;
-  }
-
-  public async signup(fid: number, signer_uuid: string, username: string, apiKey: string): Promise<void> {
-    await this.graphql<{ signup: { success: boolean; message: string } }>(
-      `
-        mutation Signup($fid: Int!, $signer_uuid: String!, $username: String!) {
-          signup(fid: $fid, signer_uuid: $signer_uuid, username: $username) {
-            success
-            message
-          }
-        }
-      `,
-      { fid, signer_uuid, username },
-      { headers: { "X-API-KEY": apiKey } }
-    );
   }
 }
 

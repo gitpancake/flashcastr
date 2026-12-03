@@ -1,9 +1,10 @@
-import { flashesApi, type FlashResponse } from "~/lib/api.flashcastr.app/flashes";
-import { globalFlashesApi, type GlobalFlash } from "~/lib/api.flashcastr.app/globalFlashes";
+import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
+import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
+import type { Flash } from "~/lib/flash";
 import { FETCH } from "~/lib/constants";
 
 export interface FeedPage {
-  items: FlashResponse[];
+  items: Flash[];
   viaFarcasterUsername: boolean;
 }
 
@@ -19,24 +20,6 @@ export function nextFeedPageParam(lastPage: FeedPage | undefined, pageCount: num
   return { page: pageCount + 1, viaFarcasterUsername: lastPage.viaFarcasterUsername };
 }
 
-function toFlashResponse(flash: GlobalFlash): FlashResponse {
-  return {
-    user_fid: 0,
-    user_pfp_url: "",
-    user_username: "",
-    cast_hash: "",
-    flash: {
-      flash_id: flash.flash_id,
-      player: flash.player,
-      city: flash.city,
-      timestamp: flash.timestamp ?? 0,
-      img: flash.img,
-      ipfs_cid: flash.ipfs_cid,
-      image_url: flash.image_url,
-    },
-  };
-}
-
 export async function fetchFeedPage(
   { page, viaFarcasterUsername }: FeedPageParam,
   fid?: number,
@@ -49,7 +32,7 @@ export async function fetchFeedPage(
 
   const byPlayer = await globalFlashesApi.getGlobalFlashes(page, FETCH.LIMIT, null, search);
   if (byPlayer.items.length > 0 || page > 1) {
-    return { items: byPlayer.items.map(toFlashResponse), viaFarcasterUsername: false };
+    return { items: byPlayer.items, viaFarcasterUsername: false };
   }
 
   const items = await flashesApi.getFlashes(1, FETCH.LIMIT, fid, search);

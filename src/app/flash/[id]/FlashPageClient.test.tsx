@@ -11,16 +11,16 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("~/components/atom/FadeInImage", () => ({ FadeInImage: () => null }));
 
+import { parseFlash } from "~/lib/flash";
 import FlashPageClient from "./FlashPageClient";
 
-const flash = {
-  flash_id: 7,
+const flash = parseFlash({
+  flash_id: "7",
   city: "Paris",
   player: "alice",
-  farcaster_fid: 42,
-  farcaster_username: "alice",
-  timestamp: 1700000000,
-} as never;
+  timestamp: "1700000000",
+  farcaster_user: { fid: 42, username: "alice", pfp_url: null, cast_hash: null },
+});
 
 describe("FlashPageClient", () => {
   afterEach(() => {
@@ -34,7 +34,7 @@ describe("FlashPageClient", () => {
   });
 
   it("falls back to a filtered feed link when the player has no Farcaster account", () => {
-    const noFid = { ...(flash as object), farcaster_fid: null, farcaster_username: null } as never;
+    const noFid = { ...flash, farcaster_user: null };
     render(<FlashPageClient flash={noFid} timeAgo="1 HR AGO" />);
 
     expect(screen.getByRole("link", { name: /alice/ }).getAttribute("href")).toBe("/?search=alice");

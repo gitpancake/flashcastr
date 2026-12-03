@@ -6,8 +6,8 @@ export const FLASH_CONFIDENCE_THRESHOLD = 0.8;
 const wireNumber = z.union([z.string(), z.number()]);
 
 const flashId = wireNumber.transform((value, ctx) => {
-  const parsed = typeof value === "number" ? value : parseInt(value, 10);
-  if (!Number.isFinite(parsed)) {
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isInteger(parsed)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: `not a flash id: ${value}` });
     return z.NEVER;
   }
@@ -89,6 +89,14 @@ export function parseFlashFeedItem(raw: unknown): Flash {
   return parseWith(flashFeedItemSchema, "flash", raw);
 }
 
+export function parseFlashFeed(raw: unknown): Flash[] {
+  return parseWith(z.array(flashFeedItemSchema), "flash", raw);
+}
+
+export function parseFlashList(raw: unknown): Flash[] {
+  return parseWith(z.array(flashSchema), "flash", raw);
+}
+
 const leaderboardEntrySchema = z
   .object({
     fid: z.number(),
@@ -109,10 +117,10 @@ export function parseLeaderboard(raw: unknown): LeaderboardEntry[] {
   return parseWith(z.array(leaderboardEntrySchema), "leaderboard", raw);
 }
 
-export function hasConfidentName(flash: Flash): boolean {
+export function confidentName(flash: Flash): string | null {
   const identification = flash.identification;
-  if (!identification?.matched_flash_name) return false;
-  return identification.confidence >= FLASH_CONFIDENCE_THRESHOLD;
+  if (!identification || identification.confidence < FLASH_CONFIDENCE_THRESHOLD) return null;
+  return identification.matched_flash_name;
 }
 
 export interface FlashCardData {

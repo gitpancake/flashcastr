@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FLASH_CONFIDENCE_THRESHOLD,
-  hasConfidentName,
+  confidentName,
   parseFlash,
   parseFlashFeedItem,
   parseLeaderboard,
@@ -46,6 +46,10 @@ describe("parseFlash errors", () => {
     expect(() => parseFlash(raw)).toThrow(/identification\.similarity/);
   });
 
+  it("rejects a flash_id that is only partly numeric", () => {
+    expect(() => parseFlash({ ...globalFlashFixture, flash_id: "12abc" })).toThrow(/flash_id/);
+  });
+
   it("maps a zero timestamp to null", () => {
     expect(parseFlash({ ...globalFlashFixture, timestamp: "0" }).timestamp).toBeNull();
   });
@@ -85,20 +89,20 @@ describe("parseLeaderboard", () => {
   });
 });
 
-describe("hasConfidentName", () => {
+describe("confidentName", () => {
   const withConfidence = (confidence: number) =>
     parseFlash({ ...globalFlashFixture, identification: { id: 1, matched_flash_id: "9", matched_flash_name: "PA_1", similarity: 1, confidence } });
 
-  it("is true at the threshold", () => {
-    expect(hasConfidentName(withConfidence(FLASH_CONFIDENCE_THRESHOLD))).toBe(true);
+  it("names the flash at the threshold", () => {
+    expect(confidentName(withConfidence(FLASH_CONFIDENCE_THRESHOLD))).toBe("PA_1");
   });
 
-  it("is false below the threshold", () => {
-    expect(hasConfidentName(withConfidence(0.79))).toBe(false);
+  it("gives no name below the threshold", () => {
+    expect(confidentName(withConfidence(0.79))).toBeNull();
   });
 
-  it("is false without an identification", () => {
-    expect(hasConfidentName(parseFlash(globalFlashFixture))).toBe(false);
+  it("gives no name without an identification", () => {
+    expect(confidentName(parseFlash(globalFlashFixture))).toBeNull();
   });
 });
 

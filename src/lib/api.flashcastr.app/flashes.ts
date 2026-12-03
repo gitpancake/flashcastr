@@ -1,53 +1,15 @@
 import { BaseApi } from "./base";
 
-export interface FlashUser {
-  fid: number;
-  pfp_url: string;
-  username: string;
-}
-
-export interface FlashData {
-  flash_id: number;
-  player: string;
-  city: string;
-  timestamp: number;
-  img: string;
-  ipfs_cid?: string;
-  image_url: string | null;
-}
-
-export interface FlashResponse {
-  user_fid: number;
-  user_pfp_url: string;
-  user_username: string;
-  flash: FlashData;
-  cast_hash: string;
-}
+import { parseFlashFeed, parseLeaderboard, type Flash, type LeaderboardEntry } from "~/lib/flash";
 
 export interface FlashStats {
   cities: string[];
   flashCount: number;
 }
 
-export interface LeaderboardEntry {
-  fid: number;
-  username: string;
-  pfp_url: string | null;
-  flash_count: number;
-  city_count: number;
-}
-
 export interface DailyProgress {
   date: string;
   count: number;
-}
-
-export interface FlashIdentification {
-  id: number;
-  matched_flash_id: string;
-  matched_flash_name: string | null;
-  similarity: number;
-  confidence: number;
 }
 
 const FLASH_NESTED_FIELDS = `
@@ -61,7 +23,7 @@ const FLASH_NESTED_FIELDS = `
 `;
 
 export class FlashesApi extends BaseApi {
-  public async getFlashes(page: number = 1, limit: number = 40, fid?: number, search?: string): Promise<FlashResponse[]> {
+  public async getFlashes(page: number = 1, limit: number = 40, fid?: number, search?: string): Promise<Flash[]> {
     const variables: Record<string, number | string | undefined> = {
       page,
       limit,
@@ -75,7 +37,7 @@ export class FlashesApi extends BaseApi {
       variables.username = search;
     }
 
-    const data = await this.graphql<{ flashes: FlashResponse[] }>(
+    const data = await this.graphql<{ flashes: unknown }>(
       `
         query Flashes($page: Int!, $limit: Int!, $fid: Int, $username: String) {
           flashes(page: $page, limit: $limit, fid: $fid, username: $username) {
@@ -92,7 +54,7 @@ export class FlashesApi extends BaseApi {
       variables
     );
 
-    return data.flashes;
+    return parseFlashFeed(data.flashes);
   }
 
   public async getFlashStats(fid?: number): Promise<FlashStats> {
@@ -136,29 +98,8 @@ export class FlashesApi extends BaseApi {
     return data.allFlashesPlayers || [];
   }
 
-  public async getFlashById(flashId: number | string): Promise<FlashResponse | null> {
-    const data = await this.graphql<{ flash: FlashResponse | null }>(
-      `
-        query Flash($flash_id: Int!) {
-          flash(flash_id: $flash_id) {
-            user_fid
-            user_pfp_url
-            user_username
-            flash {
-              ${FLASH_NESTED_FIELDS}
-            }
-            cast_hash
-          }
-        }
-      `,
-      { flash_id: Number(flashId) }
-    );
-
-    return data.flash ?? null;
-  }
-
   public async getLeaderboard(limit: number = 100): Promise<LeaderboardEntry[]> {
-    const data = await this.graphql<{ getLeaderboard: LeaderboardEntry[] }>(
+    const data = await this.graphql<{ getLeaderboard: unknown }>(
       `
         query GetLeaderboard($limit: Int) {
           getLeaderboard(limit: $limit) {
@@ -173,7 +114,7 @@ export class FlashesApi extends BaseApi {
       { limit }
     );
 
-    return data.getLeaderboard || [];
+    return parseLeaderboard(data.getLeaderboard ?? []);
   }
 
   public async getProgress(fid: number, days: number = 7, order: 'ASC' | 'DESC' = 'ASC', timezone?: string): Promise<DailyProgress[]> {
@@ -195,37 +136,6 @@ export class FlashesApi extends BaseApi {
       console.error('getProgress error:', error);
       throw error;
     }
-  }
-
-  public async saveFlashIdentification(
-    sourceIpfsCid: string,
-    matchedFlashId: string,
-    matchedFlashName: string | null,
-    similarity: number,
-    confidence: number
-  ): Promise<FlashIdentification> {
-    const data = await this.graphql<{ saveFlashIdentification: FlashIdentification }>(
-      `
-        mutation SaveFlashIdentification($source_ipfs_cid: String!, $matched_flash_id: String!, $matched_flash_name: String, $similarity: Float!, $confidence: Float!) {
-          saveFlashIdentification(source_ipfs_cid: $source_ipfs_cid, matched_flash_id: $matched_flash_id, matched_flash_name: $matched_flash_name, similarity: $similarity, confidence: $confidence) {
-            id
-            matched_flash_id
-            matched_flash_name
-            similarity
-            confidence
-          }
-        }
-      `,
-      {
-        source_ipfs_cid: sourceIpfsCid,
-        matched_flash_id: matchedFlashId,
-        matched_flash_name: matchedFlashName,
-        similarity,
-        confidence,
-      }
-    );
-
-    return data.saveFlashIdentification;
   }
 }
 
