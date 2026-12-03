@@ -10,6 +10,14 @@ declare module "next-auth" {
   }
 }
 
+export function createEthereumConnector() {
+  const rpcUrl = process.env.OPTIMISM_RPC_URL;
+  if (!rpcUrl) {
+    console.warn("OPTIMISM_RPC_URL is not set, sign-in verification uses the rate-limited public RPC");
+  }
+  return viemConnector({ rpcUrl });
+}
+
 function getDomainFromUrl(urlString: string | undefined): string {
   if (!urlString) {
     if (process.env.NODE_ENV === "production") {
@@ -70,7 +78,7 @@ export const authOptions: AuthOptions = {
         }
 
         const appClient = createAppClient({
-          ethereum: viemConnector(),
+          ethereum: createEthereumConnector(),
         });
 
         const domain = getDomainFromUrl(process.env.NEXTAUTH_URL);
