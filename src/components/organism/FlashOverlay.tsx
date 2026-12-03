@@ -16,7 +16,7 @@ export default function FlashOverlay({ flash, timeAgo }: FlashOverlayProps) {
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && router.back()}>
-      <DialogContent placement="top" className="max-w-lg p-0 border-0 bg-transparent top-4 sm:top-10">
+      <DialogContent placement="top" hasFadeTransition className="max-w-lg p-0 border-0 bg-transparent top-4 sm:top-10">
         <DialogTitle className="sr-only">{flashName}</DialogTitle>
         <DialogDescription className="sr-only">Flash photo details</DialogDescription>
         <button

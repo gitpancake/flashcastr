@@ -26,19 +26,15 @@ describe("FlashDetail", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
 
-  it("crops the image to fill the square by default", () => {
+  it("shows the whole image with no crop toggle", () => {
     render(<FlashDetail flash={flash} timeAgo="1 HR AGO" />);
-    expect(screen.getByRole("img", { name: "Flash 7" }).className).toContain("object-cover");
+    expect(screen.getByRole("img", { name: "Flash 7" }).className).toContain("object-contain");
+    expect(screen.queryByText(/CROPPED/)).toBeNull();
   });
 
-  it("shows the whole image uncropped and toggles back", () => {
-    render(<FlashDetail flash={flash} timeAgo="1 HR AGO" />);
-
-    fireEvent.click(screen.getByRole("button", { name: /VIEW UNCROPPED/ }));
-    expect(screen.getByRole("img", { name: "Flash 7" }).className).toContain("object-contain");
-
-    fireEvent.click(screen.getByRole("button", { name: /VIEW CROPPED/ }));
-    expect(screen.getByRole("img", { name: "Flash 7" }).className).toContain("object-cover");
+  it("carries no shared layout id", () => {
+    const { container } = render(<FlashDetail flash={flash} timeAgo="1 HR AGO" />);
+    expect(container.querySelector("[data-projection-id]")).toBeNull();
   });
 
   it("opens the cast through the host viewer", () => {

@@ -18,17 +18,24 @@ export function DialogDescription({ className, ...props }: ComponentPropsWithout
 
 interface DialogContentProps extends ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   placement?: "center" | "top";
+  hasFadeTransition?: boolean;
 }
 
-export function DialogContent({ className, placement = "center", children, ...props }: DialogContentProps) {
+const FADE_TRANSITION =
+  "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 duration-150";
+
+export function DialogContent({ className, placement = "center", hasFadeTransition = false, children, ...props }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/90 data-[state=open]:animate-fade-in" />
+      <DialogPrimitive.Overlay
+        className={cn("fixed inset-0 z-50 bg-background/90", hasFadeTransition ? FADE_TRANSITION : "data-[state=open]:animate-fade-in")}
+      />
       <DialogPrimitive.Content
         className={cn(
           "fixed left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 max-h-[90dvh] overflow-y-auto",
           "bg-surface border-2 border-foreground p-4 text-foreground",
           placement === "center" ? "top-1/2 -translate-y-1/2" : "top-20",
+          hasFadeTransition && FADE_TRANSITION,
           className
         )}
         {...props}

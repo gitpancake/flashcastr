@@ -1,14 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { m } from "motion/react";
-import { useState } from "react";
 import { AvatarImage } from "~/components/atom/AvatarImage";
 import { FadeInImage } from "~/components/atom/FadeInImage";
 import { useFrameHost } from "~/hooks/useFrameHost";
 import { confidentName, FLASH_CONFIDENCE_THRESHOLD, type Flash } from "~/lib/flash";
-import { flashImageLayoutId } from "~/lib/flashImage";
-import { SPRING } from "~/lib/motion";
 
 interface FlashDetailProps {
   flash: Flash;
@@ -17,7 +13,6 @@ interface FlashDetailProps {
 
 export function FlashDetail({ flash, timeAgo }: FlashDetailProps) {
   const frameHost = useFrameHost();
-  const [isUncropped, setIsUncropped] = useState(false);
 
   const verifiedName = confidentName(flash);
   const hasHighConfidenceId = flash.identification !== null && flash.identification.confidence >= FLASH_CONFIDENCE_THRESHOLD;
@@ -34,18 +29,14 @@ export function FlashDetail({ flash, timeAgo }: FlashDetailProps) {
 
   return (
     <div className="bg-background border-2 border-foreground overflow-hidden">
-      <m.div
-        layoutId={flashImageLayoutId(flash.flash_id)}
-        transition={SPRING}
-        className="aspect-square overflow-hidden relative bg-surface"
-      >
+      <div className="aspect-square overflow-hidden relative bg-surface">
         <FadeInImage
           src={flash.image_url ?? ""}
           alt={`Flash ${flash.flash_id}`}
           fill
-          className={isUncropped ? "object-contain" : "object-cover"}
+          className="object-contain"
         />
-      </m.div>
+      </div>
       <div className="p-4 space-y-3 bg-surface">
         <div className="text-foreground text-lg font-bold">{displayName}</div>
         {flash.identification && (
@@ -57,15 +48,6 @@ export function FlashDetail({ flash, timeAgo }: FlashDetailProps) {
             {hasHighConfidenceId ? '[ID VERIFIED]' : '[ID PENDING]'}
             <span className="opacity-70">{(flash.identification.confidence * 100).toFixed(0)}%</span>
           </div>
-        )}
-        {flash.image_url && (
-          <button
-            type="button"
-            onClick={() => setIsUncropped((current) => !current)}
-            className="flex items-center min-h-[44px] text-accent hover:opacity-80 text-xs underline"
-          >
-            {isUncropped ? "[ VIEW CROPPED ]" : "[ VIEW UNCROPPED ]"}
-          </button>
         )}
         <Link
           href={

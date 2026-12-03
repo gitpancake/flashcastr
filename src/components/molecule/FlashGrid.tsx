@@ -3,15 +3,12 @@
 import { fromUnixTime } from "date-fns";
 import { AvatarImage } from "~/components/atom/AvatarImage";
 import Link from "next/link";
-import { m } from "motion/react";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { AlienLoader } from "~/components/atom/AlienLoader";
 import { FadeInImage } from "~/components/atom/FadeInImage";
 import { FLASH_GRID_CLASSES, FlashGridSkeleton } from "~/components/atom/FlashGridSkeleton";
 import { FETCH } from "~/lib/constants";
 import type { FlashCardData } from "~/lib/flash";
-import { flashImageLayoutId } from "~/lib/flashImage";
-import { SPRING } from "~/lib/motion";
 import formatTimeAgo from "~/lib/help/formatTimeAgo";
 
 export interface FlashGridProps {
@@ -86,7 +83,7 @@ function DefaultFlashCard({
         className="block w-full aspect-square overflow-hidden relative active:opacity-75 transition-opacity"
         aria-label={"View flash #" + item.flashId}
       >
-        <m.div layoutId={flashImageLayoutId(item.flashId)} transition={SPRING} className="absolute inset-0">
+        <div className="absolute inset-0">
           <FadeInImage
             src={item.imageSrc}
             alt={"Flash " + item.flashId}
@@ -94,7 +91,7 @@ function DefaultFlashCard({
             sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
             className="object-cover group-hover:scale-105 transition-transform duration-base"
           />
-        </m.div>
+        </div>
       </Link>
       {item.playerHref ? (
         <Link
