@@ -4,6 +4,9 @@ import React, { useMemo } from "react";
 import { SlidingMarker } from "~/components/ui/SlidingMarker";
 import { useUrlParam } from "~/hooks/useUrlParam";
 import { useGetProgress } from "~/hooks/api.flashcastr.app/useGetProgress";
+import { useCountUp } from "~/hooks/useCountUp";
+import { HeatmapCalendar } from "~/components/molecule/HeatmapCalendar";
+import { toDayKey } from "~/lib/heatmap";
 import { DailyProgress } from "~/lib/api.flashcastr.app/flashes";
 import {
   calculateCurrentStreak,
@@ -23,6 +26,7 @@ interface ProgressProps {
 
 type TimeRange = 7 | 14 | 30;
 const TIME_RANGES: TimeRange[] = [7, 14, 30];
+const HEATMAP_DAYS = 365;
 
 export function Progress({ userProgress }: ProgressProps) {
   const [rangeParam, setTimeRange] = useUrlParam<number>('range', 30);
@@ -33,6 +37,8 @@ export function Progress({ userProgress }: ProgressProps) {
     timeRange,
     'DESC'
   );
+
+  const { data: yearData } = useGetProgress(userProgress?.fid, HEATMAP_DAYS, 'DESC');
 
   // Debug logging
   React.useEffect(() => {
@@ -47,6 +53,10 @@ export function Progress({ userProgress }: ProgressProps) {
 
   return (
     <div className="flex flex-col w-full min-h-dvh bg-background text-foreground p-4">
+      {yearData && yearData.length > 0 && (
+        <HeatmapCalendar data={yearData} today={toDayKey(new Date())} days={HEATMAP_DAYS} />
+      )}
+
       {/* Time Range Selector */}
       <div className="flex justify-center items-center gap-2 mb-4">
         <div className="flex gap-2 bg-surface border border-foreground p-1">
@@ -152,20 +162,39 @@ function SummaryStats({ data }: { data: DailyProgress[] }) {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <StatItem label="TOTAL FLASHES" value={stats.totalFlashes} />
-        <StatItem label="ACTIVE DAYS" value={`${stats.activeDays}/${data.length}`} />
+        <CountUpStat testId="stat-total-flashes" label="TOTAL FLASHES" target={stats.totalFlashes} />
+        <CountUpStat
+          label="ACTIVE DAYS"
+          target={stats.activeDays}
+          format={(count) => `${count}/${data.length}`}
+        />
         <StatItem label="DAILY AVG" value={stats.averagePerDay} />
-        <StatItem label="CURRENT STREAK" value={`${stats.currentStreak}d`} />
-        <StatItem label="LONGEST STREAK" value={`${stats.longestStreak}d`} />
+        <CountUpStat label="CURRENT STREAK" target={stats.currentStreak} format={(count) => `${count}d`} />
+        <CountUpStat label="LONGEST STREAK" target={stats.longestStreak} format={(count) => `${count}d`} />
       </div>
     </div>
   );
 }
 
-function StatItem({ label, value }: { label: string; value: string | number }) {
+function CountUpStat({
+  label,
+  target,
+  format = String,
+  testId,
+}: {
+  label: string;
+  target: number;
+  format?: (count: number) => string;
+  testId?: string;
+}) {
+  const count = useCountUp(target);
+  return <StatItem label={label} value={format(count)} testId={testId} />;
+}
+
+function StatItem({ label, value, testId }: { label: string; value: string | number; testId?: string }) {
   return (
     <div className="flex flex-col items-center text-center">
-      <div className="text-2xl font-bold text-foreground mb-1">{value}</div>
+      <div data-testid={testId} className="text-2xl font-bold text-foreground mb-1">{value}</div>
       <div className="text-xs text-muted">{label}</div>
     </div>
   );

@@ -6,7 +6,8 @@ interface CountUpOptions {
 }
 
 function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export function useCountUp(target: number, { steps = 8, stepMs = 60 }: CountUpOptions = {}): number {

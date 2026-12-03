@@ -58,3 +58,41 @@ describe("Progress when the range changes", () => {
     expect(screen.getByText("(7 DAYS)", { exact: false })).not.toBeNull();
   });
 });
+
+describe("Progress heatmap", () => {
+  it("fetches a year of days for the heatmap alongside the selected range", () => {
+    mockProgress({});
+    render(<Progress userProgress={userProgress} />);
+
+    const requestedDays = mockedProgress.mock.calls.map(([, days]) => days);
+    expect(requestedDays).toContain(365);
+    expect(requestedDays).toContain(30);
+  });
+
+  it("shows the heatmap above the day list", () => {
+    mockProgress({});
+    render(<Progress userProgress={userProgress} />);
+
+    const heatmap = screen.getByRole("region", { name: "Activity heatmap" });
+    const content = screen.getByTestId("progress-content");
+    expect(heatmap.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe("Progress headline stats", () => {
+  it("count up from zero on first view", () => {
+    mockProgress({ data: [{ date: "2026-12-01", count: 40 }] });
+    render(<Progress userProgress={userProgress} />);
+
+    expect(screen.getByTestId("stat-total-flashes").textContent).toBe("0");
+  });
+
+  it("show the final value at once under reduced motion", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    mockProgress({ data: [{ date: "2026-12-01", count: 40 }] });
+    render(<Progress userProgress={userProgress} />);
+
+    expect(screen.getByTestId("stat-total-flashes").textContent).toBe("40");
+    vi.unstubAllGlobals();
+  });
+});
