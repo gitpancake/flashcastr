@@ -40,6 +40,22 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const TOAST_OPTIONS = {
+  style: {
+    background: "hsl(var(--surface))",
+    color: "hsl(var(--foreground))",
+    borderRadius: "0px",
+    border: "1px solid hsl(var(--foreground))",
+    fontFamily: "inherit",
+    padding: "8px",
+  },
+  success: { iconTheme: { primary: "hsl(var(--foreground))", secondary: "hsl(var(--background))" } },
+  error: {
+    style: { border: "1px solid hsl(var(--danger))", color: "hsl(var(--danger))" },
+    iconTheme: { primary: "hsl(var(--danger))", secondary: "hsl(var(--background))" },
+  },
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -56,31 +72,7 @@ export default function RootLayout({
           <Header />
           {children}
           <Footer />
-          <Toaster
-            toastOptions={{
-              style: {
-                background: "#111827", // Dark gray, similar to bg-gray-900
-                color: "#FFFFFF", // White text
-                borderRadius: "0px",
-                border: "1px solid #8A63D2", // Purple border
-                fontFamily: "'Space Invaders', sans-serif", // Invader font
-                padding: "8px",
-                letterSpacing: "2px", // Added letter spacing
-              },
-              success: {
-                iconTheme: {
-                  primary: "#8A63D2", // Purple for success icon
-                  secondary: "#FFFFFF",
-                },
-              },
-              error: {
-                iconTheme: {
-                  primary: "#8A63D2", // Purple for error icon (can adjust if a red is preferred for error)
-                  secondary: "#FFFFFF",
-                },
-              },
-            }}
-          />
+          <Toaster toastOptions={TOAST_OPTIONS} />
         </Providers>
       </body>
     </html>

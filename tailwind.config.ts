@@ -11,6 +11,7 @@ export default {
         foreground: "hsl(var(--foreground) / <alpha-value>)",
         muted: "hsl(var(--muted) / <alpha-value>)",
         accent: "hsl(var(--accent) / <alpha-value>)",
+        warning: "hsl(var(--warning) / <alpha-value>)",
         danger: "hsl(var(--danger) / <alpha-value>)",
         surface: "hsl(var(--surface) / <alpha-value>)",
         "surface-raised": "hsl(var(--surface-raised) / <alpha-value>)",

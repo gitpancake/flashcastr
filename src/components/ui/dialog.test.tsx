@@ -39,6 +39,19 @@ describe("Dialog", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("lets a caller override the scroll box so popovers are not clipped", () => {
+    render(
+      <Dialog open>
+        <DialogContent className="overflow-visible">
+          <DialogTitle>T</DialogTitle>
+        </DialogContent>
+      </Dialog>
+    );
+    const classes = screen.getByRole("dialog").className;
+    expect(classes).toContain("overflow-visible");
+    expect(classes).not.toContain("overflow-y-auto");
+  });
+
   it("keeps focus inside when tabbing past the last control", () => {
     renderDialog();
     const dialog = screen.getByRole("dialog");

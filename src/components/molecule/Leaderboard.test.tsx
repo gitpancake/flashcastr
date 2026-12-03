@@ -50,17 +50,15 @@ describe("Leaderboard", () => {
     const flashesButton = screen.getByRole("button", { name: "FLASHES" });
     const citiesButton = screen.getByRole("button", { name: "CITIES" });
 
-    expect(flashesButton.className).toContain("bg-green-400");
-    expect(flashesButton.className).toContain("text-black");
-    expect(citiesButton.className).not.toContain("bg-green-400");
-    expect(citiesButton.className).toContain("text-green-400");
+    expect(flashesButton.getAttribute("aria-pressed")).toBe("true");
+    expect(flashesButton.querySelector("[data-marker]")).not.toBeNull();
+    expect(citiesButton.querySelector("[data-marker]")).toBeNull();
 
     fireEvent.click(citiesButton);
 
-    expect(citiesButton.className).toContain("bg-green-400");
-    expect(citiesButton.className).toContain("text-black");
-    expect(flashesButton.className).not.toContain("bg-green-400");
-    expect(flashesButton.className).toContain("text-green-400");
+    expect(citiesButton.getAttribute("aria-pressed")).toBe("true");
+    expect(citiesButton.querySelector("[data-marker]")).not.toBeNull();
+    expect(flashesButton.querySelector("[data-marker]")).toBeNull();
   });
 
   it("hands the tapped player to onSelectPlayer", () => {

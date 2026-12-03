@@ -12,7 +12,7 @@ export function DropdownMenuContent({ className, sideOffset = 4, ...props }: Com
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
-        className={clsx("z-50 min-w-[120px] bg-surface border-2 border-foreground font-mono", className)}
+        className={clsx("z-50 min-w-[120px] bg-surface border-2 border-foreground", className)}
         {...props}
       />
     </DropdownMenuPrimitive.Portal>
