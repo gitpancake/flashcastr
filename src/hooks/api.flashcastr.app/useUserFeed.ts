@@ -7,7 +7,8 @@ export function useUserFeed(
   fid?: number,
   search?: string,
   initialData?: InfiniteData<FeedPage, FeedPageParam>,
-  enabled: boolean = true
+  enabled: boolean = true,
+  initialDataUpdatedAt?: number
 ) {
-  return useInfiniteQuery({ ...userFeedOptions(fid, search), initialData, enabled });
+  return useInfiniteQuery({ ...userFeedOptions(fid, search), initialData, initialDataUpdatedAt, enabled });
 }

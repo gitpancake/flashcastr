@@ -11,18 +11,19 @@ import { queryKeys } from "~/lib/queryKeys";
 
 type Props = {
   initialFlashes?: Flash[];
+  initialFlashesFetchedAt?: number;
   fid?: number;
   showHeader?: boolean;
   search?: string;
   onClearSearch?: () => void;
 };
 
-export default function Feed({ initialFlashes = [], fid, showHeader = false, search, onClearSearch }: Props) {
+export default function Feed({ initialFlashes = [], initialFlashesFetchedAt, fid, showHeader = false, search, onClearSearch }: Props) {
 
   const isSearching = !!search;
   const hasServerFlashes = initialFlashes.length > 0;
 
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isError, isPending, refetch } = useUserFeed(
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isError, isPending, isRefetching, isRefetchError, refetch } = useUserFeed(
     fid,
     search,
     isSearching || !hasServerFlashes
@@ -30,7 +31,9 @@ export default function Feed({ initialFlashes = [], fid, showHeader = false, sea
       : {
           pages: [{ items: initialFlashes, viaFarcasterUsername: false }],
           pageParams: [FIRST_FEED_PAGE],
-        }
+        },
+    true,
+    initialFlashesFetchedAt
   );
 
   const items = useMemo(
@@ -100,9 +103,9 @@ export default function Feed({ initialFlashes = [], fid, showHeader = false, sea
         isLoading={isPending}
         isError={isError}
         onRetry={() => refetch()}
-        hasNextPage={hasNextPage}
+        hasNextPage={hasNextPage && !isRefetching}
         isFetchingNextPage={isFetchingNextPage}
-        fetchNextPage={fetchNextPage}
+        fetchNextPage={isRefetchError ? undefined : fetchNextPage}
         footerNote="DATA SOURCE: FLASHCASTR API"
       />
     </div>

@@ -4,9 +4,10 @@ import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
 import type { Flash } from "~/lib/flash";
 import { FETCH } from "~/lib/constants";
 
-export default async function FeedPage() {
+async function fetchServerFeed() {
+  const initialFlashesFetchedAt = Date.now();
   let initialFlashes: Flash[] = [];
-  
+
   try {
     initialFlashes = await flashesApi.getFlashes(FETCH.INITIAL_PAGE, FETCH.LIMIT);
   } catch (error) {
@@ -14,9 +15,15 @@ export default async function FeedPage() {
     // App will work in fallback mode with empty flashes
   }
 
+  return { initialFlashes, initialFlashesFetchedAt };
+}
+
+export default async function FeedPage() {
+  const serverFeed = await fetchServerFeed();
+
   return (
     <ErrorBoundary>
-      <HomeFeed initialFlashes={initialFlashes} />
+      <HomeFeed {...serverFeed} />
     </ErrorBoundary>
   );
 }
