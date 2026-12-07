@@ -11,7 +11,6 @@ Flashcastr is the frontend web app for the Flash Invaders broadcasting system. U
 - **Auth**: next-auth with Neynar/Farcaster integration
 - **Web3**: viem + wagmi for wallet/Farcaster frame support
 - **Farcaster Frames**: @farcaster/frame-node, frame-sdk, frame-wagmi-connector
-- **Caching**: @upstash/redis (optional)
 - **Dates**: date-fns
 - **Deployment**: Vercel (`vercel.json` runs `next build`). Only `main` deploys (`git.deploymentEnabled`: `main` true, `**` false). PRs get no Vercel preview or check, so a missing Vercel check is not a build failure. Build verdict = the production deploy after merge, plus a local `next build` in the cockpit when wanted. Lanes do not run `next build`. Don't use an Ignored Build Step: cancelled builds still count toward the Hobby 100/day limit.
 
@@ -23,7 +22,6 @@ src/
     api/                  # API routes (auth, neynar callbacks)
     flash/[id]/           # Individual flash detail page
     profile/[fid]/        # User profile page
-    admin/                # Admin panel
   components/
     atom/                 # Header, Footer, ErrorBoundary
     molecule/             # GlobalFlashes, Feed, Leaderboard, Progress, etc.
@@ -56,7 +54,7 @@ src/
 | `src/lib/relaySignIn.ts` | Browser Farcaster sign-in over the relay; `frameHost.ts` loads it with `import()` so auth crypto stays off page load |
 | `src/lib/frameHost.ts` | Mini app and browser host actions. Get the mini app SDK through `loadMiniAppSdk()`; client code imports it only as a type, so plain browsers never download it |
 | `src/lib/help/formatTimeAgo.ts` | Time display: "JUST NOW", "5M AGO", "3 HR AGO", "YESTERDAY", "7 DAYS AGO" |
-| `src/lib/constants.ts` | FETCH.LIMIT=20, ADMIN_FID |
+| `src/lib/constants.ts` | FETCH.LIMIT=20 |
 
 ## Commands
 
@@ -77,7 +75,6 @@ npm run lint          # ESLint
 | `NEXTAUTH_URL` | Yes | NextAuth base URL |
 | `NEXTAUTH_SECRET` | Yes | NextAuth secret |
 | `FLASHCASTR_API_KEY` | Yes | API key sent as `X-API-KEY` header |
-| `NEXT_PUBLIC_ADMIN_FID` | No | Admin Farcaster ID for experimental features |
 | `OPTIMISM_RPC_URL` | No | Private Optimism RPC for sign-in verification; unset uses the rate-limited public RPC |
 
 ## Data Flow

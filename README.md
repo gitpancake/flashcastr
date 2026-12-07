@@ -220,15 +220,6 @@ All required environment variables are documented in `.env.example`. Copy it to 
 | `NEXT_PUBLIC_FRAME_DESCRIPTION` | Frame description | `Broadcast your Space Invader flashes.` |
 | `NEXT_PUBLIC_FRAME_BUTTON_TEXT` | Frame button text | `Enter` |
 
-### Optional Configuration
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `REDIS_URL` | Redis connection for caching | Production only |
-| `KV_REST_API_URL` | Vercel KV store URL | Optional |
-| `KV_REST_API_TOKEN` | Vercel KV store token | Optional |
-| `NEXT_PUBLIC_ADMIN_FID` | Admin Farcaster ID for special features | Optional |
-
 ## 🤝 Contributing
 
 1. Fork the repository
