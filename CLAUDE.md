@@ -76,6 +76,7 @@ npm run lint          # ESLint
 | `NEXTAUTH_SECRET` | Yes | NextAuth secret |
 | `FLASHCASTR_API_KEY` | Yes | API key sent as `X-API-KEY` header |
 | `NEXT_PUBLIC_ADMIN_FID` | No | Admin Farcaster ID for experimental features |
+| `OPTIMISM_RPC_URL` | No | Private Optimism RPC for sign-in verification; unset uses the rate-limited public RPC |
 
 ## Data Flow
 
