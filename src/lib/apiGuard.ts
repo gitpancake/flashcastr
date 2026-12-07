@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "~/auth";
-import { FEATURES } from "~/lib/constants";
 
 class InvalidJsonBodyError extends Error {}
 
@@ -40,7 +39,7 @@ export async function getSessionFid(): Promise<number | null> {
 
 export function withApiGuard(
   handler: (request: NextRequest, ctx: { fid: number }) => Promise<NextResponse>,
-  options?: { unauthorized?: () => NextResponse; admin?: boolean }
+  options?: { unauthorized?: () => NextResponse }
 ) {
   return async (request: NextRequest): Promise<NextResponse> => {
     if (!isSameOrigin(request)) {
@@ -59,10 +58,6 @@ export function withApiGuard(
       return options?.unauthorized
         ? options.unauthorized()
         : NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (options?.admin && fid !== FEATURES.ADMIN_FID) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     try {
