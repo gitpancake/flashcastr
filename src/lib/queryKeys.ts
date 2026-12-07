@@ -16,6 +16,4 @@ export const queryKeys = {
   trendingCities: () => ["trending-cities"],
   globalFlashes: (city?: string) => ["global-flashes", city],
   searchPlayers: (prefix: string) => ["search-players", prefix],
-  adminExperimentalUsers: () => ["admin", "experimental-users"],
-  adminSearchUsers: (query: string) => ["admin", "search-users", query],
 };

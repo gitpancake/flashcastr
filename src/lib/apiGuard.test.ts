@@ -3,10 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getSession } from "~/auth";
 import { withApiGuard, readJsonBody } from "./apiGuard";
 
-vi.mock("~/lib/constants", () => ({
-  FEATURES: { ADMIN_FID: 1 },
-}));
-
 vi.mock("~/auth", () => ({
   getSession: vi.fn(),
 }));
@@ -109,33 +105,9 @@ describe("withApiGuard", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it("rejects a non-admin session with 403 when admin is required", async () => {
-    mockGetSession.mockResolvedValue({ user: { fid: 2 } } as never);
-    const handler = vi.fn();
-    const guarded = withApiGuard(handler, { admin: true });
-    const request = new NextRequest("https://app.test/api/thing", { headers: { host: "app.test" } });
-
-    const response = await guarded(request);
-
-    expect(response.status).toBe(403);
-    expect(handler).not.toHaveBeenCalled();
-  });
-
-  it("invokes the handler for the admin session when admin is required", async () => {
-    mockGetSession.mockResolvedValue({ user: { fid: 1 } } as never);
-    const handler = vi.fn().mockResolvedValue(NextResponse.json({ ok: true }));
-    const guarded = withApiGuard(handler, { admin: true });
-    const request = new NextRequest("https://app.test/api/thing", { headers: { host: "app.test" } });
-
-    const response = await guarded(request);
-
-    expect(response.status).toBe(200);
-    expect(handler).toHaveBeenCalledWith(request, { fid: 1 });
-  });
-
   it("returns 500 when the handler throws", async () => {
     mockGetSession.mockResolvedValue({ user: { fid: 42 } } as never);
-    const guarded = withApiGuard(vi.fn().mockRejectedValue(new Error("redis down")));
+    const guarded = withApiGuard(vi.fn().mockRejectedValue(new Error("backend down")));
     const request = new NextRequest("https://app.test/api/thing", { headers: { host: "app.test" } });
 
     const response = await guarded(request);

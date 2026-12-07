@@ -8,10 +8,9 @@ import { useFarcasterSignIn } from "~/hooks/useFarcasterSignIn";
 interface SessionGateProps {
   expectedFid: number;
   children: ReactNode;
-  fullScreen?: boolean;
 }
 
-export function SessionGate({ expectedFid, children, fullScreen = false }: SessionGateProps) {
+export function SessionGate({ expectedFid, children }: SessionGateProps) {
   const { data: session, status } = useSession();
   const { signIn, isSigningIn, errorMessage } = useFarcasterSignIn();
 
@@ -26,7 +25,7 @@ export function SessionGate({ expectedFid, children, fullScreen = false }: Sessi
   if (status === "authenticated" && !isMismatched) return <>{children}</>;
 
   return (
-    <div className={`flex flex-col justify-center items-center w-full bg-background text-white p-4 ${fullScreen ? "min-h-dvh" : ""}`}>
+    <div className="flex flex-col justify-center items-center w-full bg-background text-white p-4">
       <div className="text-center max-w-md">
         <h1 className="text-foreground text-xl mb-4">SIGN IN REQUIRED</h1>
         <p className="text-muted mb-4">Sign in with Farcaster to change settings for this account.</p>

@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("~/components/providers/FrameProvider", () => ({ useFrame: vi.fn() }));
 vi.mock("next-auth/react", () => ({ useSession: vi.fn() }));
 vi.mock("~/hooks/api.flashcastr.app/useGetUser", () => ({ useGetUser: vi.fn() }));
-vi.mock("~/lib/constants", () => ({ FEATURES: { ADMIN_FID: 99 } }));
 
 import { useSession } from "next-auth/react";
 import { useFrame } from "~/components/providers/FrameProvider";
@@ -40,7 +39,6 @@ describe("useViewer", () => {
     const viewer = renderHook(() => useViewer()).result.current;
     expect(viewer.status).toBe("anonymous");
     expect(viewer.fid).toBeUndefined();
-    expect(viewer.isAdmin).toBe(false);
     expect(viewer.isLinked).toBe(false);
   });
 
@@ -64,13 +62,6 @@ describe("useViewer", () => {
     const viewer = renderHook(() => useViewer()).result.current;
     expect(viewer.username).toBeUndefined();
     expect(viewer.avatarUrl).toBeUndefined();
-  });
-
-  it("is admin only for the admin fid", () => {
-    setup({ session: { status: "authenticated", data: { user: { fid: 99 } } } });
-    expect(renderHook(() => useViewer()).result.current.isAdmin).toBe(true);
-    setup({ session: { status: "authenticated", data: { user: { fid: 98 } } } });
-    expect(renderHook(() => useViewer()).result.current.isAdmin).toBe(false);
   });
 
   it("is linked when the app has a user for the fid", () => {

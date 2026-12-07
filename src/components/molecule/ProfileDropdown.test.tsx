@@ -52,7 +52,7 @@ describe("ProfileDropdown", () => {
   });
 
   it("navigates with the router, not a page reload", () => {
-    setViewer({ status: "ready", fid: 1, isAdmin: false });
+    setViewer({ status: "ready", fid: 1 });
     render(<ProfileDropdown />);
     openMenu();
     fireEvent.click(screen.getByText(/PROFILE/));
@@ -60,24 +60,11 @@ describe("ProfileDropdown", () => {
   });
 
   it("closes on Escape", () => {
-    setViewer({ status: "ready", fid: 1, isAdmin: false });
+    setViewer({ status: "ready", fid: 1 });
     render(<ProfileDropdown />);
     openMenu();
     expect(screen.getByRole("menu")).toBeTruthy();
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
-  });
-
-  it("shows the admin entry only to the admin", () => {
-    setViewer({ status: "ready", fid: 1, isAdmin: false });
-    const { unmount } = render(<ProfileDropdown />);
-    openMenu();
-    expect(screen.queryByText(/ADMIN/)).toBeNull();
-    unmount();
-
-    setViewer({ status: "ready", fid: 99, isAdmin: true });
-    render(<ProfileDropdown />);
-    openMenu();
-    expect(screen.getByText(/ADMIN/)).toBeTruthy();
   });
 });
