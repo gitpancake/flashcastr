@@ -18,6 +18,7 @@ vi.mock("~/lib/api.flashcastr.app/globalFlashes", () => ({
 
 import { DEFAULT_STALE_TIME_MS } from "~/lib/queryClient";
 import Feed from "./Feed";
+import { FETCH } from "~/lib/constants";
 import { globalFlashesApi } from "~/lib/api.flashcastr.app/globalFlashes";
 import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
 import { parseFlash, parseFlashFeedItem, type Flash } from "~/lib/flash";
@@ -25,13 +26,13 @@ import { parseFlash, parseFlashFeedItem, type Flash } from "~/lib/flash";
 const getFlashes = vi.mocked(flashesApi.getFlashes);
 const getGlobalFlashes = vi.mocked(globalFlashesApi.getGlobalFlashes);
 
-function flashBy(player: string, userFid: number): Flash {
+function flashBy(player: string, userFid: number, flashId = 1): Flash {
   return parseFlashFeedItem({
     user_fid: userFid,
     user_pfp_url: "",
     user_username: userFid ? player : "",
     cast_hash: "",
-    flash: { flash_id: "1", player, city: "PA", timestamp: "1700000000", img: "", image_url: null },
+    flash: { flash_id: String(flashId), player, city: "PA", timestamp: "1700000000", img: "", image_url: null },
   });
 }
 
@@ -105,5 +106,85 @@ describe("Feed search filter", () => {
 
     expect(await screen.findByText(/SERVED/)).not.toBeNull();
     expect(getFlashes).not.toHaveBeenCalled();
+  });
+});
+
+describe("Feed server flashes age", () => {
+  const now = new Date("2026-01-01T12:00:00Z");
+  const minutesAgo = (minutes: number) => now.getTime() - minutes * 60_000;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+    getFlashes.mockReset();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("fetches page 1 on mount when the server flashes are older than the stale time", async () => {
+    getFlashes.mockResolvedValue([flashBy("CURRENT", 4)]);
+    renderFeed({ initialFlashes: [flashBy("CACHED", 3)], initialFlashesFetchedAt: minutesAgo(6) });
+
+    expect(await screen.findByText(/CURRENT/)).not.toBeNull();
+    expect(getFlashes).toHaveBeenCalledTimes(1);
+    expect(getFlashes).toHaveBeenCalledWith(1, expect.any(Number), undefined, undefined);
+  });
+
+  it("sends no feed request on mount when the server flashes are within the stale time", async () => {
+    renderFeed({ initialFlashes: [flashBy("RECENT", 3)], initialFlashesFetchedAt: minutesAgo(1) });
+
+    expect(await screen.findByText(/RECENT/)).not.toBeNull();
+    expect(getFlashes).not.toHaveBeenCalled();
+  });
+});
+
+describe("Feed refresh of a full stale page", () => {
+  const sixMinutesAgo = () => Date.now() - DEFAULT_STALE_TIME_MS - 60_000;
+  const fullPage = (player: string, firstId: number) =>
+    Array.from({ length: FETCH.LIMIT }, (_, index) => flashBy(player, 3, firstId + index));
+  const later = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 20));
+
+  beforeEach(() => {
+    getFlashes.mockReset();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        private isConnected = true;
+        constructor(private onIntersect: (entries: { isIntersecting: boolean }[]) => void) {}
+        observe() {
+          queueMicrotask(() => this.isConnected && this.onIntersect([{ isIntersecting: true }]));
+        }
+        disconnect() {
+          this.isConnected = false;
+        }
+      }
+    );
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("refreshes page 1 before infinite scroll asks for page 2", async () => {
+    getFlashes.mockImplementation((page) => later(page === 1 ? fullPage("CURRENT", 100) : []));
+    renderFeed({ initialFlashes: fullPage("CACHED", 1), initialFlashesFetchedAt: sixMinutesAgo() });
+
+    await waitFor(() => expect(getFlashes.mock.calls.map(([page]) => page)).toEqual([1, 2]));
+    expect(await screen.findAllByRole("link", { name: "View profile of CURRENT" })).toHaveLength(FETCH.LIMIT);
+    expect(screen.queryByRole("link", { name: "View profile of CACHED" })).toBeNull();
+  });
+
+  it("retries page 1 when the refresh on mount failed", async () => {
+    getFlashes.mockRejectedValue(new Error("down"));
+    renderFeed({ initialFlashes: fullPage("CACHED", 1), initialFlashesFetchedAt: sixMinutesAgo() });
+    const retry = await screen.findByRole("button", { name: "RETRY" });
+
+    getFlashes.mockReset().mockResolvedValue([flashBy("CURRENT", 3, 100)]);
+    fireEvent.click(retry);
+
+    expect(await screen.findByRole("link", { name: "View profile of CURRENT" })).not.toBeNull();
+    expect(getFlashes.mock.calls[0][0]).toBe(1);
   });
 });

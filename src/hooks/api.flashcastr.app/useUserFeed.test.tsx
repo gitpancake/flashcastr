@@ -8,6 +8,7 @@ const flashesApi = vi.hoisted(() => ({ getFlashes: vi.fn() }));
 vi.mock("~/lib/api.flashcastr.app/flashes", () => ({ flashesApi }));
 vi.mock("~/lib/api.flashcastr.app/globalFlashes", () => ({ globalFlashesApi: {} }));
 
+import { FIRST_FEED_PAGE } from "~/lib/feedPage";
 import { useUserFeed } from "./useUserFeed";
 
 describe("useUserFeed", () => {
@@ -24,5 +25,18 @@ describe("useUserFeed", () => {
     await waitFor(() => expect(feed.result.current.isSuccess).toBe(true));
 
     expect(flashesApi.getFlashes).toHaveBeenCalledTimes(1);
+  });
+
+  it("refetches seeded data that is older than the stale time", async () => {
+    flashesApi.getFlashes.mockReset().mockResolvedValue([]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 60_000 } } });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const seeded = { pages: [{ items: [], viaFarcasterUsername: false }], pageParams: [FIRST_FEED_PAGE] };
+
+    renderHook(() => useUserFeed(7, undefined, seeded, true, Date.now() - 120_000), { wrapper });
+
+    await waitFor(() => expect(flashesApi.getFlashes).toHaveBeenCalledTimes(1));
   });
 });

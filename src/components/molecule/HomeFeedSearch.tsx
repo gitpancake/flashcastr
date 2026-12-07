@@ -9,17 +9,22 @@ function useActiveSearch() {
   return useSearchParams().get("search")?.trim() || undefined;
 }
 
-function SearchedFeed({ initialFlashes }: { initialFlashes: Flash[] }) {
+type ServerFeed = {
+  initialFlashes: Flash[];
+  initialFlashesFetchedAt: number;
+};
+
+function SearchedFeed(serverFeed: ServerFeed) {
   const router = useRouter();
   const activeSearch = useActiveSearch();
 
-  return <Feed initialFlashes={initialFlashes} search={activeSearch} onClearSearch={() => router.push("/")} />;
+  return <Feed {...serverFeed} search={activeSearch} onClearSearch={() => router.push("/")} />;
 }
 
-export function HomeFeed({ initialFlashes }: { initialFlashes: Flash[] }) {
+export function HomeFeed(serverFeed: ServerFeed) {
   return (
-    <Suspense fallback={<Feed initialFlashes={initialFlashes} />}>
-      <SearchedFeed initialFlashes={initialFlashes} />
+    <Suspense fallback={<Feed {...serverFeed} />}>
+      <SearchedFeed {...serverFeed} />
     </Suspense>
   );
 }
