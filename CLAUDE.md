@@ -53,6 +53,7 @@ src/
 | `src/lib/tabs.ts` | Single nav table (id, href, key, requiresUser); feeds tab bar, key bindings and palette hints |
 | `src/components/organism/CommandPalette.tsx` | Cmd/Ctrl+K palette: tabs, cities, players (`searchFlashesPlayers`), actions; scoring in `src/lib/fuzzy.ts` |
 | `src/hooks/useUrlParam.ts` | URL-backed state for `?city=`, `?sort=`, `?range=` |
+| `src/lib/relaySignIn.ts` | Browser Farcaster sign-in over the relay; `frameHost.ts` loads it with `import()` so auth crypto stays off page load |
 | `src/lib/help/formatTimeAgo.ts` | Time display: "JUST NOW", "5M AGO", "3 HR AGO", "YESTERDAY", "7 DAYS AGO" |
 | `src/lib/constants.ts` | FETCH.LIMIT=20, ADMIN_FID |
 

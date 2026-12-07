@@ -25,13 +25,38 @@ const authClient = vi.hoisted(() => ({
   createChannel: vi.fn(),
   watchStatus: vi.fn(),
 }));
-vi.mock("@farcaster/auth-client", () => ({
-  createAppClient: () => authClient,
-  viemConnector: () => ({}),
-}));
+const authModule = vi.hoisted(() => ({ isLoaded: false, createAppClient: vi.fn() }));
+const relayModule = vi.hoisted(() => ({ isLoaded: false, isUnavailable: false }));
+vi.mock("./relaySignIn", async (importOriginal) => {
+  relayModule.isLoaded = true;
+  const actual = await importOriginal<typeof import("./relaySignIn")>();
+  return {
+    get signInThroughRelay() {
+      if (relayModule.isUnavailable) throw new Error("chunk failed to load");
+      return actual.signInThroughRelay;
+    },
+  };
+});
+vi.mock("@farcaster/auth-client", () => {
+  authModule.isLoaded = true;
+  authModule.createAppClient.mockImplementation(() => authClient);
+  return { createAppClient: authModule.createAppClient, viemConnector: () => ({}) };
+});
 
 import { SignIn } from "@farcaster/miniapp-sdk";
 import { SignInRejectedError, browserFrameHost, miniAppFrameHost } from "./frameHost";
+
+const wasLoadedOnImport = { auth: authModule.isLoaded, relay: relayModule.isLoaded };
+
+describe("frameHost module", () => {
+  it("does not load the auth client until someone signs in", () => {
+    expect(wasLoadedOnImport.auth).toBe(false);
+  });
+
+  it("does not load the relay sign-in code until someone signs in", () => {
+    expect(wasLoadedOnImport.relay).toBe(false);
+  });
+});
 
 describe("miniAppFrameHost", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -97,6 +122,7 @@ describe("miniAppFrameHost.haptic", () => {
 describe("browserFrameHost", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    relayModule.isUnavailable = false;
     vi.spyOn(window, "open").mockReturnValue(null);
   });
 
@@ -139,6 +165,24 @@ describe("browserFrameHost", () => {
     expect(window.open).toHaveBeenCalledTimes(1);
     await pending;
     expect(tab.location.href).toBe("https://connect.test");
+  });
+
+  it("opens the approval tab before the auth client is created", async () => {
+    authClient.createChannel.mockResolvedValue({ data: { channelToken: "t", url: "https://connect.test" }, isError: false });
+    authClient.watchStatus.mockResolvedValue({ data: { state: "completed", message: "m", signature: "s" }, isError: false });
+    const pending = browserFrameHost.signIn("n");
+    expect(window.open).toHaveBeenCalledWith("about:blank", "_blank");
+    expect(authModule.createAppClient).not.toHaveBeenCalled();
+    await pending;
+    expect(authModule.createAppClient).toHaveBeenCalled();
+  });
+
+  it("closes the approval tab when the sign-in code cannot be loaded", async () => {
+    const tab = { location: { href: "" }, close: vi.fn() } as unknown as Window;
+    vi.mocked(window.open).mockReturnValue(tab);
+    relayModule.isUnavailable = true;
+    await expect(browserFrameHost.signIn("n")).rejects.toThrow("chunk failed to load");
+    expect(tab.close).toHaveBeenCalled();
   });
 
   it("closes the approval tab when sign-in fails", async () => {
