@@ -1,7 +1,7 @@
 "use client";
 
-import sdk, { type Context } from "@farcaster/miniapp-sdk";
-import { miniAppFrameHost } from "~/lib/frameHost";
+import type { Context } from "@farcaster/miniapp-sdk";
+import { loadMiniAppSdk, miniAppFrameHost } from "~/lib/frameHost";
 import React, { useContext, useEffect, useState } from "react";
 
 export type FrameStatus = "loading" | "ready" | "absent";
@@ -25,12 +25,17 @@ function useFrameBootstrap(): FrameContextType {
 
   useEffect(() => {
     let isCancelled = false;
+    let removeSdkListeners = () => {};
 
     const load = async () => {
       if (!canHostMiniApp()) {
         setStatus("absent");
         return;
       }
+
+      const { default: sdk } = await loadMiniAppSdk();
+      if (isCancelled) return;
+      removeSdkListeners = () => sdk.removeAllListeners();
 
       const resolvedContext = await sdk.context;
       if (isCancelled) return;
@@ -47,7 +52,7 @@ function useFrameBootstrap(): FrameContextType {
 
     return () => {
       isCancelled = true;
-      sdk.removeAllListeners();
+      removeSdkListeners();
     };
   }, []);
 
