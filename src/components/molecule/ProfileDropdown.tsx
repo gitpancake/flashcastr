@@ -30,11 +30,6 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
     );
   }
 
-  const menuItems = [
-    { id: 'profile', label: 'PROFILE', key: 'P', path: '/profile' },
-    ...(viewer.isAdmin ? [{ id: 'admin', label: 'ADMIN', key: 'A', path: '/admin' }] : []),
-  ];
-
   return (
     <div className={className}>
       <DropdownMenu>
@@ -51,11 +46,9 @@ export function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {menuItems.map((item) => (
-            <DropdownMenuItem key={item.id} onSelect={() => router.push(item.path)}>
-              [{item.key}] {item.label}
-            </DropdownMenuItem>
-          ))}
+          <DropdownMenuItem onSelect={() => router.push('/profile')}>
+            [P] PROFILE
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

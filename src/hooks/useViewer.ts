@@ -3,7 +3,6 @@
 import { useSession } from "next-auth/react";
 import { useFrame } from "~/components/providers/FrameProvider";
 import { useGetUser } from "~/hooks/api.flashcastr.app/useGetUser";
-import { FEATURES } from "~/lib/constants";
 
 export type ViewerStatus = "loading" | "anonymous" | "ready";
 
@@ -12,7 +11,6 @@ export interface Viewer {
   fid: number | undefined;
   username: string | undefined;
   avatarUrl: string | undefined;
-  isAdmin: boolean;
   isLinked: boolean;
   isAuthenticated: boolean;
 }
@@ -37,7 +35,6 @@ export function useViewer(): Viewer {
     fid,
     username: (frameUserIsViewer ? frameUser?.username : undefined) ?? linkedUser?.username,
     avatarUrl: frameUserIsViewer ? frameUser?.pfpUrl : undefined,
-    isAdmin: fid !== undefined && fid === FEATURES.ADMIN_FID,
     isLinked: !!linkedUser,
     isAuthenticated: sessionFid !== undefined,
   };
