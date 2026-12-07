@@ -1,9 +1,8 @@
 import { Metadata } from "next";
 import FeedPage from "~/components/organism/FeedPage";
 
-const appUrl = process.env.NEXT_PUBLIC_URL;
+const appUrl = process.env.NEXT_PUBLIC_URL || "https://flashcastr.app";
 
-// frame preview metadata
 const appName = process.env.NEXT_PUBLIC_FRAME_NAME;
 const splashImageUrl = `${appUrl}/splash.png`;
 const iconUrl = `${appUrl}/icon.png`;
