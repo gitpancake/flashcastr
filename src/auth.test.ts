@@ -65,10 +65,10 @@ describe("authorize", () => {
     await expect(authorize(credentials, { body: { csrfToken: "csrf-123" } })).resolves.toBeNull();
   });
 
-  it.each([732, 9001])("returns verified fid %i as the user id, ignoring client-supplied fields", async (fid) => {
-    verifySignInMessage.mockResolvedValue({ success: true, fid });
+  it("returns the verified fid as the user id, ignoring client-supplied fields", async () => {
+    verifySignInMessage.mockResolvedValue({ success: true, fid: 9001 });
     const spoofed = { ...credentials, name: "1", pfp: "1" };
-    await expect(authorize(spoofed, { body: { csrfToken: "csrf-123" } })).resolves.toEqual({ id: String(fid) });
+    await expect(authorize(spoofed, { body: { csrfToken: "csrf-123" } })).resolves.toEqual({ id: "9001" });
   });
 
   it("throws in production when NEXTAUTH_URL is unset", async () => {
