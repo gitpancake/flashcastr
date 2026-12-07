@@ -1,5 +1,3 @@
-import sdk, { SignIn as SignInCore } from "@farcaster/miniapp-sdk";
-
 export interface CastDraft {
   text: string;
   embeds?: string[];
@@ -33,7 +31,12 @@ const HAPTIC_CAPABILITY = {
   error: "haptics.notificationOccurred",
 } as const;
 
+export function loadMiniAppSdk() {
+  return import("@farcaster/miniapp-sdk");
+}
+
 async function fireHaptic(kind: HapticKind) {
+  const { default: sdk } = await loadMiniAppSdk();
   const capabilities = await sdk.getCapabilities();
   if (!capabilities.includes(HAPTIC_CAPABILITY[kind])) return;
   if (kind === "selection") await sdk.haptics.selectionChanged();
@@ -42,12 +45,14 @@ async function fireHaptic(kind: HapticKind) {
 
 export const miniAppFrameHost: FrameHost = {
   ready() {
-    void sdk.actions.ready({});
+    void loadMiniAppSdk().then(({ default: sdk }) => sdk.actions.ready({}));
   },
   async openUrl(url) {
+    const { default: sdk } = await loadMiniAppSdk();
     await sdk.actions.openUrl(url);
   },
   async viewCast(hash, authorUsername) {
+    const { default: sdk } = await loadMiniAppSdk();
     await sdk.actions.viewCast({ hash, ...(authorUsername ? { authorUsername } : {}) });
   },
   async haptic(kind) {
@@ -58,15 +63,17 @@ export const miniAppFrameHost: FrameHost = {
     }
   },
   async composeCast(draft) {
+    const { default: sdk } = await loadMiniAppSdk();
     const result = await sdk.actions.composeCast(draft as Parameters<typeof sdk.actions.composeCast>[0]);
     return Boolean(result?.cast);
   },
   async signIn(nonce) {
+    const { default: sdk, SignIn } = await loadMiniAppSdk();
     try {
       const { message, signature } = await sdk.actions.signIn({ nonce });
       return { message, signature };
     } catch (error) {
-      if (error instanceof SignInCore.RejectedByUser) throw new SignInRejectedError();
+      if (error instanceof SignIn.RejectedByUser) throw new SignInRejectedError();
       throw error;
     }
   },
