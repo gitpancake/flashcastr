@@ -122,6 +122,7 @@ describe("miniAppFrameHost.haptic", () => {
 describe("browserFrameHost", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    relayModule.isUnavailable = false;
     vi.spyOn(window, "open").mockReturnValue(null);
   });
 
@@ -181,7 +182,6 @@ describe("browserFrameHost", () => {
     vi.mocked(window.open).mockReturnValue(tab);
     relayModule.isUnavailable = true;
     await expect(browserFrameHost.signIn("n")).rejects.toThrow("chunk failed to load");
-    relayModule.isUnavailable = false;
     expect(tab.close).toHaveBeenCalled();
   });
 
