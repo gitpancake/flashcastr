@@ -62,7 +62,7 @@ src/
 ```bash
 npm run dev           # Start dev server
 npm run build         # Production build
-npm run build:check   # Build without linting
+npm run typecheck     # tsc --noEmit
 npm run lint          # ESLint
 ```
 
@@ -100,7 +100,7 @@ npm run lint          # ESLint
 
 ## Pre-commit
 
-Husky runs `npm run lint && npm run build:check` on pre-commit. `build:check` uses `next build --no-lint`, which Next 16 rejects, so the hook fails on every commit; commit with `HUSKY=0` and run lint + `npx tsc --noEmit` by hand.
+Husky runs `npm run lint && npm run typecheck` on pre-commit. It does not run `next build`: Next 16 dropped `--no-lint`, and a full build per commit is too heavy.
 
 ## UI Kit
 
