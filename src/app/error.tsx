@@ -1,12 +1,9 @@
 "use client";
 
-import { captureException } from "@sentry/nextjs";
-import { useEffect } from "react";
+import { useReportBoundaryError } from "~/hooks/useReportBoundaryError";
 
 export default function RouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => {
-    captureException(error);
-  }, [error]);
+  useReportBoundaryError(error);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[300px] p-4">

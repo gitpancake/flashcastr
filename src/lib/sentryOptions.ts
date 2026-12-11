@@ -4,7 +4,7 @@ export function sentryInitOptions() {
   const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN || undefined;
   return {
     dsn,
-    enabled: dsn !== undefined,
+    dataCollection: { userInfo: false, httpBodies: [] },
     tracesSampleRate: process.env.NODE_ENV === "production" ? PRODUCTION_TRACES_SAMPLE_RATE : 1,
   };
 }

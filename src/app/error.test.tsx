@@ -27,6 +27,14 @@ describe("route error boundary", () => {
     expect(mockCaptureException).toHaveBeenCalledWith(error);
   });
 
+  it("leaves server errors to the server, which already reported them", () => {
+    const serverError = Object.assign(new Error("masked"), { digest: "123456" });
+
+    render(<RouteError error={serverError} reset={vi.fn()} />);
+
+    expect(mockCaptureException).not.toHaveBeenCalled();
+  });
+
   it("still offers a retry", () => {
     const { getByRole } = render(<RouteError error={new Error("x")} reset={vi.fn()} />);
 

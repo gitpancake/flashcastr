@@ -1,13 +1,10 @@
 "use client";
 
-import { captureException } from "@sentry/nextjs";
 import NextError from "next/error";
-import { useEffect } from "react";
+import { useReportBoundaryError } from "~/hooks/useReportBoundaryError";
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
-  useEffect(() => {
-    captureException(error);
-  }, [error]);
+  useReportBoundaryError(error);
 
   return (
     <html lang="en">

@@ -93,6 +93,7 @@ npm run lint          # ESLint
 ## Telemetry
 
 - Sentry options live in `src/lib/sentryOptions.ts`, shared by `src/instrumentation-client.ts`, `src/sentry.server.config.ts` and `src/sentry.edge.config.ts`. Traces sample 1.0 outside production, 0.1 in production; the pageload spans carry LCP/INP per route.
+- No user info (IP) and no HTTP bodies are collected (`dataCollection`). Error boundaries report through `useReportBoundaryError`, which skips errors carrying a `digest`: those came from the server and `onRequestError` already sent them.
 - `withApiGuard` reports caught errors with `tags.route` = request path. Unguarded routes and server components reach Sentry through `onRequestError` in `src/instrumentation.ts`.
 - Vercel Speed Insights (`<SpeedInsights />` in the root layout) shows only the Real Experience Score on Hobby; per-metric vitals need Speed Insights Plus (Pro plan).
 - Check arrival: `sentry issue list henry-7d/flashcastr --query "<message>" --period 1h`.

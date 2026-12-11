@@ -65,6 +65,10 @@ describe("sentryInitOptions", () => {
     expect(JSON.stringify(sentEnvelopes)).toContain('"route":"/api/user"');
   });
 
+  it("collects no user info and no HTTP bodies", () => {
+    expect(sentryInitOptions().dataCollection).toEqual({ userInfo: false, httpBodies: [] });
+  });
+
   it("samples every trace outside production and a tenth in production", () => {
     vi.stubEnv("NODE_ENV", "development");
     expect(sentryInitOptions().tracesSampleRate).toBe(1);
