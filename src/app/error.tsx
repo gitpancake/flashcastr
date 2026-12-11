@@ -1,6 +1,10 @@
 "use client";
 
-export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+import { useReportBoundaryError } from "~/hooks/useReportBoundaryError";
+
+export default function RouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useReportBoundaryError(error);
+
   return (
     <div className="flex flex-col items-center justify-center min-h-[300px] p-4">
       <div className="text-center">

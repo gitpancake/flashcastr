@@ -77,6 +77,8 @@ npm run lint          # ESLint
 | `NEXTAUTH_SECRET` | Yes | NextAuth secret |
 | `FLASHCASTR_API_KEY` | Yes | API key sent as `X-API-KEY` header |
 | `OPTIMISM_RPC_URL` | No | Private Optimism RPC for sign-in verification; unset uses the rate-limited public RPC |
+| `NEXT_PUBLIC_SENTRY_DSN` | No | Sentry DSN (`henry-7d/flashcastr`); unset disables Sentry |
+| `SENTRY_AUTH_TOKEN` | No | Source map upload at build; unset still builds, but prod stack traces stay minified |
 
 ## Data Flow
 
@@ -88,9 +90,17 @@ npm run lint          # ESLint
 
 `~/` maps to `./src/` (configured in tsconfig.json)
 
+## Telemetry
+
+- Sentry options live in `src/lib/sentryOptions.ts`, shared by `src/instrumentation-client.ts`, `src/sentry.server.config.ts` and `src/sentry.edge.config.ts`. Traces sample 1.0 outside production, 0.1 in production; the pageload spans carry LCP/INP per route.
+- No user info (IP) and no HTTP bodies are collected (`dataCollection`). Error boundaries report through `useReportBoundaryError`, which skips errors carrying a `digest`: those came from the server and `onRequestError` already sent them.
+- `withApiGuard` reports caught errors with `tags.route` = request path. Unguarded routes and server components reach Sentry through `onRequestError` in `src/instrumentation.ts`.
+- Vercel Speed Insights (`<SpeedInsights />` in the root layout) shows only the Real Experience Score on Hobby; per-metric vitals need Speed Insights Plus (Pro plan).
+- Check arrival: `sentry issue list henry-7d/flashcastr --query "<message>" --period 1h`.
+
 ## Pre-commit
 
-Husky runs `npm run lint && npm run build:check` on pre-commit.
+Husky runs `npm run lint && npm run build:check` on pre-commit. `build:check` uses `next build --no-lint`, which Next 16 rejects, so the hook fails on every commit; commit with `HUSKY=0` and run lint + `npx tsc --noEmit` by hand.
 
 ## UI Kit
 

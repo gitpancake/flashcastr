@@ -1,3 +1,4 @@
+import { captureException } from "@sentry/nextjs";
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "~/auth";
 
@@ -37,6 +38,11 @@ export async function getSessionFid(): Promise<number | null> {
   return typeof fid === "number" && Number.isFinite(fid) ? fid : null;
 }
 
+function reportRouteError(request: NextRequest, message: string, error: unknown): void {
+  console.error(message, error);
+  captureException(error, { tags: { route: request.nextUrl.pathname } });
+}
+
 export function withApiGuard(
   handler: (request: NextRequest, ctx: { fid: number }) => Promise<NextResponse>,
   options?: { unauthorized?: () => NextResponse }
@@ -50,7 +56,7 @@ export function withApiGuard(
     try {
       fid = await getSessionFid();
     } catch (error) {
-      console.error("Error resolving session:", error);
+      reportRouteError(request, "Error resolving session:", error);
       return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
 
@@ -64,7 +70,7 @@ export function withApiGuard(
       return await handler(request, { fid });
     } catch (error) {
       if (error instanceof InvalidJsonBodyError) return invalidJsonResponse();
-      console.error("Error handling request:", error);
+      reportRouteError(request, "Error handling request:", error);
       return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
   };

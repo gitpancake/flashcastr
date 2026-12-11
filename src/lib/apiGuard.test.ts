@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as Sentry from "@sentry/nextjs";
 import { getSession } from "~/auth";
 import { withApiGuard, readJsonBody } from "./apiGuard";
 
@@ -7,7 +8,12 @@ vi.mock("~/auth", () => ({
   getSession: vi.fn(),
 }));
 
+vi.mock("@sentry/nextjs", () => ({
+  captureException: vi.fn(),
+}));
+
 const mockGetSession = vi.mocked(getSession);
+const mockCaptureException = vi.mocked(Sentry.captureException);
 
 describe("withApiGuard", () => {
   afterEach(() => {
@@ -114,6 +120,46 @@ describe("withApiGuard", () => {
 
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "Internal server error" });
+  });
+
+  it("reports a session resolution error to Sentry, tagged with the route", async () => {
+    const error = new Error("auth store down");
+    mockGetSession.mockRejectedValue(error);
+    const guarded = withApiGuard(vi.fn());
+    const request = new NextRequest("https://app.test/api/user", { headers: { host: "app.test" } });
+
+    await guarded(request);
+
+    expect(mockCaptureException).toHaveBeenCalledWith(error, { tags: { route: "/api/user" } });
+  });
+
+  it("reports a handler error to Sentry once, tagged with the route", async () => {
+    mockGetSession.mockResolvedValue({ user: { fid: 42 } } as never);
+    const error = new Error("backend down");
+    const guarded = withApiGuard(vi.fn().mockRejectedValue(error));
+    const request = new NextRequest("https://app.test/api/user", { headers: { host: "app.test" } });
+
+    await guarded(request);
+
+    expect(mockCaptureException).toHaveBeenCalledTimes(1);
+    expect(mockCaptureException).toHaveBeenCalledWith(error, { tags: { route: "/api/user" } });
+  });
+
+  it("does not report a malformed JSON body to Sentry", async () => {
+    mockGetSession.mockResolvedValue({ user: { fid: 42 } } as never);
+    const guarded = withApiGuard(async (req) => {
+      await readJsonBody(req);
+      return NextResponse.json({ ok: true });
+    });
+    const request = new NextRequest("https://app.test/api/thing", {
+      method: "POST",
+      body: "{not json",
+      headers: { host: "app.test" },
+    });
+
+    await guarded(request);
+
+    expect(mockCaptureException).not.toHaveBeenCalled();
   });
 
   it("returns 400 when the handler reads a malformed JSON body", async () => {
