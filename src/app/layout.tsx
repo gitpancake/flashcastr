@@ -1,3 +1,4 @@
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "react-hot-toast";
 import "~/app/globals.css";
@@ -77,6 +78,7 @@ export default function RootLayout({
           <Footer />
           <Toaster toastOptions={TOAST_OPTIONS} />
         </Providers>
+        <SpeedInsights />
       </body>
     </html>
   );
