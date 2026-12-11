@@ -220,6 +220,15 @@ All required environment variables are documented in `.env.example`. Copy it to 
 | `NEXT_PUBLIC_FRAME_DESCRIPTION` | Frame description | `Broadcast your Space Invader flashes.` |
 | `NEXT_PUBLIC_FRAME_BUTTON_TEXT` | Frame button text | `Enter` |
 
+### Telemetry (Optional)
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN. Unset means no errors are sent. | From the Sentry project `henry-7d/flashcastr` |
+| `SENTRY_AUTH_TOKEN` | Uploads source maps at build time so production stack traces are readable. The build passes without it. | Sentry auth token with `project:releases` |
+
+Errors go to Sentry (kept 30 days on the free plan). Web vitals go to Vercel Speed Insights, which must be enabled on the Vercel project.
+
 ## 🤝 Contributing
 
 1. Fork the repository
