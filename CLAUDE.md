@@ -96,6 +96,7 @@ npm run lint          # ESLint
 - No user info (IP) and no HTTP bodies are collected (`dataCollection`). Error boundaries report through `useReportBoundaryError`, which skips errors carrying a `digest`: those came from the server and `onRequestError` already sent them.
 - `withApiGuard` reports caught errors with `tags.route` = request path. Unguarded routes and server components reach Sentry through `onRequestError` in `src/instrumentation.ts`.
 - Vercel Speed Insights (`<SpeedInsights />` in the root layout) shows only the Real Experience Score on Hobby; per-metric vitals need Speed Insights Plus (Pro plan).
+- `src/proxy.ts` answers HEAD on `/flash/:id` and `/profile/:id` with an empty 200. Both routes stream, so a HEAD response completes before `loadFlash` returns; Vercel then suspends the function, the 8000ms axios timer expires, and the next request reports a false timeout (FLASHCASTR-2).
 - Check arrival: `sentry issue list henry-7d/flashcastr --query "<message>" --period 1h`.
 
 ## Pre-commit

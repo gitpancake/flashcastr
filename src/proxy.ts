@@ -13,9 +13,19 @@ function safeDecode(segment: string): string {
 
 export function proxy(request: NextRequest) {
   const match = ID_ROUTE.exec(request.nextUrl.pathname);
-  if (!match || parsePositiveId(safeDecode(match[2])) !== null) return NextResponse.next();
+  if (!match) return NextResponse.next();
 
-  return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
+  if (parsePositiveId(safeDecode(match[2])) === null) {
+    return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
+  }
+
+  if (request.method === "HEAD") {
+    return new NextResponse(null, {
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {
