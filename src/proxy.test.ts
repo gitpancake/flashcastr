@@ -2,8 +2,8 @@ import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { proxy } from "./proxy";
 
-function run(path: string) {
-  return proxy(new NextRequest(`https://flashcastr.test${path}`));
+function run(path: string, method = "GET") {
+  return proxy(new NextRequest(`https://flashcastr.test${path}`, { method }));
 }
 
 describe("proxy", () => {
@@ -23,4 +23,20 @@ describe("proxy", () => {
       expect(response.headers.get("x-middleware-next")).toBe("1");
     }
   );
+
+  it.each(["/flash/42", "/profile/7"])("answers HEAD %s with an empty html 200", async (path) => {
+    const response = run(path, "HEAD");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    expect(response.headers.get("x-middleware-next")).toBeNull();
+    expect(await response.text()).toBe("");
+  });
+
+  it.each(["/flash/abc", "/profile/-1"])("answers HEAD %s with a 404", (path) => {
+    expect(run(path, "HEAD").status).toBe(404);
+  });
+
+  it("lets HEAD on other routes through", () => {
+    expect(run("/leaderboard", "HEAD").headers.get("x-middleware-next")).toBe("1");
+  });
 });
