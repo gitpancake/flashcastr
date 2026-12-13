@@ -20,7 +20,9 @@ export function proxy(request: NextRequest) {
   }
 
   if (request.method === "HEAD") {
-    return new NextResponse(null, { headers: { "content-type": "text/html; charset=utf-8" } });
+    return new NextResponse(null, {
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
   }
 
   return NextResponse.next();
