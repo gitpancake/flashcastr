@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">flashcastr</title>
+  <desc id="desc">A terminal-style feed of three flash cards, each a pixel mosaic with a city and a time.</desc>
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07130c"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#4ade80" opacity="0.05"/>
+    </pattern>
+    <filter id="lift" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="360" rx="20" fill="url(#backdrop)"/>
+  <rect width="1280" height="360" rx="20" fill="url(#scanlines)"/>
+  <rect x="1" y="1" width="1278" height="358" rx="19" fill="none" stroke="#14532d" stroke-width="2"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+    <text x="72" y="150" font-size="56" font-weight="700" fill="#4ade80"><tspan fill="#22d3ee">&gt;</tspan> flashcastr<tspan fill="#22d3ee">_</tspan></text>
+    <text x="74" y="200" font-size="22" fill="#a7f3d0">Space Invader flashes, cast to Farcaster.</text>
+    <text x="74" y="252" font-size="17" fill="#3f8f5f">[F] FEED · [G] GLOBAL · [L] BOARD · [P] PROGRESS</text>
+  </g>
+
+  <g filter="url(#lift)">
+    <rect x="760" y="70" width="140" height="220" rx="8" fill="#050d08" stroke="#166534"/>
+    <rect x="776" y="86" width="108" height="108" fill="#0b1f13"/>
+    <g fill="#4ade80">
+      <rect x="794" y="104" width="18" height="18"/>
+      <rect x="848" y="104" width="18" height="18"/>
+      <rect x="812" y="122" width="36" height="18"/>
+      <rect x="794" y="140" width="72" height="18"/>
+      <rect x="812" y="158" width="18" height="18"/>
+      <rect x="830" y="158" width="18" height="18" fill="#22d3ee"/>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+      <text x="776" y="226" font-size="15" font-weight="700" fill="#4ade80">PARIS</text>
+      <text x="776" y="250" font-size="12" fill="#3f8f5f">5M AGO</text>
+      <text x="776" y="272" font-size="12" fill="#22d3ee">@jane</text>
+    </g>
+  </g>
+
+  <g filter="url(#lift)">
+    <rect x="920" y="50" width="140" height="220" rx="8" fill="#050d08" stroke="#166534"/>
+    <rect x="936" y="66" width="108" height="108" fill="#0b1f13"/>
+    <g fill="#4ade80">
+      <rect x="972" y="84" width="36" height="18"/>
+      <rect x="954" y="102" width="18" height="18"/>
+      <rect x="1008" y="102" width="18" height="18"/>
+      <rect x="954" y="120" width="72" height="18" fill="#22d3ee"/>
+      <rect x="972" y="138" width="36" height="18"/>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+      <text x="936" y="206" font-size="15" font-weight="700" fill="#4ade80">TOKYO</text>
+      <text x="936" y="230" font-size="12" fill="#3f8f5f">3 HR AGO</text>
+      <text x="936" y="252" font-size="12" fill="#22d3ee">@sam</text>
+    </g>
+  </g>
+
+  <g filter="url(#lift)">
+    <rect x="1080" y="90" width="140" height="220" rx="8" fill="#050d08" stroke="#166534"/>
+    <rect x="1096" y="106" width="108" height="108" fill="#0b1f13"/>
+    <g fill="#4ade80">
+      <rect x="1114" y="124" width="72" height="18"/>
+      <rect x="1114" y="142" width="18" height="18" fill="#22d3ee"/>
+      <rect x="1168" y="142" width="18" height="18" fill="#22d3ee"/>
+      <rect x="1132" y="160" width="36" height="18"/>
+      <rect x="1114" y="178" width="18" height="18"/>
+      <rect x="1168" y="178" width="18" height="18"/>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+      <text x="1096" y="246" font-size="15" font-weight="700" fill="#4ade80">LONDON</text>
+      <text x="1096" y="270" font-size="12" fill="#3f8f5f">YESTERDAY</text>
+      <text x="1096" y="292" font-size="12" fill="#22d3ee">@alex</text>
+    </g>
+  </g>
+</svg>

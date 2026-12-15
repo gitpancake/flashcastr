@@ -99,6 +99,13 @@ npm run lint          # ESLint
 - `src/proxy.ts` answers HEAD on `/flash/:id` and `/profile/:id` with an empty 200. Both routes stream, so a HEAD response completes before `loadFlash` returns; Vercel then suspends the function, the 8000ms axios timer expires, and the next request reports a false timeout (FLASHCASTR-2).
 - Check arrival: `sentry issue list henry-7d/flashcastr --query "<message>" --period 1h`.
 
+## CI and releases
+
+- CI is `.github/workflows/ci.yml`: `npm ci`, lint, typecheck, test on every push and pull request.
+- Its `release` job runs on `main` after `verify` passes. It reads `version` from `package.json` and, if no `v<version>` release exists, creates the tag and a GitHub release with generated notes. A release is cut by merging a PR that bumps the version (`npm version <patch|minor|major> --no-git-tag-version`). Never push a tag by hand.
+- Releases do not gate deploys: Vercel still deploys every push to `main`.
+- The README opens with `docs/banner.svg`. Its version badge reads the newest GitHub release.
+
 ## Pre-commit
 
 Husky runs `npm run lint && npm run typecheck` on pre-commit. It does not run `next build`: Next 16 dropped `--no-lint`, and a full build per commit is too heavy.
