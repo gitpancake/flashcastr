@@ -1,265 +1,164 @@
-# Flashcastr 👾
+<p align="center">
+  <img src="docs/banner.svg" alt="flashcastr: Space Invader flashes, cast to Farcaster" width="100%">
+</p>
 
-A Farcaster Frame application for broadcasting and viewing Space Invaders flash photos, with a real-time global feed.
+<p align="center">
+  <a href="https://github.com/gitpancake/flashcastr/actions/workflows/ci.yml"><img src="https://github.com/gitpancake/flashcastr/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci"></a>
+  <a href="https://github.com/gitpancake/flashcastr/releases"><img src="https://img.shields.io/github/v/release/gitpancake/flashcastr?sort=semver&label=version" alt="version"></a>
+  <img src="https://img.shields.io/badge/node-22-blue" alt="Node 22">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/gitpancake/flashcastr" alt="MIT licence"></a>
+</p>
 
-![Flashcastr](https://img.shields.io/badge/Built%20with-Next.js-000000?style=for-the-badge&logo=next.js) 
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+See every Space Invader flash. Cast your own to Farcaster.
 
-## ✨ Features
+In the FlashInvaders game, players photograph street mosaics by the artist Invader. Each photo is a "flash". Flashcastr shows those flashes in a live feed, and posts yours to your Farcaster account when you link your player name.
 
-- **Global Flash Feed**: Browse Space Invaders flash photos from players worldwide
-- **Personal Feed**: View your own flash history with Farcaster integration
-- **API-Hosted Images**: Flash images resolved via the Flashcastr API's `image_url` field
-- **City Filtering**: Filter flashes by location with trending cities
-- **Real-time Updates**: Live feed updates with infinite scroll
-- **Farcaster Integration**: Seamless authentication and social features
-- **Responsive Design**: Mobile-first design with retro terminal aesthetics
+This repo is the web app at [flashcastr.app](https://flashcastr.app). It also runs as a Farcaster mini app. The backend lives in [flashcastr.services](https://github.com/gitpancake/flashcastr.services).
 
-## 🏗️ Architecture
+- **A feed of every flash.** Filter by city, search, scroll forever.
+- **Auto-cast.** Link your player name once. New flashes are cast for you.
+- **A leaderboard.** Sort players by flashes or by cities.
+- **Your progress.** A 365-day heatmap, daily counts and badges.
+- **Keyboard first.** One key per tab, and a command palette on Cmd/Ctrl+K.
 
-### Frontend
-- **Next.js 15** - React framework with App Router
-- **TypeScript** - Type-safe development
-- **TailwindCSS** - Utility-first styling with retro theme
-- **React Query** - Data fetching and caching
-- **NextAuth** - Authentication with Farcaster
-- **Farcaster Frame SDKs** - @farcaster/frame-node, frame-sdk, frame-wagmi-connector
-- **Leaflet + React Leaflet** - Interactive invader maps
-- **date-fns** - Date formatting
-- **viem + wagmi** - Web3/wallet integration
+**Contents:** [Quick start](#quick-start) · [Pages](#pages) · [How it works](#how-it-works) · [Environment variables](#environment-variables) · [Scripts](#scripts) · [Releases](#releases) · [Deployment](#deployment) · [Contributing](#contributing)
 
-### Image Storage
-- **Flashcastr API**: Resolves each flash's `image_url` server-side (Backblaze B2 for migrated flashes, a
-  legacy origin fallback for older ones, `null` when neither is available)
+## Quick start
 
-### APIs
-- **Flashcastr API**: All flash data, user management, and global feed
-- **Neynar API**: Farcaster protocol integration and authentication
+You need Node 22 and a Flashcastr API to point at. To run one locally, follow the quick start in [flashcastr.services](https://github.com/gitpancake/flashcastr.services). It serves the API on port 4000.
 
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 18+ 
-- npm or yarn
-- Neynar API key
-
-### Installation
-
-1. Clone the repository:
-```bash
+```sh
 git clone https://github.com/gitpancake/flashcastr.git
 cd flashcastr
-```
-
-2. Install dependencies:
-```bash
 npm install
-```
-
-3. Set up environment variables:
-```bash
 cp .env.example .env
 ```
 
-4. Configure your `.env` file with your actual values:
-   - Get a **Neynar API key** from [neynar.com](https://neynar.com)
-   - Generate a **NextAuth secret**: `openssl rand -base64 32`
-   - Set your **Flashcastr API key** (contact the team)
-   - Configure your deployment URL for production
+Fill in `.env`. See [Environment variables](#environment-variables) for what each one does. Then:
 
-5. Run the development server:
-```bash
+```sh
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see the application.
+Open [http://localhost:3000](http://localhost:3000).
 
-## 📁 Project Structure
+The production API only accepts browser calls from `flashcastr.app`, so a local app cannot use it.
 
-```
-src/
-├── app/                    # Next.js app router pages
-│   ├── api/               # API routes
-│   ├── flash/[id]/        # Individual flash page
-│   ├── profile/           # User profile pages
-│   └── page.tsx           # Homepage
-├── components/            # React components
-│   ├── atom/              # Atomic components
-│   ├── molecule/          # Molecular components
-│   ├── organism/          # Organism components
-│   └── ui/                # shadcn/ui components
-├── hooks/                 # Custom React hooks
-├── lib/                   # Utility libraries
-│   ├── api.flashcastr.app/   # Flashcastr API client (unified API)
-│   ├── neynar/            # Neynar/Farcaster API client
-│   ├── help/              # Helper utilities
-│   └── constants.ts       # App constants
-└── auth.ts               # NextAuth configuration
-```
+## Pages
 
-## 🖼️ Image Storage System
+| Route | Key | What it shows |
+| --- | --- | --- |
+| `/` | `F` | The feed. `?search=` narrows it. |
+| `/global` | `G` | Every flash from every player. `?city=` filters by city. |
+| `/leaderboard` | `L` | Players ranked by flashes or cities. `?sort=` picks which. |
+| `/progress` | `P` | Your heatmap and daily counts. `?range=` sets the day list. Needs sign-in. |
+| `/achievements` | `A` | Your badges. Needs sign-in. |
+| `/flash/[id]` | | One flash. |
+| `/profile/[fid]` | | One player. |
+| `/profile` | | Your own profile: link a player name, turn auto-cast on or off, delete your account. |
 
-Flash images are resolved server-side by the Flashcastr API, not constructed by the client:
+Press Cmd/Ctrl+K anywhere to jump to a tab, a city or a player.
 
-### API-Resolved Images
-- Migrated flashes resolve to a stable Flashcastr API URL that redirects to a short-lived signed Backblaze
-  B2 URL
-- Older, unmigrated flashes fall back to a legacy origin URL
-- Flashes with neither resolve to `null`, and the client renders a placeholder instead of a broken image
+## How it works
 
-### Image URL Resolution
-The `getImageUrl()` utility is a pass-through of the API's `image_url` field:
-
-```typescript
-const imageUrl = getImageUrl(flash);
-// Returns flash.image_url, or "" if the API has no resolvable image for this flash
+```mermaid
+flowchart LR
+    user["Browser or<br/>Farcaster mini app"] --> app["Next.js app<br/>on Vercel"]
+    user -->|GraphQL reads| api["Flashcastr API<br/>flashcastr.services"]
+    app -->|"writes, with the API key"| api
+    app -->|"user lookups"| neynar[Neynar]
+    api --> db[(Postgres)]
 ```
 
-## 🔌 API Integration
+1. Pages read flashes straight from the Flashcastr GraphQL API. React Query caches them and pages through the feed.
+2. Sign-in is Farcaster. Inside a mini app the host signs you in. In a plain browser you approve the sign-in in your Farcaster app. NextAuth keeps the session.
+3. Changes to your account go through this app's own API routes. They check your session, then call the Flashcastr API with a secret key the browser never sees.
+4. The app does not fetch flashes from the game or cast them. The backend does both.
 
-### GraphQL Queries
+Flash images come from the API as an `image_url`. The app never builds an image URL itself. A flash with no image shows a placeholder.
 
-**Flash Data Structure:**
-```typescript
-interface FlashData {
-  flash_id: number;
-  player: string;
-  city: string;
-  timestamp: number;
-  img: string;             // Legacy field for backwards compatibility
-  ipfs_cid?: string;       // IPFS content identifier (legacy)
-  image_url: string | null; // Resolved image URL from the API
-}
-```
+| Folder | Job |
+| --- | --- |
+| `src/app/` | Routes. The five tabs live under `(tabs)`. API routes live under `api/`. |
+| `src/components/atom/` | Small pieces: header, loaders, skeletons. |
+| `src/components/molecule/` | One feature each: feed, leaderboard, heatmap, badges. |
+| `src/components/organism/` | Whole pages and the tab shell. |
+| `src/components/ui/` | Dialog and dropdown menu, built on Radix. |
+| `src/hooks/` | React Query hooks for the API. |
+| `src/lib/api.flashcastr.app/` | The GraphQL client. |
+| `src/lib/` | Everything else: tabs, badges, fuzzy search, sign-in, Sentry options. |
 
-**Global Flash Structure:**
-```typescript
-interface GlobalFlash {
-  flash_id: number;
-  player: string;
-  city: string;
-  text: string;
-  timestamp: number;
-  img: string;
-  ipfs_cid?: string;         // Legacy IPFS content identifier
-  image_url: string | null;  // Resolved image URL from the API
-}
-```
+The stack is Next.js 16, React 19, TypeScript, Tailwind CSS 4, React Query 5 and NextAuth.
 
-## 🎨 Styling & Design
+## Environment variables
 
-- **Theme**: Retro terminal/hacker aesthetic
-- **Colors**: Green terminal text, dark backgrounds
-- **Typography**: Monospace fonts (Visitor)
-- **Layout**: Mobile-first responsive grid
-- **Components**: Custom styled with TailwindCSS
+`.env.example` lists every variable. Copy it to `.env`.
 
-## 🔧 Development
+**Required**
 
-### Available Scripts
+| Variable | What it is |
+| --- | --- |
+| `NEXT_PUBLIC_FLASHCASTR_API_URL` | The Flashcastr API. `http://localhost:4000` for a local one. |
+| `FLASHCASTR_API_KEY` | The API key for account changes. It must match `API_KEY` on the API. |
+| `NEYNAR_API_KEY` | A Neynar key, from [neynar.com](https://neynar.com). |
+| `NEYNAR_CLIENT_ID` | The Neynar client ID, from the same dashboard. |
+| `NEXTAUTH_URL` | The app's public URL. `http://localhost:3000` locally. |
+| `NEXTAUTH_SECRET` | The session signing secret. Make one with `openssl rand -base64 32`. |
+| `NEXT_PUBLIC_URL` | The same public URL as `NEXTAUTH_URL`. |
+| `NEXT_PUBLIC_FRAME_NAME` | The mini app's name. |
+| `NEXT_PUBLIC_FRAME_DESCRIPTION` | The mini app's description. |
+| `NEXT_PUBLIC_FRAME_BUTTON_TEXT` | The text on the mini app's launch button. |
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
+**Optional**
 
-### Environment Setup
+| Variable | What it is |
+| --- | --- |
+| `OPTIMISM_RPC_URL` | A private Optimism RPC for checking sign-in signatures. Without it the app uses the public one, which is rate limited. |
+| `NEXT_PUBLIC_SENTRY_DSN` | Where errors go. Without it nothing is sent. |
+| `SENTRY_AUTH_TOKEN` | Uploads source maps at build time so production stack traces are readable. The build passes without it. |
+| `FRAME_METADATA` | A pre-signed mini app manifest. Without it the app signs one from `SEED_PHRASE` and `FID`. |
+| `SEED_PHRASE`, `FID` | Used to sign the mini app manifest. Never commit them. |
 
-The app uses multiple environment files:
-- `.env` - Your local configuration (gitignored for security)
-- `.env.example` - Template showing all required variables
-- Environment variables are automatically loaded by Next.js
+## Scripts
 
-### Code Quality
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the dev server. |
+| `npm run build` | Builds for production. |
+| `npm start` | Serves the production build. |
+| `npm run lint` | Runs ESLint. |
+| `npm run typecheck` | Runs `tsc --noEmit`. |
+| `npm test` | Runs the tests once with Vitest. |
 
-- **TypeScript**: Strict type checking enabled
-- **ESLint**: Custom rules for Next.js and React
-- **Prettier**: Code formatting (via ESLint integration)
+A pre-commit hook runs lint and typecheck. CI runs lint, typecheck and the tests on every push and pull request, in `.github/workflows/ci.yml`.
 
-## 🚢 Deployment
+## Releases
 
-### Vercel (Recommended)
+Versions follow [semantic versioning](https://semver.org/). The version in `package.json` is the source of truth.
 
-Connect the repo to Vercel. `vercel.json` runs `next build`, and every push to `main` deploys.
+To cut a release:
 
-### Manual Deployment
+1. On a branch, run `npm version minor --no-git-tag-version`. Use `patch` for fixes and `major` for breaking changes.
+2. Open a pull request with that change and merge it.
 
-1. Build the application:
-```bash
-npm run build
-```
+When the new version lands on `main` and CI passes, the workflow creates the `v1.2.3` tag and a GitHub release. The release notes list every pull request merged since the last release. If the version did not change, nothing happens.
 
-2. Set environment variables on your hosting platform
+A release is a named point in history. It does not gate deploys: every push to `main` goes live, whether or not it is a release.
 
-3. Start the production server:
-```bash
-npm start
-```
+All releases are on the [releases page](https://github.com/gitpancake/flashcastr/releases).
 
-## 🔐 Environment Variables
+## Deployment
 
-All required environment variables are documented in `.env.example`. Copy it to `.env` and configure with your values.
+The app runs on Vercel. Every push to `main` deploys to production. Other branches do not deploy, so pull requests get no preview.
 
-### Core Configuration (Required)
+`flashcastr.app` is the main host, and `www` redirects to it. The Farcaster manifest is signed for that host, so keep it the primary one.
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `NEYNAR_API_KEY` | Neynar API key for Farcaster integration | Get from [neynar.com](https://neynar.com) |
-| `NEYNAR_CLIENT_ID` | Neynar client ID from dashboard | `ca507e6f-5287-...` |
-| `NEXTAUTH_URL` | Your app's public URL | `https://your-app.vercel.app` |
-| `NEXTAUTH_SECRET` | JWT signing secret | Generate with `openssl rand -base64 32` |
-| `NEXT_PUBLIC_URL` | Public URL for the app | Same as NEXTAUTH_URL |
-| `FLASHCASTR_API_KEY` | API key for Flashcastr backend | Contact team for access |
-| `NEXT_PUBLIC_FLASHCASTR_API_URL` | Flashcastr API endpoint | `http://localhost:4000` (dev) |
+## Contributing
 
-### Frame Configuration (Required)
+Pull requests are welcome. Branch from `main`, keep each pull request to one change, and make sure `npm run lint`, `npm run typecheck` and `npm test` pass.
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `NEXT_PUBLIC_FRAME_NAME` | App name displayed in frame | `Flashcastr` |
-| `NEXT_PUBLIC_FRAME_DESCRIPTION` | Frame description | `Broadcast your Space Invader flashes.` |
-| `NEXT_PUBLIC_FRAME_BUTTON_TEXT` | Frame button text | `Enter` |
+Found a bug? Open an [issue](https://github.com/gitpancake/flashcastr/issues).
 
-### Telemetry (Optional)
+## Licence
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN. Unset means no errors are sent. | From the Sentry project `henry-7d/flashcastr` |
-| `SENTRY_AUTH_TOKEN` | Uploads source maps at build time so production stack traces are readable. The build passes without it. | Sentry auth token with `project:releases` |
-
-Errors go to Sentry (kept 30 days on the free plan). Web vitals go to Vercel Speed Insights, which must be enabled on the Vercel project.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'Add amazing feature'`
-4. Push to the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-### Code Style
-
-- Follow TypeScript best practices
-- Use functional components with hooks
-- Maintain consistent naming conventions
-- Add proper TypeScript types for all data structures
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- **Neynar** - Farcaster protocol integration
-- **Space Invaders Community** - Game and flash photo inspiration
-- **Vercel** - Hosting and deployment platform
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/gitpancake/flashcastr/issues)
-- **Discord**: Join the Space Invaders community
-- **Twitter**: Follow [@flashcastr](https://twitter.com/flashcastr) for updates
-
----
-
-Built with ❤️ for the Space Invaders community
+MIT. See [`LICENSE`](LICENSE).
