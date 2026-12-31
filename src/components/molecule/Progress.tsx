@@ -9,8 +9,7 @@ import { HeatmapCalendar } from "~/components/molecule/HeatmapCalendar";
 import { toDayKey } from "~/lib/heatmap";
 import { DailyProgress } from "~/lib/api.flashcastr.app/flashes";
 import {
-  calculateCurrentStreak,
-  calculateLongestStreak,
+  calculateProgressStats,
   isSameLocalDay,
   parseDayKey,
 } from "~/lib/progressDays";
@@ -145,15 +144,7 @@ function ListItem({ day }: { day: DailyProgress }) {
 }
 
 function SummaryStats({ data }: { data: DailyProgress[] }) {
-  const stats = useMemo(() => {
-    const totalFlashes = data.reduce((sum, day) => sum + day.count, 0);
-    const activeDays = data.filter(day => day.count > 0).length;
-    const currentStreak = calculateCurrentStreak(data);
-    const longestStreak = calculateLongestStreak(data);
-    const averagePerDay = data.length > 0 ? (totalFlashes / data.length).toFixed(1) : '0.0';
-
-    return { totalFlashes, activeDays, currentStreak, longestStreak, averagePerDay };
-  }, [data]);
+  const stats = useMemo(() => calculateProgressStats(data), [data]);
 
   return (
     <div className="border-2 border-foreground bg-surface p-4">
