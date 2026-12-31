@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  calculateCurrentStreak,
-  calculateLongestStreak,
+  calculateProgressStats,
   isSameLocalDay,
   parseDayKey,
 } from "~/lib/progressDays";
@@ -34,45 +33,45 @@ describe.each(["America/Los_Angeles", "Asia/Tokyo", "UTC"])(
 
 const day = (date: string, count: number) => ({ date, count });
 
-describe("calculateCurrentStreak", () => {
-  it("counts consecutive active days from the newest", () => {
-    const data = [day("2026-12-03", 2), day("2026-12-02", 1), day("2026-12-01", 0)];
-    expect(calculateCurrentStreak(data)).toBe(2);
+describe("calculateProgressStats", () => {
+  it("aggregates mixed-order days without changing the array or its entries", () => {
+    const data = Object.freeze([
+      Object.freeze(day("2026-12-02", 3)),
+      Object.freeze(day("2026-12-01", 0)),
+      Object.freeze(day("2026-12-03", 2)),
+    ]);
+
+    expect(calculateProgressStats(data)).toEqual({
+      totalFlashes: 5,
+      activeDays: 2,
+      averagePerDay: "1.7",
+      currentStreak: 2,
+      longestStreak: 2,
+    });
   });
 
-  it("keeps the streak alive when today is still empty", () => {
-    const data = [day("2026-12-03", 0), day("2026-12-02", 1), day("2026-12-01", 4)];
-    expect(calculateCurrentStreak(data)).toBe(2);
+  it.each([
+    { counts: [2, 1, 0], current: 2, longest: 2 },
+    { counts: [0, 1, 4], current: 2, longest: 2 },
+    { counts: [0, 0, 4], current: 0, longest: 1 },
+    { counts: [1, 0, 1, 1, 1], current: 1, longest: 3 },
+    { counts: [1, 1, 1], current: 3, longest: 3 },
+    { counts: [0], current: 0, longest: 0 },
+  ])("calculates streaks for newest-first counts $counts", ({ counts, current, longest }) => {
+    const data = counts.map((count, i) => day(`2026-12-0${counts.length - i}`, count));
+    expect(calculateProgressStats(data)).toMatchObject({
+      currentStreak: current,
+      longestStreak: longest,
+    });
   });
 
-  it("is zero when the newest two days are empty", () => {
-    const data = [day("2026-12-03", 0), day("2026-12-02", 0), day("2026-12-01", 4)];
-    expect(calculateCurrentStreak(data)).toBe(0);
-  });
-
-  it("does not depend on input order", () => {
-    const data = [day("2026-12-01", 1), day("2026-12-03", 1), day("2026-12-02", 1)];
-    expect(calculateCurrentStreak(data)).toBe(3);
-  });
-
-  it("is zero for no data", () => {
-    expect(calculateCurrentStreak([])).toBe(0);
-  });
-});
-
-describe("calculateLongestStreak", () => {
-  it("finds the longest run regardless of input order", () => {
-    const data = [
-      day("2026-12-05", 1),
-      day("2026-12-04", 0),
-      day("2026-12-03", 1),
-      day("2026-12-02", 1),
-      day("2026-12-01", 1),
-    ];
-    expect(calculateLongestStreak(data)).toBe(3);
-  });
-
-  it("is zero for no data", () => {
-    expect(calculateLongestStreak([])).toBe(0);
+  it("returns zero statistics for no days", () => {
+    expect(calculateProgressStats([])).toEqual({
+      totalFlashes: 0,
+      activeDays: 0,
+      averagePerDay: "0.0",
+      currentStreak: 0,
+      longestStreak: 0,
+    });
   });
 });

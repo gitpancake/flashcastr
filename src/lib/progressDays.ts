@@ -13,24 +13,25 @@ export function isSameLocalDay(a: Date, b: Date): boolean {
   );
 }
 
-function newestFirst(data: DailyProgress[]): DailyProgress[] {
-  return [...data].sort((a, b) => b.date.localeCompare(a.date));
-}
+export function calculateProgressStats(data: readonly DailyProgress[]) {
+  const days = [...data].sort((a, b) => a.date.localeCompare(b.date));
+  let totalFlashes = 0;
+  let activeDays = 0;
+  let currentStreak = 0;
+  let longestStreak = 0;
 
-export function calculateCurrentStreak(data: DailyProgress[]): number {
-  const days = newestFirst(data);
-  const hasEmptyNewestDay = days.length > 0 && days[0].count === 0;
-  const streakDays = hasEmptyNewestDay ? days.slice(1) : days;
-  const firstEmptyIndex = streakDays.findIndex((day) => day.count === 0);
-  return firstEmptyIndex === -1 ? streakDays.length : firstEmptyIndex;
-}
-
-export function calculateLongestStreak(data: DailyProgress[]): number {
-  let longest = 0;
-  let current = 0;
-  for (const day of newestFirst(data)) {
-    current = day.count > 0 ? current + 1 : 0;
-    longest = Math.max(longest, current);
+  for (const [index, { count }] of days.entries()) {
+    totalFlashes += count;
+    if (count > 0) {
+      activeDays++;
+      currentStreak++;
+      longestStreak = Math.max(longestStreak, currentStreak);
+    } else if (index < days.length - 1) {
+      // An empty newest day still gives yesterday's streak a chance to continue.
+      currentStreak = 0;
+    }
   }
-  return longest;
+
+  const averagePerDay = days.length ? (totalFlashes / days.length).toFixed(1) : "0.0";
+  return { totalFlashes, activeDays, averagePerDay, currentStreak, longestStreak };
 }
