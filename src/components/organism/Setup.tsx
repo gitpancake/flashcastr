@@ -7,15 +7,12 @@ import { SignerApproval } from "~/components/molecule/SignerApproval";
 import { useKeyboardShortcuts } from "~/hooks/useKeyboardShortcuts";
 import { useSession } from "next-auth/react";
 import { useFarcasterSignIn } from "~/hooks/useFarcasterSignIn";
-import { isAnonymousUsername, useSignerFlow } from "~/hooks/useSignerFlow";
-import { flashesApi } from "~/lib/api.flashcastr.app/flashes";
+import { useSignerFlow } from "~/hooks/useSignerFlow";
+import { useUsernameSearch } from "~/hooks/useUsernameSearch";
 import { User } from "~/lib/api.flashcastr.app/users";
-
-type UsernameSearchStatus = "idle" | "loading" | "found" | "not_found" | "error";
 
 const STEP_LABELS = ["SIGN IN", "USERNAME", "APPROVE", "DONE"];
 const SUCCESS_DISPLAY_MS = 2000;
-const INPUT_ERROR_ANONYMOUS = "The username 'Anonymous' is not allowed. Please choose a different username.";
 
 interface SetupProps {
   onSetupComplete: (user: User) => void;
@@ -26,10 +23,8 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
   const { data: session } = useSession();
   const { signIn: handleSignIn, isSigningIn: signingIn, errorMessage: signInError } = useFarcasterSignIn();
 
-  const [searchStatus, setSearchStatus] = useState<UsernameSearchStatus>("idle");
-  const [username, setUsername] = useState("");
-  const [searchedUsername, setSearchedUsername] = useState("");
-  const [searchError, setSearchError] = useState<string | null>(null);
+  const { username, searchedUsername, searchStatus, searchError, canSearch, editUsername, search, resetSearch } =
+    useUsernameSearch();
 
   const [linkedUser, setLinkedUser] = useState<User | null>(null);
   const hasFinishedRef = useRef(false);
@@ -54,42 +49,12 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
     startFailureMessage: "Failed to start signup process.",
   });
 
-  const handleUsernameSearch = async () => {
-    if (!username.trim()) return;
-
-    if (isAnonymousUsername(username)) {
-      setSearchError(INPUT_ERROR_ANONYMOUS);
-      setSearchStatus("error");
-      setSearchedUsername(username.trim());
-      return;
-    }
-
-    setSearchStatus("loading");
-    setSearchedUsername(username);
-    setSearchError(null);
-
-    try {
-      const players = await flashesApi.getAllPlayers(username.trim());
-      setSearchStatus(players.length > 0 ? "found" : "not_found");
-    } catch (error) {
-      console.error("Failed to search for player:", error);
-      setSearchStatus("error");
-      setSearchError("Error searching for username.");
-    }
-  };
-
   const resetKeepingUsername = () => {
     resetSigner();
-    setSearchStatus("idle");
-    setSearchError(null);
+    resetSearch();
   };
 
-  const handleProceedToInitiateSignup = async () => {
-    const usernameForSignup = searchedUsername || username;
-    if (!usernameForSignup) return;
-    setSearchedUsername(usernameForSignup);
-    await start(usernameForSignup);
-  };
+  const handleProceedToInitiateSignup = () => start(searchedUsername);
 
   const isLoading = searchStatus === "loading" || signer.phase === "initiating";
 
@@ -181,7 +146,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (searchStatus === "idle" && !isLoading) handleUsernameSearch();
+              void search();
             }}
           >
             <div className="mb-4">
@@ -198,12 +163,7 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
                 className="w-full bg-surface border border-border text-white px-3 py-2 text-base focus:border-foreground outline-hidden placeholder:text-muted"
                 placeholder="your.username"
                 value={username}
-                onChange={(e) => {
-                  setUsername(e.target.value.trim());
-                  if (searchStatus === "found" || searchStatus === "not_found" || searchStatus === "error") {
-                    setSearchStatus("idle");
-                  }
-                }}
+                onChange={(e) => editUsername(e.target.value)}
                 disabled={searchStatus === "loading"}
               />
               <div className="text-muted text-2xs mt-1">Must be public in Flash Invaders app</div>
@@ -213,11 +173,11 @@ export default function Setup({ onSetupComplete, onSkip }: SetupProps) {
               <button
                 type="submit"
                 className={`min-h-[44px] w-full p-2 border-2 transition-all duration-base font-bold text-xs mb-2 ${
-                  !username.trim() || isLoading 
+                  !canSearch
                     ? "border-border text-border cursor-not-allowed" 
                     : "border-foreground text-foreground hover:bg-foreground hover:text-background"
                 }`}
-                disabled={!username.trim() || isLoading}
+                disabled={!canSearch}
               >
                 SEARCH USERNAME
               </button>
