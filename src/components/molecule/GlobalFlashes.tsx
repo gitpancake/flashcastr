@@ -33,6 +33,8 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
     data,
     isLoading,
     isPlaceholderData,
+    isRefetching,
+    isFetchNextPageError,
     isError,
     refetch,
     fetchNextPage,
@@ -186,8 +188,8 @@ export function GlobalFlashes({ initialFlashes = [] }: GlobalFlashesProps) {
         isLoading={isLoading}
         isStale={isPlaceholderData}
         isError={isError}
-        onRetry={() => refetch()}
-        hasNextPage={hasNextPage}
+        onRetry={isFetchNextPageError ? fetchNextPage : refetch}
+        hasNextPage={hasNextPage && !isRefetching}
         isFetchingNextPage={isFetchingNextPage}
         fetchNextPage={fetchNextPage}
         emptyMessage={selectedCity ? `No flashes in ${selectedCity}` : "No global flashes available"}

@@ -23,7 +23,7 @@ export default function Feed({ initialFlashes = [], initialFlashesFetchedAt, fid
   const isSearching = !!search;
   const hasServerFlashes = initialFlashes.length > 0;
 
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isError, isPending, isRefetching, isRefetchError, refetch } = useUserFeed(
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isError, isPending, isRefetching, isFetchNextPageError, refetch } = useUserFeed(
     fid,
     search,
     isSearching || !hasServerFlashes
@@ -102,10 +102,10 @@ export default function Feed({ initialFlashes = [], initialFlashesFetchedAt, fid
         items={items}
         isLoading={isPending}
         isError={isError}
-        onRetry={() => refetch()}
+        onRetry={isFetchNextPageError ? fetchNextPage : refetch}
         hasNextPage={hasNextPage && !isRefetching}
         isFetchingNextPage={isFetchingNextPage}
-        fetchNextPage={isRefetchError ? undefined : fetchNextPage}
+        fetchNextPage={fetchNextPage}
         footerNote="DATA SOURCE: FLASHCASTR API"
       />
     </div>

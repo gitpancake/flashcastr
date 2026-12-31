@@ -142,8 +142,8 @@ export function FlashGrid({
 
   const lastItemRef = useCallback(
     (node: HTMLDivElement | null) => {
-      if (isLoading || isFetchingNextPage || isError || !hasNextPage) return;
-      if (observer.current) observer.current.disconnect();
+      observer.current?.disconnect();
+      if (!node || isLoading || isFetchingNextPage || isError || !hasNextPage) return;
 
       observer.current = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting) {
@@ -151,7 +151,7 @@ export function FlashGrid({
         }
       });
 
-      if (node) observer.current.observe(node);
+      observer.current.observe(node);
     },
     [isLoading, isFetchingNextPage, isError, hasNextPage, fetchNextPage]
   );
@@ -162,7 +162,6 @@ export function FlashGrid({
 
   const isEmpty = !isLoading && !isError && items.length === 0;
   const sentinelIndex = Math.max(0, items.length - (sentinelOffset ?? FETCH.THRESHOLD));
-  const retry = items.length > 0 && fetchNextPage ? fetchNextPage : onRetry;
 
   const noop = useCallback(() => {}, []);
 
@@ -195,7 +194,7 @@ export function FlashGrid({
           <div className="text-danger text-lg">SIGNAL LOST</div>
           <div className="text-muted text-sm mt-2">Could not reach the flash database</div>
           <button
-            onClick={() => retry?.()}
+            onClick={() => onRetry?.()}
             className="min-h-[44px] mt-4 px-4 py-2 border border-foreground text-foreground text-xs hover:bg-foreground hover:text-background transition-colors"
           >
             RETRY
