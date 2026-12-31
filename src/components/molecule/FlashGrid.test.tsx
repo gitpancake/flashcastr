@@ -187,15 +187,15 @@ describe("FlashGrid", () => {
     expect(MockIntersectionObserver.instances).toHaveLength(0);
   });
 
-  it("retries the next page, not the whole feed, when a page fetch fails with items shown", () => {
+  it("uses the supplied retry action even when cards and a next page are available", () => {
     const fetchNextPage = vi.fn();
     const onRetry = vi.fn();
 
     render(<FlashGrid items={[buildItem()]} hasNextPage isError fetchNextPage={fetchNextPage} onRetry={onRetry} />);
     fireEvent.click(screen.getByText("RETRY"));
 
-    expect(fetchNextPage).toHaveBeenCalledTimes(1);
-    expect(onRetry).not.toHaveBeenCalled();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(fetchNextPage).not.toHaveBeenCalled();
   });
 
   it("dims the grid and marks it busy while it shows stale items", () => {
